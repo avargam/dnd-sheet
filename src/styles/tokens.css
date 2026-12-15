@@ -12,8 +12,8 @@
   --container: rgba(255, 252, 243, 0.48);
   --container-strong: rgba(255, 252, 243, 0.72);
   --track: rgba(39, 64, 122, 0.16);
-  --btn-bg: rgba(39, 64, 122, 0.08);
-  --btn-border: rgba(39, 64, 122, 0.45);
+  --btn-rule: inset 0 0 0 2px rgba(255, 252, 243, 0.7), inset 0 0 0 3px rgba(184, 134, 43, 0.45);
+  --btn-rule-lapis: inset 0 0 0 2px #2A4580, inset 0 0 0 3px rgba(222, 184, 98, 0.8);
   --radius: 8px;
   --header-rule: 3px double #B8862B;
   --font-head: "Cinzel", Georgia, serif;

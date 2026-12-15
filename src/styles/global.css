@@ -25,8 +25,25 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .tile { background: var(--container); border: 1px solid var(--gold-border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
 .label { font-size: 11px; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 .num { font-family: var(--font-head); font-weight: 700; line-height: 1.05; }
-.btn { min-height: var(--touch); border: 1px solid var(--btn-border); border-radius: var(--radius); background: var(--btn-bg); font-weight: 700; font-size: 13px; padding: 0 10px; }
-.btn.primary { background: var(--lapis); color: var(--on-lapis); border-color: var(--accent-border); }
+/* Botones: marco dorado con filete interior (como las cabeceras), etiqueta en Cinzel. Primario = lapislázuli con filete de oro. */
+.btn {
+  min-height: var(--touch); min-width: var(--touch); padding: 0 12px;
+  border: 1px solid var(--gold-border); border-radius: var(--radius);
+  background: var(--container-strong); color: var(--lapis-text);
+  box-shadow: var(--btn-rule), 0 1px 0 rgba(90, 60, 20, 0.18);
+  font-family: var(--font-head); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: transform 0.06s, background-color 0.15s, box-shadow 0.15s;
+}
+.btn small { font-family: var(--font-body); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+.btn:active { transform: translateY(1px); background: rgba(236, 222, 186, 0.95); box-shadow: var(--btn-rule), inset 0 1px 3px rgba(90, 60, 20, 0.3); }
+.btn:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.btn.primary { background: linear-gradient(#30498A, var(--lapis)); color: var(--on-lapis); border-color: var(--accent-border); box-shadow: var(--btn-rule-lapis), 0 1px 0 rgba(20, 30, 60, 0.3); }
+.btn.primary:active { background: #1F3466; box-shadow: var(--btn-rule-lapis), inset 0 1px 4px rgba(0, 0, 0, 0.35); }
+/* Recurso ya gastado (p. ej. reacción usada): se ve "en tinta apagada", sin relieve. */
+.btn.spent { background: transparent; color: var(--muted); border-style: dashed; box-shadow: none; }
+.btn.icon { width: var(--touch); padding: 0; font-size: 22px; line-height: 1; }
 .row { display: flex; align-items: center; gap: 8px; }
 .between { justify-content: space-between; }
 

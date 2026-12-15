@@ -32,7 +32,7 @@ export function SheetScreen() {
         <Label>Puntos de golpe</Label>
         <div className="row between">
           <span className="num" style={{ fontSize: 26 }}>{c.hp.current} <span style={{ fontSize: 13, color: "var(--muted)" }}>/ {c.hp.max}</span></span>
-          <span className="row"><button className="btn" style={{ width: 44, padding: 0 }} onClick={() => hp(-1)} aria-label="Quitar 1 PG">−</button><button className="btn" style={{ width: 44, padding: 0 }} onClick={() => hp(1)} aria-label="Sumar 1 PG">+</button></span>
+          <span className="row"><button className="btn icon" onClick={() => hp(-1)} aria-label="Quitar 1 PG">−</button><button className="btn icon" onClick={() => hp(1)} aria-label="Sumar 1 PG">+</button></span>
         </div>
         <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
       </Tile>
@@ -74,7 +74,7 @@ export function SheetScreen() {
 
       <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
         {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
-          <button key={k} className={`btn ${c.turn[k] ? "" : "primary"}`} style={{ height: 56 }} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+          <button key={k} className={`btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
         ))}
         <div className="tile" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
       </section>
