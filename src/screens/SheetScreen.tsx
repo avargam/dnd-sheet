@@ -4,6 +4,7 @@ import { ABILITIES } from "../types/character";
 import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
 import { useStore } from "../state/store";
+import { useHoldRepeat } from "../lib/useHoldRepeat";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -14,6 +15,8 @@ export function SheetScreen() {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
   const hp = (d: number) => update((x) => ({ ...x, hp: { ...x.hp, current: Math.max(0, Math.min(x.hp.max, x.hp.current + d)) } }));
+  const hpDown = useHoldRepeat(() => hp(-1));
+  const hpUp = useHoldRepeat(() => hp(1));
   const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
 
   return (
@@ -32,7 +35,7 @@ export function SheetScreen() {
         <Label>Puntos de golpe</Label>
         <div className="row between">
           <span className="num" style={{ fontSize: 26 }}>{c.hp.current} <span style={{ fontSize: 13, color: "var(--muted)" }}>/ {c.hp.max}</span></span>
-          <span className="row"><button className="btn icon" onClick={() => hp(-1)} aria-label="Quitar 1 PG">−</button><button className="btn icon" onClick={() => hp(1)} aria-label="Sumar 1 PG">+</button></span>
+          <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 PG (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 PG (mantén pulsado para seguir)">+</button></span>
         </div>
         <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
       </Tile>
