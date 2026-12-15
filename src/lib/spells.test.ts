@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { SPELLS, SPELLS_BY_ID } from "../data/spells";
 import { migrateCharacter } from "../state/migrate";
-import { castOptions, castSpell, damageText, healText, rollText } from "./spells";
+import { castOptions, castSpell, damageText, healText, isPrepared, rollText, togglePrepared } from "./spells";
 import { spellSaveDC } from "./calc";
 
 const char = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
@@ -75,5 +75,24 @@ describe("conjuros", () => {
     const m = migrateCharacter({ ...mago, spells: { known: ["bola-fuego", "inventado"], prepared: ["bola-fuego", "escudo"] }, concentration: "telarana" });
     expect(m.spells).toEqual({ known: ["bola-fuego"], prepared: ["bola-fuego"] });
     expect(m.concentration).toBeUndefined();
+  });
+});
+
+describe("rituales y preparación", () => {
+  it("como ritual no gasta espacio ni turno", () => {
+    const mago = char("mago");
+    const r = castSpell(mago, spell("detectar-magia"), undefined, { ritual: true });
+    expect(r.resources).toBe(mago.resources);
+    expect(r.turn).toBe(mago.turn);
+    expect(r.concentration).toBe("detectar-magia");
+    expect(castSpell(mago, spell("bola-fuego"), undefined, { ritual: true })).toBe(mago); // no es ritual: sin espacio no se lanza
+  });
+
+  it("preparar y quitar", () => {
+    const mago = char("mago");
+    const a = togglePrepared(mago, "relampago");
+    expect(isPrepared(a, spell("relampago"))).toBe(true);
+    expect(isPrepared(togglePrepared(a, "relampago"), spell("relampago"))).toBe(false);
+    expect(isPrepared(mago, spell("rayo-fuego"))).toBe(true); // trucos siempre
   });
 });

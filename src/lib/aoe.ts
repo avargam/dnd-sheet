@@ -31,3 +31,15 @@ export const EXAMPLES: Record<string, AoeShape> = {
   "Relámpago": { kind: "line", length: 100, width: 5 },
   "Nube de dagas": { kind: "cube", side: 5 },
 };
+
+/** Texto corto del área: "Esfera 20 ft", "Línea 100 × 5 ft"… */
+export const areaLabel = (s: AoeShape): string => {
+  switch (s.kind) {
+    case "cone": return `Cono ${s.length} ft`;
+    case "sphere": return `Esfera ${s.radius} ft`;
+    case "cube": return `Cubo ${s.side} ft`;
+    case "cylinder": return `Cilindro ${s.radius} ft`;
+    case "line": return `Línea ${s.length} × ${s.width} ft`;
+    case "emanation": return `Emanación ${s.radius} ft`;
+  }
+};

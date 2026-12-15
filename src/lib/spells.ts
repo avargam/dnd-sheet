@@ -71,8 +71,11 @@ export function castOptions(c: Character, spell: Spell): { key: string; level: n
 /**
  * Lanzar: gasta el espacio (si no es truco), marca la parte del turno y, si requiere concentración,
  * pasa a ser el conjuro en el que te concentras. La app no resuelve el efecto ni tira dados.
+ * Si se lanza como ritual (solo conjuros con la etiqueta), no gasta espacio ni marca el turno.
  */
-export function castSpell(c: Character, spell: Spell, slotKey?: string): Character {
+export function castSpell(c: Character, spell: Spell, slotKey?: string, opts: { ritual?: boolean } = {}): Character {
+  // Como ritual: tarda 10 minutos más y no gasta espacio ni parte del turno.
+  if (opts.ritual && spell.ritual) return { ...c, concentration: spell.concentration ? spell.id : c.concentration };
   let resources = c.resources;
   if (spell.level > 0) {
     const r = slotKey ? c.resources[slotKey] : undefined;
@@ -84,3 +87,17 @@ export function castSpell(c: Character, spell: Spell, slotKey?: string): Charact
 }
 
 export const knownSpells = (c: Character) => c.spells.known.map((id) => SPELLS_BY_ID[id]).filter(Boolean);
+
+export const isPrepared = (c: Character, spell: Spell) => spell.level === 0 || c.spells.prepared.includes(spell.id);
+
+/** Prepara o deja de preparar un conjuro de nivel 1+. */
+export const togglePrepared = (c: Character, id: string): Character => ({
+  ...c,
+  spells: {
+    ...c.spells,
+    prepared: c.spells.prepared.includes(id) ? c.spells.prepared.filter((x) => x !== id) : [...c.spells.prepared, id],
+  },
+});
+
+/** Ordinal corto de nivel: 1.º, 2.º… */
+export const ord = (n: number) => `${n}.º`;
