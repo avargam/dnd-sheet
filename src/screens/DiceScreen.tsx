@@ -15,7 +15,7 @@ export function DiceScreen() {
           {t.views.map((v) => (
             <div key={v.id} style={cssToObject(v.style)}>
               {v.faces.map((f, i) => (
-                <div key={i} style={cssToObject(f.o)}><div style={cssToObject(f.i)}><span style={cssToObject(f.ns)}>{f.t}</span></div></div>
+                <div key={i} style={cssToObject(f.o)}><div style={cssToObject(f.i)}>{f.labels.map((l, k) => <span key={k} style={cssToObject(l.style)}>{l.t}</span>)}</div></div>
               ))}
             </div>
           ))}

@@ -46,11 +46,9 @@ export function useDiceTray(initial: Partial<Record<DieType, number>> = { d20: 1
 
   const loop = useCallback((ts: number) => {
     if (!last.current) last.current = ts;
-    let rem = Math.min((ts - last.current) / 1000, 0.12); last.current = ts;
-    let done = false;
-    while (rem > 1e-6 && !done) { const h = Math.min(rem, 1 / 60); done = sim.current!.step(h); rem -= h; }
+    const dt = Math.min((ts - last.current) / 1000, 0.1); last.current = ts;
+    const done = sim.current!.step(dt);
     if (done) {
-      sim.current!.finish();
       const r = summarize(sim.current!.results(), mod, mode);
       setResult(r); setRolling(false);
       setHistory((h) => [`${r.total}  (${r.parts.map((p) => p.label).join(" + ")})`, ...h].slice(0, 3));
