@@ -23,6 +23,8 @@ export function SheetScreen() {
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
   const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
+  const anyUsed = c.turn.action || c.turn.bonus || c.turn.reaction;
+  const newTurn = () => update((x) => ({ ...x, turn: { action: false, bonus: false, reaction: false } }));
 
   return (
     <div className="screen">
@@ -82,6 +84,10 @@ export function SheetScreen() {
         </div>
       </div>
 
+      <div className="row between" style={{ marginTop: 4 }}>
+        <Label>Turno</Label>
+        <button className="text-btn" disabled={!anyUsed} onClick={newTurn}>Nuevo turno</button>
+      </div>
       <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
         {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
           <button key={k} className={`btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>

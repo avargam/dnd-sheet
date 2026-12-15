@@ -93,4 +93,5 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .death-verdict { font-family: var(--font-head); font-size: 15px; margin-right: 4px; color: var(--lapis-text); }
 .death-saves.dead .death-verdict { color: var(--ink); }
 /* Botón de texto discreto en cabeceras de panel (área de toque de 44 px sin alterar el alto). */
+.text-btn:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
 .text-btn { background: none; border: 0; min-height: var(--touch); margin: -14px -4px; padding: 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lapis-text); }
