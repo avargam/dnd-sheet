@@ -7,10 +7,14 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "dados", label: "Dados", icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 8l4 7H8z"/>' },
 ];
 
-export function Nav({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
+/** Icono yin-yang para la pestaña «Enfoque» del monje, que sustituye a Conjuros. */
+const FOCUS_TAB = { label: "Enfoque", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r="1"/><circle cx="12" cy="16.5" r="1"/>' };
+
+export function Nav({ tab, onChange, focus }: { tab: Tab; onChange: (t: Tab) => void; focus?: boolean }) {
+  const tabs = TABS.map((t) => (focus && t.id === "conjuros" ? { ...t, ...FOCUS_TAB } : t));
   return (
     <nav className="nav" aria-label="Secciones">
-      {TABS.map((t) => (
+      {tabs.map((t) => (
         <button key={t.id} aria-current={tab === t.id ? "page" : undefined} onClick={() => onChange(t.id)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden dangerouslySetInnerHTML={{ __html: t.icon }} />
           {t.label}
