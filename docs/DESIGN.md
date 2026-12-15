@@ -23,7 +23,7 @@
 - Tocar el nombre en la hoja abre la lista de personajes: cambiar el activo, crear, editar, importar y exportar (JSON).
 - El editor define el personaje (identidad, nivel, atributos, PG máximos, CA, velocidad, salvaciones, habilidades y conjuros conocidos). Lo que cambia en la mesa (PG actuales, recursos, objetos, preparados) se maneja en las pestañas.
 - Un personaje nuevo empieza en nivel 1 con la matriz estándar repartida según la clase; los PG sugeridos son el dado entero a nivel 1 y la media hacia arriba después. Al subir de nivel los recursos se recalculan solos.
-- La subclase y la especie se guardan aparte; el subtítulo se compone con la clase.
+- La subclase (desde nivel 3) y la especie se eligen de las listas del Manual 2024 y se guardan aparte; el subtítulo se compone con la clase. Las opciones del editor son botones del estilo de la página, no menús nativos.
 - Lógica: `src/lib/character.ts`; pantallas: `src/screens/character/`.
 
 ## Navegación

@@ -32,23 +32,6 @@ const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const standardAbilities = (classId: ClassId) =>
   Object.fromEntries(PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
 
-/** Subclases del Manual del Jugador 2024, como sugerencias (el campo admite cualquier texto). */
-export const SUBCLASSES: Record<ClassId, string[]> = {
-  barbaro: ["Senda del Berserker", "Senda del Corazón Salvaje", "Senda del Árbol del Mundo", "Senda del Fanático"],
-  bardo: ["Colegio de la Danza", "Colegio del Glamour", "Colegio del Conocimiento", "Colegio del Valor"],
-  clerigo: ["Dominio de la Vida", "Dominio de la Luz", "Dominio del Engaño", "Dominio de la Guerra"],
-  druida: ["Círculo de la Tierra", "Círculo de la Luna", "Círculo del Mar", "Círculo de las Estrellas"],
-  guerrero: ["Maestro de Batalla", "Campeón", "Caballero Arcano", "Guerrero Psiónico"],
-  monje: ["Mano Abierta", "Guerrero de la Misericordia", "Guerrero de la Sombra", "Guerrero de los Elementos"],
-  paladin: ["Juramento de Devoción", "Juramento de la Gloria", "Juramento de los Antiguos", "Juramento de Venganza"],
-  explorador: ["Cazador", "Señor de las Bestias", "Errante Feérico", "Acechador en la Penumbra"],
-  picaro: ["Ladrón", "Asesino", "Embaucador Arcano", "Alma Afilada"],
-  hechicero: ["Hechicería Dracónica", "Hechicería Aberrante", "Hechicería Mecánica", "Magia Salvaje"],
-  brujo: ["Patrón Archifata", "Patrón Celestial", "Patrón Infernal", "Patrón Primigenio"],
-  mago: ["Evocador", "Abjurador", "Adivino", "Ilusionista"],
-};
-export const SPECIES = ["Aasimar", "Dracónido", "Elfo", "Enano", "Gnomo", "Goliat", "Humano", "Mediano", "Orco", "Tiefling"];
-
 /** PG máximos sugeridos: dado de golpe entero a nivel 1 y la media redondeada hacia arriba después, más CON por nivel. */
 export const suggestedMaxHp = (c: Pick<Character, "classId" | "level" | "abilities">) => {
   const die = HIT_DIE[c.classId];

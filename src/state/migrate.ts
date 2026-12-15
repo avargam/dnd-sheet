@@ -1,4 +1,5 @@
 import { syncResources } from "../lib/resources";
+import { normalizeSpecies, normalizeSubclass } from "../data/origins";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
 import { SPELLS_BY_ID } from "../data/spells";
@@ -24,6 +25,9 @@ export function migrateCharacter(raw: Character): Character {
     subclass ??= sub;
     species ??= sp;
   }
+  // Solo valen las de la lista 2024 (y la subclase desde nivel 3).
+  subclass = normalizeSubclass(raw.classId, raw.level, subclass ?? "");
+  species = normalizeSpecies(species ?? "");
   const { subtitle: _drop, ...rest } = legacy;
   const skills: SkillEntry[] = [];
   for (const s of (raw.skills ?? []) as Array<SkillEntry & { bonus?: string }>) {

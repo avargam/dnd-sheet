@@ -82,7 +82,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "classId": "bardo",
     "name": "Lysa Verran",
     "subclass": "Colegio del Conocimiento",
-    "species": "Mediana",
+    "species": "Mediano",
     "level": 5,
     "abilities": {
       "FUE": 8,
@@ -254,7 +254,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "classId": "druida",
     "name": "Sylwen Orra",
     "subclass": "Círculo de la Luna",
-    "species": "Elfa",
+    "species": "Elfo",
     "level": 5,
     "abilities": {
       "FUE": 8,
@@ -416,7 +416,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "classId": "monje",
     "name": "Kaida Morrow",
     "subclass": "Mano Abierta",
-    "species": "Humana",
+    "species": "Humano",
     "level": 5,
     "abilities": {
       "FUE": 10,
@@ -489,7 +489,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "classId": "paladin",
     "name": "Aldric Soren",
     "subclass": "Juramento de Devoción",
-    "species": "Semielfo",
+    "species": "Elfo",
     "level": 5,
     "abilities": {
       "FUE": 17,
@@ -574,7 +574,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "classId": "explorador",
     "name": "Tamsin Reeve",
     "subclass": "Cazador",
-    "species": "Humana",
+    "species": "Humano",
     "level": 5,
     "abilities": {
       "FUE": 12,
@@ -724,7 +724,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "hechicero",
     "classId": "hechicero",
     "name": "Ilyra Cinder",
-    "subclass": "Draconiana",
+    "subclass": "Hechicería Dracónica",
     "species": "Tiefling",
     "level": 5,
     "abilities": {
@@ -809,7 +809,7 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "brujo",
     "classId": "brujo",
     "name": "Nox Valdren",
-    "subclass": "Pacto del Libro",
+    "subclass": "Patrón Infernal",
     "species": "Humano",
     "level": 5,
     "abilities": {
@@ -882,8 +882,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "mago",
     "classId": "mago",
     "name": "Elowen Vael",
-    "subclass": "Evocación",
-    "species": "Humana",
+    "subclass": "Evocador",
+    "species": "Humano",
     "level": 5,
     "abilities": {
       "FUE": 8,

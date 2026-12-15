@@ -2,9 +2,10 @@ import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
+import { SPECIES, SUBCLASSES, SUBCLASS_LEVEL } from "../../data/origins";
 import { SPELL_CLASSES, spellsForClass } from "../../data/spells";
 import { abilityMod, fmt } from "../../lib/calc";
-import { CLASS_SAVES, SPECIES, SUBCLASSES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
+import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
 import { download, fileName } from "./CharactersSheet";
 
@@ -22,6 +23,22 @@ function Field({ label, children }: { label: string; children: (id: string) => R
     <div className="field-wrap">
       <label className="label" htmlFor={id}>{label}</label>
       {children(id)}
+    </div>
+  );
+}
+
+/** Opciones como botones del estilo de la página (en lugar de los menús nativos). Tocar la elegida no la quita. */
+function Choices({ label, options, value, onChange, columns }: {
+  label: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; columns: number;
+}) {
+  return (
+    <div className="field-wrap">
+      <span className="label" id={`choices-${label}`}>{label}</span>
+      <div className="choice-grid" role="radiogroup" aria-labelledby={`choices-${label}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+        {options.map((o) => (
+          <button key={o.value} role="radio" aria-checked={o.value === value} className="chip-filter" onClick={() => onChange(o.value)}>{o.label}</button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -65,6 +82,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     const known = d.spells.known.filter((id) => SPELL_CLASSES[id]?.includes(classId));
     set({
       classId,
+      subclass: "",
       saveProficiencies: [...CLASS_SAVES[classId]],
       spells: { known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
       ...(auto.abilities ? { abilities: standardAbilities(classId) } : {}),
@@ -114,29 +132,15 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             ref={nameInput} aria-invalid={tried && !!error} />
         )}</Field>
         {tried && error && <span className="form-error">{error}</span>}
-        <div className="field-grid">
-          <Field label="Clase">{(id) => (
-            <select id={id} className="field" value={d.classId} onChange={(e) => setClass(e.target.value as ClassId)}>
-              {CLASS_IDS.map((k) => <option key={k} value={k}>{CLASSES[k].name}</option>)}
-            </select>
-          )}</Field>
-          <div className="field-wrap">
-            <span className="label">Nivel</span>
-            <Stepper value={d.level} min={1} max={20} label="nivel" onStep={(s) => set({ level: Math.min(20, Math.max(1, d.level + s)) })} />
-          </div>
+        <Choices label="Clase" columns={3} options={CLASS_IDS.map((k) => ({ value: k, label: CLASSES[k].name }))} value={d.classId} onChange={(v) => setClass(v as ClassId)} />
+        <div className="edit-row">
+          <span className="label">Nivel</span>
+          <Stepper value={d.level} min={1} max={20} label="nivel" onStep={(s) => set({ level: Math.min(20, Math.max(1, d.level + s)) })} />
         </div>
-        <Field label="Subclase">{(id) => (
-          <>
-            <input id={id} className="field" list={`${id}-list`} value={d.subclass} onChange={(e) => set({ subclass: e.target.value })} placeholder={d.level < 3 ? "Se elige a nivel 3" : "Escribe o elige"} autoComplete="off" />
-            <datalist id={`${id}-list`}>{SUBCLASSES[d.classId].map((s) => <option key={s} value={s} />)}</datalist>
-          </>
-        )}</Field>
-        <Field label="Especie">{(id) => (
-          <>
-            <input id={id} className="field" list={`${id}-list`} value={d.species} onChange={(e) => set({ species: e.target.value })} placeholder="Escribe o elige" autoComplete="off" />
-            <datalist id={`${id}-list`}>{SPECIES.map((s) => <option key={s} value={s} />)}</datalist>
-          </>
-        )}</Field>
+        {d.level >= SUBCLASS_LEVEL
+          ? <Choices label="Subclase" columns={2} options={SUBCLASSES[d.classId].map((x) => ({ value: x, label: x }))} value={d.subclass} onChange={(v) => set({ subclass: v })} />
+          : <div className="field-wrap"><span className="label">Subclase</span><span className="hint">Se elige al llegar a nivel {SUBCLASS_LEVEL}.</span></div>}
+        <Choices label="Especie" columns={3} options={SPECIES.map((x) => ({ value: x, label: x }))} value={d.species} onChange={(v) => set({ species: v })} />
       </Tile>
 
       <Tile>
