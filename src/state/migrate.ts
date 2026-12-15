@@ -1,3 +1,4 @@
+import { syncResources } from "../lib/resources";
 import { SKILLS, type Character, type SkillEntry, type SkillName } from "../types/character";
 
 /** Nombres antiguos de habilidades → nombre del Manual del Jugador 2024. */
@@ -9,6 +10,7 @@ const SKILL_ALIASES: Record<string, SkillName> = {
 /**
  * Adapta un personaje guardado con una versión anterior al modelo actual.
  * Debe ser idempotente: se aplica cada vez que se lee localStorage.
+ * También recalcula los máximos de recursos según el nivel (lib/resources.ts).
  */
 export function migrateCharacter(raw: Character): Character {
   const skills: SkillEntry[] = [];
@@ -18,5 +20,5 @@ export function migrateCharacter(raw: Character): Character {
     skills.push({ name, proficient: !!s.proficient, ...(s.expertise ? { expertise: true } : {}) });
   }
   const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
-  return { ...raw, skills, deathSaves };
+  return syncResources({ ...raw, skills, deathSaves });
 }
