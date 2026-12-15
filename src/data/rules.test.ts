@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RULES } from "./rules";
+import { RULES, attacksPerAction } from "./rules";
 import { SAMPLE_CHARACTERS } from "./sampleCharacters";
 import { grappleDC } from "../lib/calc";
 
@@ -24,5 +24,12 @@ describe("reglas", () => {
 
   it("están las 15 condiciones de 2024", () => {
     expect(RULES.filter((r) => r.category === "condiciones")).toHaveLength(15);
+  });
+
+  it("Ataque adicional según clase y nivel", () => {
+    const base = SAMPLE_CHARACTERS.find((c) => c.id === "guerrero")!;
+    expect([1, 5, 11, 20].map((level) => attacksPerAction({ ...base, level }))).toEqual([1, 2, 3, 4]);
+    expect(attacksPerAction({ ...base, classId: "paladin", level: 11 })).toBe(2);
+    expect(attacksPerAction({ ...base, classId: "mago", level: 20 })).toBe(1);
   });
 });
