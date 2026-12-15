@@ -6,6 +6,8 @@ import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { DeathSaves } from "./DeathSaves";
+import { RestDialog } from "./RestDialog";
+import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp } from "../lib/hp";
@@ -19,6 +21,7 @@ export function SheetScreen() {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
   const [selected, setSelected] = useState<AbilityKey | null>(null);
+  const [resting, setResting] = useState<RestKind | null>(null);
   const hp = (d: number) => update((x) => changeHp(x, d));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
@@ -105,6 +108,12 @@ export function SheetScreen() {
         ))}
         <div className="tile" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
       </section>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 4 }}>
+        <button className="btn" onClick={() => setResting("short")}>Descanso corto</button>
+        <button className="btn" onClick={() => setResting("long")}>Descanso largo</button>
+      </div>
+      {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
     </div>
   );
 }

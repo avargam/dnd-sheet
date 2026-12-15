@@ -109,3 +109,12 @@ export function syncResources(c: Character): Character {
   }
   return { ...c, resources };
 }
+
+const LABELS: Record<string, string> = {
+  furia: "Furia", inspiracion: "Inspiración de bardo", canalizar: "Canalizar divinidad", formaSalvaje: "Forma salvaje",
+  tomarAliento: "Tomar aliento", oleada: "Oleada de acción", enfoque: "Puntos de enfoque", imposicion: "Imposición de manos",
+  marca: "Marca del cazador", hechiceria: "Puntos de hechicería", pacto: "Magia de pacto", recuperacion: "Recuperación arcana",
+  dadosGolpe: "Dados de golpe",
+};
+export const resourceLabel = (key: string) =>
+  key.startsWith("slot") ? `Espacios de nivel ${key.slice(4)}` : LABELS[key] ?? key;

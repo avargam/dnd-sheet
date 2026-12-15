@@ -1,0 +1,69 @@
+import { BottomSheet } from "../components/ui/BottomSheet";
+import { Label, Tile } from "../components/ui/Primitives";
+import { abilityMod, fmt } from "../lib/calc";
+import { changeHp } from "../lib/hp";
+import { HIT_DIE } from "../lib/resources";
+import { longRest, restPreview, shortRest, spendHitDie, type RestKind } from "../lib/rest";
+import { useHoldRepeat } from "../lib/useHoldRepeat";
+import { useStore } from "../state/store";
+
+const TITLES: Record<RestKind, string> = { short: "Descanso corto", long: "Descanso largo" };
+const NOTES: Record<RestKind, string> = {
+  short: "1 hora. Puedes gastar dados de golpe para curarte: tíralos y suma el resultado a tus PG.",
+  long: "8 horas; solo uno cada 24 horas. Recuperas todos los PG, los dados de golpe y los recursos.",
+};
+
+/** Confirma un descanso mostrando qué se recupera. En el corto permite gastar dados de golpe. */
+export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => void }) {
+  const { active: c, update } = useStore();
+  const changes = restPreview(c, kind);
+  const hd = c.resources.dadosGolpe;
+  const con = abilityMod(c.abilities.CON);
+  const hpDown = useHoldRepeat(() => update((x) => changeHp(x, -1)));
+  const hpUp = useHoldRepeat(() => update((x) => changeHp(x, 1)));
+
+  const rest = () => {
+    update(kind === "short" ? shortRest : longRest);
+    onClose();
+  };
+
+  return (
+    <BottomSheet title={TITLES[kind]} onClose={onClose}>
+      <p className="hint" style={{ margin: 0, fontStyle: "normal" }}>{NOTES[kind]}</p>
+
+      {kind === "short" && hd && (
+        <Tile>
+          <div className="row between">
+            <Label>Dados de golpe</Label>
+            <span style={{ fontSize: 12, fontWeight: 700 }}>{hd.current} / {hd.max} · d{HIT_DIE[c.classId]} {fmt(con)}</span>
+          </div>
+          <div className="row between">
+            <span className="num" style={{ fontSize: 22 }}>{c.hp.current}<span style={{ fontSize: 12, color: "var(--muted)" }}> / {c.hp.max} PG</span></span>
+            <span className="row" style={{ gap: 6 }}>
+              <button className="btn icon" {...hpDown} aria-label="Quitar 1 PG">−</button>
+              <button className="btn icon" {...hpUp} aria-label="Sumar 1 PG">+</button>
+            </span>
+          </div>
+          <button className="btn" disabled={hd.current === 0 || c.hp.current === c.hp.max} onClick={() => update(spendHitDie)}>Gastar un dado de golpe</button>
+          <span className="hint">Por cada dado: tira 1d{HIT_DIE[c.classId]} {fmt(con)} y suma el resultado con +.</span>
+        </Tile>
+      )}
+
+      <Tile>
+        <Label>Se recupera</Label>
+        {changes.length === 0 && <span className="hint">Nada: ya está todo al máximo.</span>}
+        {changes.map((ch) => (
+          <div key={ch.key} className="row between" style={{ fontSize: 13 }}>
+            <span>{ch.label}</span>
+            <span><span style={{ color: "var(--muted)" }}>{ch.from} → </span><b>{ch.to}</b><span style={{ color: "var(--muted)" }}> / {ch.max}</span></span>
+          </div>
+        ))}
+      </Tile>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 8 }}>
+        <button className="btn" onClick={onClose}>Cancelar</button>
+        <button className="btn primary" onClick={rest}>Descansar</button>
+      </div>
+    </BottomSheet>
+  );
+}

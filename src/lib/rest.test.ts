@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { longRest, restPreview, shortRest, spendHitDie } from "./rest";
+import { migrateCharacter } from "../state/migrate";
+import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
+import type { Character, ClassId } from "../types/character";
+
+const get = (id: ClassId): Character => migrateCharacter(SAMPLE_CHARACTERS.find((c) => c.id === id)!);
+const withRes = (c: Character, res: Record<string, number>): Character => ({
+  ...c,
+  resources: Object.fromEntries(Object.entries(c.resources).map(([k, r]) => [k, { ...r, current: res[k] ?? r.current }])),
+});
+
+describe("descansos", () => {
+  it("corto: el brujo recupera la magia de pacto y el mago no recupera espacios", () => {
+    expect(shortRest(withRes(get("brujo"), { pacto: 0 })).resources.pacto.current).toBe(2);
+    expect(shortRest(withRes(get("mago"), { slot1: 0 })).resources.slot1.current).toBe(0);
+  });
+
+  it("corto: furia y canalizar recuperan solo un uso; el bardo de nivel 5 recupera toda la inspiración", () => {
+    expect(shortRest(withRes(get("barbaro"), { furia: 0 })).resources.furia.current).toBe(1);
+    expect(shortRest(withRes(get("clerigo"), { canalizar: 0 })).resources.canalizar.current).toBe(1);
+    expect(shortRest(withRes(get("bardo"), { inspiracion: 0 })).resources.inspiracion.current).toBe(4);
+  });
+
+  it("largo: todo al máximo, PG llenos, sin PG temporales ni salvaciones contra muerte", () => {
+    const c = withRes({ ...get("mago"), hp: { current: 0, max: 31, temp: 5 }, deathSaves: { successes: 1, failures: 2 }, turn: { action: true, bonus: true, reaction: true } }, { slot1: 0, dadosGolpe: 1 });
+    const r = longRest(c);
+    expect(r.hp).toEqual({ current: 31, max: 31, temp: 0 });
+    expect(r.resources.slot1.current).toBe(4);
+    expect(r.resources.dadosGolpe.current).toBe(5);
+    expect(r.deathSaves).toEqual({ successes: 0, failures: 0 });
+    expect(r.turn).toEqual({ action: false, bonus: false, reaction: false });
+  });
+
+  it("gastar dados de golpe no baja de 0", () => {
+    let c = withRes(get("mago"), { dadosGolpe: 1 });
+    c = spendHitDie(c);
+    expect(c.resources.dadosGolpe.current).toBe(0);
+    expect(spendHitDie(c)).toBe(c);
+  });
+
+  it("la vista previa lista solo lo que cambia", () => {
+    const prev = restPreview(withRes(get("barbaro"), { furia: 1 }), "short");
+    expect(prev).toEqual([{ key: "furia", label: "Furia", from: 1, to: 2, max: 3 }]);
+    expect(restPreview(get("barbaro"), "long").map((x) => x.key)).toEqual(["hp"]);
+  });
+});
