@@ -1,9 +1,14 @@
 import { CLASSES } from "../data/classes";
+import { useState } from "react";
 import { abilityMod, fmt, saveBonus } from "../lib/calc";
-import { ABILITIES } from "../types/character";
+import { ABILITIES, type AbilityKey } from "../types/character";
 import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
+import { SkillsPanel } from "./SkillsPanel";
+import { DeathSaves } from "./DeathSaves";
 import { useStore } from "../state/store";
+import { useHoldRepeat } from "../lib/useHoldRepeat";
+import { changeHp } from "../lib/hp";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -13,7 +18,10 @@ import { useStore } from "../state/store";
 export function SheetScreen() {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
-  const hp = (d: number) => update((x) => ({ ...x, hp: { ...x.hp, current: Math.max(0, Math.min(x.hp.max, x.hp.current + d)) } }));
+  const [selected, setSelected] = useState<AbilityKey | null>(null);
+  const hp = (d: number) => update((x) => changeHp(x, d));
+  const hpDown = useHoldRepeat(() => hp(-1));
+  const hpUp = useHoldRepeat(() => hp(1));
   const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
 
   return (
@@ -32,25 +40,30 @@ export function SheetScreen() {
         <Label>Puntos de golpe</Label>
         <div className="row between">
           <span className="num" style={{ fontSize: 26 }}>{c.hp.current} <span style={{ fontSize: 13, color: "var(--muted)" }}>/ {c.hp.max}</span></span>
-          <span className="row"><button className="btn" style={{ width: 44, padding: 0 }} onClick={() => hp(-1)} aria-label="Quitar 1 PG">−</button><button className="btn" style={{ width: 44, padding: 0 }} onClick={() => hp(1)} aria-label="Sumar 1 PG">+</button></span>
+          <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 PG (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 PG (mantén pulsado para seguir)">+</button></span>
         </div>
         <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
       </Tile>
+
+      {c.hp.current === 0 && <DeathSaves c={c} />}
 
       <ClassPanel spec={def.primary} c={c} />
 
       <div style={{ display: "grid", gridTemplateColumns: "74px 1fr", gap: 8 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          {ABILITIES.map((a) => {
-            const hi = a === def.highlight;
-            return (
-              <div key={a} className="tile" style={{ alignItems: "center", gap: 1, padding: 6, background: hi ? "var(--lapis)" : undefined, color: hi ? "var(--on-lapis)" : undefined }}>
-                <span className="label" style={{ color: "inherit" }}>{a}</span>
-                <span className="num" style={{ fontSize: 22 }}>{fmt(abilityMod(c.abilities[a]))}</span>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
-              </div>
-            );
-          })}
+          {ABILITIES.map((a) => (
+            <button
+              key={a}
+              className={`tile ability ${a === def.highlight ? "key" : ""}`}
+              aria-pressed={selected === a}
+              aria-label={`${a} ${fmt(abilityMod(c.abilities[a]))}: ver sus habilidades`}
+              onClick={() => setSelected((x) => (x === a ? null : a))}
+            >
+              <span className="label" style={{ color: "inherit" }}>{a}</span>
+              <span className="num" style={{ fontSize: 22 }}>{fmt(abilityMod(c.abilities[a]))}</span>
+              <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
+            </button>
+          ))}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
           <div className="row" style={{ gap: 5 }}>
@@ -62,19 +75,16 @@ export function SheetScreen() {
           <Tile>
             <Label>Salvaciones</Label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12 }}>
-              {ABILITIES.map((a) => <div key={a} className="row between" style={{ fontSize: 12 }}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
+              {ABILITIES.map((a) => <div key={a} className={`row between ${selected === a ? "picked" : ""}`} style={{ fontSize: 12 }}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
             </div>
           </Tile>
-          <Tile>
-            <Label>Habilidades</Label>
-            {c.skills.slice(0, 3).map((s) => <div key={s.name} className="row between" style={{ fontSize: 12 }}><span>{s.proficient ? "●" : "○"} {s.name}</span><b>{s.bonus}</b></div>)}
-          </Tile>
+          <SkillsPanel c={c} ability={selected} onClear={() => setSelected(null)} />
         </div>
       </div>
 
       <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
         {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
-          <button key={k} className={`btn ${c.turn[k] ? "" : "primary"}`} style={{ height: 56 }} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+          <button key={k} className={`btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
         ))}
         <div className="tile" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
       </section>

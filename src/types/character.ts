@@ -5,7 +5,32 @@ export type ClassId =
 export type AbilityKey = "FUE" | "DES" | "CON" | "INT" | "SAB" | "CAR";
 export const ABILITIES: AbilityKey[] = ["FUE", "DES", "CON", "INT", "SAB", "CAR"];
 
-export interface SkillEntry { name: string; bonus: string; proficient: boolean }
+/** Las 18 habilidades de D&D 2024 (nombres del Manual del Jugador en español) y el atributo que usa cada una. */
+export const SKILLS = {
+  Acrobacias: "DES",
+  Arcanos: "INT",
+  Atletismo: "FUE",
+  Engaño: "CAR",
+  Historia: "INT",
+  Interpretación: "CAR",
+  Intimidación: "CAR",
+  Investigación: "INT",
+  "Juego de manos": "DES",
+  Medicina: "SAB",
+  Naturaleza: "INT",
+  Percepción: "SAB",
+  Perspicacia: "SAB",
+  Persuasión: "CAR",
+  Religión: "INT",
+  Sigilo: "DES",
+  Supervivencia: "SAB",
+  "Trato con animales": "SAB",
+} as const satisfies Record<string, AbilityKey>;
+export type SkillName = keyof typeof SKILLS;
+export const SKILL_NAMES = Object.keys(SKILLS) as SkillName[];
+
+/** Competencia en una habilidad. El bono no se guarda: lo calcula lib/calc.ts (skillBonus). */
+export interface SkillEntry { name: SkillName; proficient: boolean; expertise?: boolean }
 
 /** Personaje tal como lo guarda la app. Los bonos ya calculados vienen de lib/calc.ts. */
 export interface Character {
@@ -17,6 +42,8 @@ export interface Character {
   abilities: Record<AbilityKey, number>;
   saveProficiencies: AbilityKey[];
   hp: { current: number; max: number; temp: number };
+  /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 PG; se reinician al recuperar PG. */
+  deathSaves: { successes: number; failures: number };
   armorClass: number;
   speed: number;
   skills: SkillEntry[];

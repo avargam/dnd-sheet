@@ -14,7 +14,7 @@ function Shell() {
   const { active, characters, setActive } = useStore();
   return (
     <div className="app">
-      <Parchment flourish={CLASSES[active.classId].flourish}>
+      <Parchment key={tab} flourish={CLASSES[active.classId].flourish}>
         {tab === "hoja" && <SheetScreen />}
         {tab === "conjuros" && <SpellsScreen />}
         {tab === "objetos" && <ItemsScreen />}

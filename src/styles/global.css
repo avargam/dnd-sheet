@@ -5,16 +5,45 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 button { font: inherit; cursor: pointer; color: inherit; }
 h1, h2 { font-family: var(--font-head); margin: 0; }
 
-.app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
-.parchment { position: absolute; inset: 0; background: var(--bg) url("../assets/parchment.svg") center / cover no-repeat; }
-.flourish { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--nav-h)); pointer-events: none; }
-.screen { position: relative; z-index: 1; height: calc(100% - var(--nav-h)); overflow-y: auto; padding: 26px 16px 8px; display: flex; flex-direction: column; gap: 6px; }
+.app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--bg); }
+/* Pergamino: el contenedor con scroll es la página; textura (teselable, ver parchment.svg) y viñeta viajan con el contenido. */
+.page-scroll { position: absolute; inset: 0 0 var(--nav-h) 0; overflow-y: auto; overscroll-behavior: contain; }
+.page {
+  position: relative; min-height: 100%; overflow: hidden;
+  background:
+    radial-gradient(ellipse farthest-corner at 50% 50%, rgba(184, 150, 79, 0) 55%, rgba(184, 150, 79, 0.38) 100%),
+    var(--bg) url("../assets/parchment.svg") 0 0 / 100% auto repeat-y;
+}
+/* Florituras (SVG 390×784, "crecimiento asimétrico"): arriba van la esquina superior y la enredadera derecha,
+   que baja hasta ~60 % del alto; abajo, la enredadera izquierda (desde ~49 %) y el borde inferior.
+   Cada capa conserva la proporción del SVG y se recorta a su zona, así no se deforma ni se mete hacia adentro. */
+.flourish { position: absolute; left: 0; width: 100%; aspect-ratio: 390 / 784; background: no-repeat 0 0 / 100% 100%; pointer-events: none; }
+.flourish.top { top: 0; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 70%, 50% 45%, 0 45%); }
+.flourish.bottom { bottom: 0; clip-path: polygon(0 45%, 50% 45%, 50% 70%, 100% 70%, 100% 100%, 0 100%); }
+.screen { position: relative; z-index: 1; padding: 26px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 
 .tile { background: var(--container); border: 1px solid var(--gold-border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
 .label { font-size: 11px; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 .num { font-family: var(--font-head); font-weight: 700; line-height: 1.05; }
-.btn { min-height: var(--touch); border: 1px solid var(--btn-border); border-radius: var(--radius); background: var(--btn-bg); font-weight: 700; font-size: 13px; padding: 0 10px; }
-.btn.primary { background: var(--lapis); color: var(--on-lapis); border-color: var(--accent-border); }
+/* Botones: marco dorado con filete interior (como las cabeceras), etiqueta en Cinzel. Primario = lapislázuli con filete de oro. */
+.btn {
+  min-height: var(--touch); min-width: var(--touch); padding: 0 12px;
+  border: 1px solid var(--gold-border); border-radius: var(--radius);
+  background: var(--container-strong); color: var(--lapis-text);
+  box-shadow: var(--btn-rule), 0 1px 0 rgba(90, 60, 20, 0.18);
+  font-family: var(--font-head); font-weight: 700; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.15;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: transform 0.06s, background-color 0.15s, box-shadow 0.15s;
+}
+.btn small { font-family: var(--font-body); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; }
+.btn:active { transform: translateY(1px); background: rgba(236, 222, 186, 0.95); box-shadow: var(--btn-rule), inset 0 1px 3px rgba(90, 60, 20, 0.3); }
+.btn:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.btn:disabled { opacity: 0.45; cursor: default; transform: none; }
+.btn.primary { background: linear-gradient(#30498A, var(--lapis)); color: var(--on-lapis); border-color: var(--accent-border); box-shadow: var(--btn-rule-lapis), 0 1px 0 rgba(20, 30, 60, 0.3); }
+.btn.primary:active { background: #1F3466; box-shadow: var(--btn-rule-lapis), inset 0 1px 4px rgba(0, 0, 0, 0.35); }
+/* Recurso ya gastado (p. ej. reacción usada): se ve "en tinta apagada", sin relieve. */
+.btn.spent { background: transparent; color: var(--muted); border-style: dashed; box-shadow: none; }
+.btn.icon { width: var(--touch); padding: 0; font-size: 22px; line-height: 1; }
 .row { display: flex; align-items: center; gap: 8px; }
 .between { justify-content: space-between; }
 
@@ -35,3 +64,33 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .tray { position: relative; height: 270px; perspective: 900px; perspective-origin: 50% 30%; flex: none; }
 .tray-plane { position: absolute; left: 20px; top: -25px; width: 320px; height: 320px; transform-style: preserve-3d; transform: rotateX(52deg); }
 .tray-bed { position: absolute; inset: 0; border-radius: 20px; border: 5px solid #8A6A24; background: radial-gradient(circle at 50% 42%, #EAD9AE, #C7AF78 75%, #B79B5E); box-shadow: inset 0 0 40px rgba(90, 60, 20, 0.45), 0 0 0 2px #B8862B; }
+
+/* Atributos seleccionables (despliegan sus habilidades en el panel de habilidades). */
+.tile.ability { align-items: center; gap: 1px; padding: 6px; font: inherit; color: inherit; width: 100%; touch-action: manipulation; transition: box-shadow 0.15s, background-color 0.15s; }
+.tile.ability.key { background: var(--lapis); color: var(--on-lapis); }
+.tile.ability[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold), 0 2px 6px rgba(90, 60, 20, 0.25); background: var(--container-strong); }
+.tile.ability.key[aria-pressed="true"] { background: #1F3466; }
+.tile.ability:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.row.picked { color: var(--lapis-text); font-weight: 700; }
+.skill-mark { display: inline-block; width: 1.3em; }
+.skills-open { box-shadow: 0 0 0 1px var(--gold); background: var(--container-strong); }
+.tile-close { background: none; border: 0; padding: 0; width: var(--touch); height: var(--touch); margin: -14px -12px -14px 0; font-size: 18px; line-height: 1; color: var(--muted); }
+.hint { font-size: 11px; color: var(--muted); font-style: italic; }
+
+/* Salvaciones contra muerte: marcas de 44 px de toque con el círculo dibujado dentro. */
+.death-saves { border-width: 2px; background: var(--container-strong); }
+.death-saves.stable { border-color: var(--lapis); }
+.death-saves.dead { border-color: var(--ink); }
+.death-marks { display: flex; margin-right: -10px; }
+.death-mark { width: var(--touch); height: var(--touch); margin: -4px 0; padding: 0; background: none; border: 0; display: grid; place-items: center; }
+.death-mark::before { content: ""; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--lapis); box-sizing: border-box; display: grid; place-items: center; font-size: 15px; font-weight: 700; line-height: 1; }
+.death-mark.on.successes::before { background: var(--lapis); content: "✓"; color: var(--on-lapis); }
+.death-mark.failures::before { border-color: var(--ink); }
+.death-mark.on.failures::before { background: var(--ink); content: "✕"; color: var(--on-lapis); }
+.death-mark:focus-visible { outline: 2px solid var(--lapis); outline-offset: -4px; border-radius: 50%; }
+.death-status { font-size: 11px; color: var(--muted); }
+.death-saves.stable .death-status, .death-saves.dead .death-status { font-size: 12px; color: var(--ink); }
+.death-verdict { font-family: var(--font-head); font-size: 15px; margin-right: 4px; color: var(--lapis-text); }
+.death-saves.dead .death-verdict { color: var(--ink); }
+/* Botón de texto discreto en cabeceras de panel (área de toque de 44 px sin alterar el alto). */
+.text-btn { background: none; border: 0; min-height: var(--touch); margin: -14px -4px; padding: 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lapis-text); }

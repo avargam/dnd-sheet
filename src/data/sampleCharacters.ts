@@ -25,42 +25,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 59,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 14,
     "speed": 40,
     "skills": [
       {
         "name": "Atletismo",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Supervivencia",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Intimidación",
-        "bonus": "+3",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Sigilo",
-        "bonus": "+2",
         "proficient": false
       },
       {
-        "name": "Trato animal",
-        "bonus": "+1",
+        "name": "Trato con animales",
         "proficient": false
       },
       {
         "name": "Acrobacias",
-        "bonus": "+2",
         "proficient": false
       }
     ],
@@ -99,42 +96,41 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 13,
     "speed": 25,
     "skills": [
       {
-        "name": "Actuación",
-        "bonus": "+10",
-        "proficient": true
+        "name": "Interpretación",
+        "proficient": true,
+        "expertise": true
       },
       {
         "name": "Persuasión",
-        "bonus": "+10",
-        "proficient": true
+        "proficient": true,
+        "expertise": true
       },
       {
         "name": "Engaño",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Arcanos",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Historia",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Perspicacia",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+1",
         "proficient": false
       }
     ],
@@ -185,42 +181,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 44,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 18,
     "speed": 25,
     "skills": [
       {
         "name": "Medicina",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Religión",
-        "bonus": "+3",
         "proficient": true
       },
       {
         "name": "Perspicacia",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Historia",
-        "bonus": "+3",
         "proficient": true
       },
       {
         "name": "Persuasión",
-        "bonus": "+4",
         "proficient": false
       },
       {
         "name": "Percepción",
-        "bonus": "+4",
         "proficient": false
       },
       {
         "name": "Atletismo",
-        "bonus": "+2",
         "proficient": false
       }
     ],
@@ -271,42 +264,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 13,
     "speed": 30,
     "skills": [
       {
         "name": "Naturaleza",
-        "bonus": "+4",
         "proficient": true
       },
       {
-        "name": "Trato animal",
-        "bonus": "+7",
+        "name": "Trato con animales",
         "proficient": true
       },
       {
         "name": "Supervivencia",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Medicina",
-        "bonus": "+4",
         "proficient": false
       },
       {
         "name": "Sigilo",
-        "bonus": "+2",
         "proficient": false
       },
       {
         "name": "Arcanos",
-        "bonus": "+1",
         "proficient": false
       }
     ],
@@ -357,42 +347,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 55,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 19,
     "speed": 30,
     "skills": [
       {
         "name": "Atletismo",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Intimidación",
-        "bonus": "+2",
         "proficient": false
       },
       {
         "name": "Supervivencia",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Historia",
-        "bonus": "+0",
         "proficient": false
       },
       {
         "name": "Perspicacia",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Acrobacias",
-        "bonus": "+1",
         "proficient": false
       }
     ],
@@ -435,42 +422,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 16,
     "speed": 40,
     "skills": [
       {
         "name": "Acrobacias",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Sigilo",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Atletismo",
-        "bonus": "+3",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Perspicacia",
-        "bonus": "+3",
         "proficient": false
       },
       {
         "name": "Medicina",
-        "bonus": "+3",
         "proficient": false
       },
       {
         "name": "Historia",
-        "bonus": "+0",
         "proficient": false
       }
     ],
@@ -509,42 +493,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 52,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 18,
     "speed": 30,
     "skills": [
       {
         "name": "Atletismo",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Persuasión",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Religión",
-        "bonus": "+2",
         "proficient": false
       },
       {
         "name": "Intimidación",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Perspicacia",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Medicina",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Percepción",
-        "bonus": "+1",
         "proficient": false
       }
     ],
@@ -595,42 +576,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 44,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 16,
     "speed": 30,
     "skills": [
       {
         "name": "Sigilo",
-        "bonus": "+6",
         "proficient": true
       },
       {
         "name": "Supervivencia",
-        "bonus": "+5",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+5",
         "proficient": true
       },
       {
         "name": "Naturaleza",
-        "bonus": "+3",
         "proficient": true
       },
       {
-        "name": "Trato animal",
-        "bonus": "+2",
+        "name": "Trato con animales",
         "proficient": false
       },
       {
         "name": "Investigación",
-        "bonus": "+0",
         "proficient": false
       },
       {
         "name": "Atletismo",
-        "bonus": "+1",
         "proficient": false
       }
     ],
@@ -677,42 +655,41 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 15,
     "speed": 30,
     "skills": [
       {
         "name": "Sigilo",
-        "bonus": "+10",
-        "proficient": true
+        "proficient": true,
+        "expertise": true
       },
       {
         "name": "Juego de manos",
-        "bonus": "+10",
-        "proficient": true
+        "proficient": true,
+        "expertise": true
       },
       {
         "name": "Engaño",
-        "bonus": "+5",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Acrobacias",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Investigación",
-        "bonus": "+4",
         "proficient": false
       },
       {
         "name": "Perspicacia",
-        "bonus": "+4",
         "proficient": false
       }
     ],
@@ -746,42 +723,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 14,
     "speed": 30,
     "skills": [
       {
         "name": "Persuasión",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Arcanos",
-        "bonus": "+3",
         "proficient": true
       },
       {
         "name": "Intimidación",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Engaño",
-        "bonus": "+4",
         "proficient": false
       },
       {
         "name": "Perspicacia",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Percepción",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Sigilo",
-        "bonus": "+2",
         "proficient": false
       }
     ],
@@ -832,42 +806,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 43,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 13,
     "speed": 30,
     "skills": [
       {
         "name": "Arcanos",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Engaño",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Historia",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Intimidación",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Persuasión",
-        "bonus": "+4",
         "proficient": false
       },
       {
         "name": "Investigación",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Sigilo",
-        "bonus": "+2",
         "proficient": false
       }
     ],
@@ -906,42 +877,39 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 31,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 13,
     "speed": 30,
     "skills": [
       {
         "name": "Arcanos",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Historia",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Investigación",
-        "bonus": "+7",
         "proficient": true
       },
       {
         "name": "Perspicacia",
-        "bonus": "+4",
         "proficient": true
       },
       {
         "name": "Percepción",
-        "bonus": "+1",
         "proficient": false
       },
       {
         "name": "Sigilo",
-        "bonus": "+2",
         "proficient": false
       },
       {
         "name": "Atletismo",
-        "bonus": "−1",
         "proficient": false
       }
     ],
