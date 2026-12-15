@@ -54,6 +54,10 @@ export interface Character {
   /** Inspiración heroica (2024): se gasta para repetir una tirada. */
   heroicInspiration: boolean;
   inventory: Inventory;
+  /** Conjuros conocidos (incluye trucos) y los preparados de entre ellos. Ids de data/spells.ts. */
+  spells: { known: string[]; prepared: string[] };
+  /** Conjuro en el que se concentra (id), si alguno. */
+  concentration?: string;
   /** Acciones usadas este turno (la app no tira dados ni resuelve combate). */
   turn: { action: boolean; bonus: boolean; reaction: boolean };
 }
