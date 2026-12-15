@@ -1,3 +1,5 @@
+import type { Inventory } from "./items";
+
 export type ClassId =
   | "barbaro" | "bardo" | "clerigo" | "druida" | "guerrero" | "monje"
   | "paladin" | "explorador" | "picaro" | "hechicero" | "brujo" | "mago";
@@ -51,6 +53,7 @@ export interface Character {
   resources: Record<string, { current: number; max: number }>;
   /** Inspiración heroica (2024): se gasta para repetir una tirada. */
   heroicInspiration: boolean;
+  inventory: Inventory;
   /** Acciones usadas este turno (la app no tira dados ni resuelve combate). */
   turn: { action: boolean; bonus: boolean; reaction: boolean };
 }

@@ -1,0 +1,64 @@
+import { BottomSheet } from "../components/ui/BottomSheet";
+import { Stepper, Switch } from "../components/ui/Controls";
+import { ItemIcon } from "../components/ui/ItemIcon";
+import { Gems } from "../components/ui/Primitives";
+import { MAX_ATTUNED, applyItemUse, attunedCount, canAttune, patchItem } from "../lib/items";
+import { useStore } from "../state/store";
+
+const USE_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
+
+/** Modal con el texto completo de un objeto y sus controles (ref: ObjetosModalCapa/Pocion/Varita). */
+export function ItemDetail({ id, onClose }: { id: string; onClose: () => void }) {
+  const { active: c, update } = useStore();
+  const it = c.inventory.items.find((x) => x.id === id);
+  if (!it) return null;
+  const patch = (f: Parameters<typeof patchItem>[2]) => update((x) => ({ ...x, inventory: patchItem(x.inventory, id, f) }));
+
+  const empty = (it.control === "counter" && !it.quantity) || (it.control === "charges" && !it.charges?.current);
+  const stats: [string, string][] = [];
+  if (it.charges) stats.push(["Cargas", `${it.charges.current} / ${it.charges.max}`]);
+  if (it.charges?.recharge) stats.push(["Recupera", it.charges.recharge]);
+  if (it.control === "counter") stats.push(["Cantidad", String(it.quantity ?? 0)]);
+  if (it.weight) stats.push(["Peso", `${it.weight} lb`]);
+
+  return (
+    <BottomSheet title={it.name} onClose={onClose} variant="card" icon={<ItemIcon name={it.icon} active />}>
+      {it.tags && <div className="row" style={{ flexWrap: "wrap", gap: 5 }}>{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
+      {stats.length > 0 && (
+        <div className="item-stats">
+          {stats.map(([k, v]) => <div key={k}><span className="label">{k}</span><b>{v}</b></div>)}
+        </div>
+      )}
+      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{it.text}</p>
+
+      {it.control === "charges" && it.charges && (
+        <div className="row between">
+          <span className="row"><span className="label">Cargas</span><Gems current={it.charges.current} max={it.charges.max} /></span>
+          <Stepper value={it.charges.current} label="cargas" onStep={(d) => patch((x) => ({ ...x, charges: { ...x.charges!, current: Math.max(0, Math.min(x.charges!.max, x.charges!.current + d)) } }))} />
+        </div>
+      )}
+      {it.control === "counter" && (
+        <div className="row between">
+          <span className="label">Cantidad</span>
+          <Stepper value={it.quantity ?? 0} label={it.name} onStep={(d) => patch((x) => ({ ...x, quantity: Math.max(0, (x.quantity ?? 0) + d) }))} />
+        </div>
+      )}
+      {it.control === "toggle" && (
+        <div className="row between"><span className="label">Equipado</span><Switch on={!!it.equipped} label={`Equipar ${it.name}`} onChange={(on) => patch((x) => ({ ...x, equipped: on }))} /></div>
+      )}
+      {it.attunement && (
+        <div className="row between">
+          <span className="label">Sintonía · {attunedCount(c.inventory)} / {MAX_ATTUNED}</span>
+          <Switch on={!!it.attuned} label={`Sintonizar ${it.name}`} onChange={(on) => canAttune(c.inventory, it) && patch((x) => ({ ...x, attuned: on }))} />
+        </div>
+      )}
+      {it.attunement && !canAttune(c.inventory, it) && <span className="hint">Ya tienes {MAX_ATTUNED} objetos sintonizados: desintoniza uno primero.</span>}
+
+      {it.use && (
+        <button className="btn primary" disabled={empty || c.turn[it.use]} onClick={() => update((x) => applyItemUse(x, id))}>
+          {c.turn[it.use] ? `Ya usaste tu ${USE_LABEL[it.use]}` : `Usar · ${it.control === "charges" ? "gasta una carga" : "gasta una"} y marca ${USE_LABEL[it.use]}`}
+        </button>
+      )}
+    </BottomSheet>
+  );
+}

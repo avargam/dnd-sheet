@@ -1,5 +1,6 @@
 import { syncResources } from "../lib/resources";
-import { SKILLS, type Character, type SkillEntry, type SkillName } from "../types/character";
+import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
+import { SKILLS, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
 
 /** Nombres antiguos de habilidades → nombre del Manual del Jugador 2024. */
 const SKILL_ALIASES: Record<string, SkillName> = {
@@ -20,5 +21,7 @@ export function migrateCharacter(raw: Character): Character {
     skills.push({ name, proficient: !!s.proficient, ...(s.expertise ? { expertise: true } : {}) });
   }
   const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
-  return syncResources({ ...raw, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration });
+  // Personajes guardados antes de existir el inventario: los de ejemplo reciben el suyo; el resto, uno vacío.
+  const inventory = raw.inventory ?? structuredClone(SAMPLE_INVENTORIES[raw.id as ClassId] ?? emptyInventory());
+  return syncResources({ ...raw, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory });
 }
