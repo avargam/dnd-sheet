@@ -34,7 +34,7 @@ export function ItemDetail({ id, onClose }: { id: string; onClose: () => void })
       {it.control === "charges" && it.charges && (
         <div className="row between">
           <span className="row"><span className="label">Cargas</span><Gems current={it.charges.current} max={it.charges.max} /></span>
-          <Stepper value={it.charges.current} label="cargas" onStep={(d) => patch((x) => ({ ...x, charges: { ...x.charges!, current: Math.max(0, Math.min(x.charges!.max, x.charges!.current + d)) } }))} />
+          <Stepper value={it.charges.current} max={it.charges.max} label="cargas" onStep={(d) => patch((x) => ({ ...x, charges: { ...x.charges!, current: Math.max(0, Math.min(x.charges!.max, x.charges!.current + d)) } }))} />
         </div>
       )}
       {it.control === "counter" && (
@@ -49,7 +49,7 @@ export function ItemDetail({ id, onClose }: { id: string; onClose: () => void })
       {it.attunement && (
         <div className="row between">
           <span className="label">Sintonía · {attunedCount(c.inventory)} / {MAX_ATTUNED}</span>
-          <Switch on={!!it.attuned} label={`Sintonizar ${it.name}`} onChange={(on) => canAttune(c.inventory, it) && patch((x) => ({ ...x, attuned: on }))} />
+          <Switch on={!!it.attuned} label={`Sintonizar ${it.name}`} disabled={!canAttune(c.inventory, it)} onChange={(on) => patch((x) => ({ ...x, attuned: on }))} />
         </div>
       )}
       {it.attunement && !canAttune(c.inventory, it) && <span className="hint">Ya tienes {MAX_ATTUNED} objetos sintonizados: desintoniza uno primero.</span>}

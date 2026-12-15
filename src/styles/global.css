@@ -140,6 +140,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .switch[aria-checked="true"] { background: var(--lapis); border-color: var(--accent-border); }
 .switch[aria-checked="true"] .switch-knob { transform: translateX(20px); }
 .switch:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.switch:disabled { opacity: 0.45; cursor: not-allowed; }
 .coin { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 11px; border: 1px solid; }
 .coin.po { background: radial-gradient(circle at 35% 30%, #E7C46A, var(--gold)); color: #4A3510; border-color: #8A6A24; }
 .coin.pp { background: radial-gradient(circle at 35% 30%, #F2F2EE, #B8B8B0); color: #3F3F3A; border-color: #8C8C84; }
