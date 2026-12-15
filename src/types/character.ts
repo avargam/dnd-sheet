@@ -42,6 +42,8 @@ export interface Character {
   abilities: Record<AbilityKey, number>;
   saveProficiencies: AbilityKey[];
   hp: { current: number; max: number; temp: number };
+  /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 PG; se reinician al recuperar PG. */
+  deathSaves: { successes: number; failures: number };
   armorClass: number;
   speed: number;
   skills: SkillEntry[];

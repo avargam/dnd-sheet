@@ -5,8 +5,10 @@ import { ABILITIES, type AbilityKey } from "../types/character";
 import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
+import { DeathSaves } from "./DeathSaves";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
+import { changeHp } from "../lib/hp";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -17,7 +19,7 @@ export function SheetScreen() {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
   const [selected, setSelected] = useState<AbilityKey | null>(null);
-  const hp = (d: number) => update((x) => ({ ...x, hp: { ...x.hp, current: Math.max(0, Math.min(x.hp.max, x.hp.current + d)) } }));
+  const hp = (d: number) => update((x) => changeHp(x, d));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
   const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
@@ -42,6 +44,8 @@ export function SheetScreen() {
         </div>
         <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
       </Tile>
+
+      {c.hp.current === 0 && <DeathSaves c={c} />}
 
       <ClassPanel spec={def.primary} c={c} />
 

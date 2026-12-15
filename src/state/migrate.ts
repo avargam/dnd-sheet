@@ -17,5 +17,6 @@ export function migrateCharacter(raw: Character): Character {
     if (!(name in SKILLS)) continue; // habilidad desconocida: se descarta
     skills.push({ name, proficient: !!s.proficient, ...(s.expertise ? { expertise: true } : {}) });
   }
-  return { ...raw, skills };
+  const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
+  return { ...raw, skills, deathSaves };
 }

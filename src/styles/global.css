@@ -76,3 +76,21 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .skills-open { box-shadow: 0 0 0 1px var(--gold); background: var(--container-strong); }
 .tile-close { background: none; border: 0; padding: 0; width: var(--touch); height: var(--touch); margin: -14px -12px -14px 0; font-size: 18px; line-height: 1; color: var(--muted); }
 .hint { font-size: 11px; color: var(--muted); font-style: italic; }
+
+/* Salvaciones contra muerte: marcas de 44 px de toque con el círculo dibujado dentro. */
+.death-saves { border-width: 2px; background: var(--container-strong); }
+.death-saves.stable { border-color: var(--lapis); }
+.death-saves.dead { border-color: var(--ink); }
+.death-marks { display: flex; margin-right: -10px; }
+.death-mark { width: var(--touch); height: var(--touch); margin: -4px 0; padding: 0; background: none; border: 0; display: grid; place-items: center; }
+.death-mark::before { content: ""; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--lapis); box-sizing: border-box; display: grid; place-items: center; font-size: 15px; font-weight: 700; line-height: 1; }
+.death-mark.on.successes::before { background: var(--lapis); content: "✓"; color: var(--on-lapis); }
+.death-mark.failures::before { border-color: var(--ink); }
+.death-mark.on.failures::before { background: var(--ink); content: "✕"; color: var(--on-lapis); }
+.death-mark:focus-visible { outline: 2px solid var(--lapis); outline-offset: -4px; border-radius: 50%; }
+.death-status { font-size: 11px; color: var(--muted); }
+.death-saves.stable .death-status, .death-saves.dead .death-status { font-size: 12px; color: var(--ink); }
+.death-verdict { font-family: var(--font-head); font-size: 15px; margin-right: 4px; color: var(--lapis-text); }
+.death-saves.dead .death-verdict { color: var(--ink); }
+/* Botón de texto discreto en cabeceras de panel (área de toque de 44 px sin alterar el alto). */
+.text-btn { background: none; border: 0; min-height: var(--touch); margin: -14px -4px; padding: 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lapis-text); }

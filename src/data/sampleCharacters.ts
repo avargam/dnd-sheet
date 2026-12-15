@@ -25,6 +25,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 59,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 14,
     "speed": 40,
     "skills": [
@@ -91,6 +95,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "current": 33,
       "max": 38,
       "temp": 0
+    },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
     },
     "armorClass": 13,
     "speed": 25,
@@ -173,6 +181,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 44,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 18,
     "speed": 25,
     "skills": [
@@ -251,6 +263,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "current": 36,
       "max": 38,
       "temp": 0
+    },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
     },
     "armorClass": 13,
     "speed": 30,
@@ -331,6 +347,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 55,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 19,
     "speed": 30,
     "skills": [
@@ -402,6 +422,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 16,
     "speed": 40,
     "skills": [
@@ -468,6 +492,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "current": 47,
       "max": 52,
       "temp": 0
+    },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
     },
     "armorClass": 18,
     "speed": 30,
@@ -548,6 +576,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 44,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 16,
     "speed": 30,
     "skills": [
@@ -623,6 +655,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 15,
     "speed": 30,
     "skills": [
@@ -686,6 +722,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "current": 33,
       "max": 38,
       "temp": 0
+    },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
     },
     "armorClass": 14,
     "speed": 30,
@@ -766,6 +806,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 43,
       "temp": 0
     },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
+    },
     "armorClass": 13,
     "speed": 30,
     "skills": [
@@ -832,6 +876,10 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "current": 28,
       "max": 31,
       "temp": 0
+    },
+    "deathSaves": {
+      "successes": 0,
+      "failures": 0
     },
     "armorClass": 13,
     "speed": 30,
