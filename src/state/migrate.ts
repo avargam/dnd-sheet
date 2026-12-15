@@ -16,6 +16,15 @@ const SKILL_ALIASES: Record<string, SkillName> = {
  * También recalcula los máximos de recursos según el nivel (lib/resources.ts).
  */
 export function migrateCharacter(raw: Character): Character {
+  // Antes la subclase y la especie iban juntas en un subtítulo libre: «Bárbaro · Senda del Berserker · Orco».
+  const legacy = raw as Character & { subtitle?: string };
+  let { subclass, species } = raw;
+  if (subclass === undefined || species === undefined) {
+    const [, sub = "", sp = ""] = (legacy.subtitle ?? "").split("·").map((x) => x.trim());
+    subclass ??= sub;
+    species ??= sp;
+  }
+  const { subtitle: _drop, ...rest } = legacy;
   const skills: SkillEntry[] = [];
   for (const s of (raw.skills ?? []) as Array<SkillEntry & { bonus?: string }>) {
     const name = SKILL_ALIASES[s.name] ?? s.name;
@@ -30,5 +39,5 @@ export function migrateCharacter(raw: Character): Character {
   const known = savedSpells.known.filter((id) => id in SPELLS_BY_ID);
   const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)) };
   const concentration = raw.concentration && known.includes(raw.concentration) ? raw.concentration : undefined;
-  return syncResources({ ...raw, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration });
+  return syncResources({ ...rest, subclass, species, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration });
 }

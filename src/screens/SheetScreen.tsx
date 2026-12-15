@@ -1,4 +1,4 @@
-import { CLASSES } from "../data/classes";
+import { CLASSES, subtitleOf } from "../data/classes";
 import { useState } from "react";
 import { abilityMod, fmt, saveBonus } from "../lib/calc";
 import { ABILITIES, type AbilityKey } from "../types/character";
@@ -34,7 +34,7 @@ export function SheetScreen() {
       <header className="screen-header">
         <div style={{ paddingBottom: 6 }}>
           <h1 style={{ paddingBottom: 0 }}>{c.name}</h1>
-          <div style={{ fontSize: 12, color: "var(--muted)" }}>{c.subtitle}</div>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>{subtitleOf(c)}</div>
         </div>
         <div className="row" style={{ gap: 6, marginBottom: -4, flex: "none" }}>
           <button

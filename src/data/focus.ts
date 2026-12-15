@@ -26,8 +26,7 @@ export const focusDC = (c: Character) => 8 + proficiencyBonus(c.level) + ability
 export const unarmedAttack = (c: Character) => proficiencyBonus(c.level) + dex(c);
 export const unarmedDamage = (c: Character) => `1${martialArtsDie(c)}${fmt(dex(c)).replace("−", "-")}`;
 export const flurryHits = (c: Character) => (c.level >= 10 ? 3 : 2);
-/** La subclase no está estructurada todavía: se reconoce por el subtítulo. */
-export const isOpenHand = (c: Character) => /mano abierta/i.test(c.subtitle ?? "");
+export const isOpenHand = (c: Character) => /mano abierta/i.test(c.subclass);
 
 export const FOCUS_TECHNIQUES: FocusTechnique[] = [
   {

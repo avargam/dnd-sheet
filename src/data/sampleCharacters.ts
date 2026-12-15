@@ -8,7 +8,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "barbaro",
     "classId": "barbaro",
     "name": "Brakka Dunmar",
-    "subtitle": "Bárbaro · Senda del Berserker · Orco",
+    "subclass": "Senda del Berserker",
+    "species": "Orco",
     "level": 5,
     "abilities": {
       "FUE": 17,
@@ -80,7 +81,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "bardo",
     "classId": "bardo",
     "name": "Lysa Verran",
-    "subtitle": "Bardo · Colegio del Conocimiento · Mediana",
+    "subclass": "Colegio del Conocimiento",
+    "species": "Mediana",
     "level": 5,
     "abilities": {
       "FUE": 8,
@@ -166,7 +168,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "clerigo",
     "classId": "clerigo",
     "name": "Oren Halvik",
-    "subtitle": "Clérigo · Dominio de la Vida · Enano",
+    "subclass": "Dominio de la Vida",
+    "species": "Enano",
     "level": 5,
     "abilities": {
       "FUE": 14,
@@ -250,7 +253,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "druida",
     "classId": "druida",
     "name": "Sylwen Orra",
-    "subtitle": "Druida · Círculo de la Luna · Elfa",
+    "subclass": "Círculo de la Luna",
+    "species": "Elfa",
     "level": 5,
     "abilities": {
       "FUE": 8,
@@ -334,7 +338,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "guerrero",
     "classId": "guerrero",
     "name": "Doran Valk",
-    "subtitle": "Guerrero · Maestro de Batalla · Humano",
+    "subclass": "Maestro de Batalla",
+    "species": "Humano",
     "level": 5,
     "abilities": {
       "FUE": 18,
@@ -410,7 +415,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "monje",
     "classId": "monje",
     "name": "Kaida Morrow",
-    "subtitle": "Monje · Mano Abierta · Humana",
+    "subclass": "Mano Abierta",
+    "species": "Humana",
     "level": 5,
     "abilities": {
       "FUE": 10,
@@ -482,7 +488,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "paladin",
     "classId": "paladin",
     "name": "Aldric Soren",
-    "subtitle": "Paladín · Juramento de Devoción · Semielfo",
+    "subclass": "Juramento de Devoción",
+    "species": "Semielfo",
     "level": 5,
     "abilities": {
       "FUE": 17,
@@ -566,7 +573,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "explorador",
     "classId": "explorador",
     "name": "Tamsin Reeve",
-    "subtitle": "Explorador · Cazador · Humana",
+    "subclass": "Cazador",
+    "species": "Humana",
     "level": 5,
     "abilities": {
       "FUE": 12,
@@ -646,7 +654,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "picaro",
     "classId": "picaro",
     "name": "Vex Marrow",
-    "subtitle": "Pícaro · Ladrón · Tiefling",
+    "subclass": "Ladrón",
+    "species": "Tiefling",
     "level": 5,
     "abilities": {
       "FUE": 8,
@@ -715,7 +724,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "hechicero",
     "classId": "hechicero",
     "name": "Ilyra Cinder",
-    "subtitle": "Hechicera · Draconiana · Tiefling",
+    "subclass": "Draconiana",
+    "species": "Tiefling",
     "level": 5,
     "abilities": {
       "FUE": 8,
@@ -799,7 +809,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "brujo",
     "classId": "brujo",
     "name": "Nox Valdren",
-    "subtitle": "Brujo · Pacto del Libro · Humano",
+    "subclass": "Pacto del Libro",
+    "species": "Humano",
     "level": 5,
     "abilities": {
       "FUE": 10,
@@ -871,7 +882,8 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
     "id": "mago",
     "classId": "mago",
     "name": "Elowen Vael",
-    "subtitle": "Maga · Evocación · Humana",
+    "subclass": "Evocación",
+    "species": "Humana",
     "level": 5,
     "abilities": {
       "FUE": 8,

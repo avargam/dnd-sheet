@@ -19,7 +19,7 @@
 - [x] Escena 3D de área de efecto con three.js usando `lib/aoe.ts` (cono, esfera, cubo, cilindro, línea, emanación).
 - [x] Usar un hechizo = gastar espacio y marcar la acción. Sin tirar dados, sin datos de rivales.
 - [x] Pestaña "Enfoque" para el monje en lugar de Conjuros.
-- [ ] Guardar la subclase del monje como dato propio (hoy se deduce del subtítulo).
+- [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
 
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).

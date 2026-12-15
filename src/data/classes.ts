@@ -23,6 +23,9 @@ export interface ClassDef {
   flourish: string;                // data/…: src/assets/flourishes/<id>.svg
 }
 
+/** «Bárbaro · Senda del Berserker · Orco», sin las partes vacías. */
+export const subtitleOf = (c: Character) => [CLASSES[c.classId].name, c.subclass, c.species].filter(Boolean).join(" · ");
+
 export const CLASSES: Record<ClassId, ClassDef> = {
   barbaro: { id: "barbaro", name: "Bárbaro", highlight: "FUE", caster: "none", flourish: "barbaro",
     primary: { kind: "resource", title: "Furia", resource: "furia", action: "Activar furia", note: (c) => `Daño +${rageDamage(c)} · resistes contundente, perforante y cortante · 10 min` },

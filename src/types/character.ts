@@ -39,7 +39,10 @@ export interface Character {
   id: string;
   classId: ClassId;
   name: string;
-  subtitle: string;           // "Bárbaro · Senda del Berserker · Orco"
+  /** Subclase («Senda del Berserker»). Vacía hasta elegirla. */
+  subclass: string;
+  /** Especie («Orco»). */
+  species: string;
   level: number;
   abilities: Record<AbilityKey, number>;
   saveProficiencies: AbilityKey[];
