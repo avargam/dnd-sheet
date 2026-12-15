@@ -14,7 +14,12 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
     radial-gradient(ellipse farthest-corner at 50% 50%, rgba(184, 150, 79, 0) 55%, rgba(184, 150, 79, 0.38) 100%),
     var(--bg) url("../assets/parchment.svg") 0 0 / 100% auto repeat-y;
 }
-.flourish { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; }
+/* Florituras (SVG 390×784, "crecimiento asimétrico"): arriba van la esquina superior y la enredadera derecha,
+   que baja hasta ~60 % del alto; abajo, la enredadera izquierda (desde ~49 %) y el borde inferior.
+   Cada capa conserva la proporción del SVG y se recorta a su zona, así no se deforma ni se mete hacia adentro. */
+.flourish { position: absolute; left: 0; width: 100%; aspect-ratio: 390 / 784; background: no-repeat 0 0 / 100% 100%; pointer-events: none; }
+.flourish.top { top: 0; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 70%, 50% 45%, 0 45%); }
+.flourish.bottom { bottom: 0; clip-path: polygon(0 45%, 50% 45%, 50% 70%, 100% 70%, 100% 100%, 0 100%); }
 .screen { position: relative; z-index: 1; padding: 26px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 
 .tile { background: var(--container); border: 1px solid var(--gold-border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }

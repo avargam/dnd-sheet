@@ -12,7 +12,10 @@ export function Parchment({ flourish, children }: { flourish: string; children: 
   return (
     <div className="page-scroll">
       <div className="page">
-        <img className="flourish" src={flourishUrl(flourish)} alt="" aria-hidden />
+        {/* La floritura se pinta dos veces: la mitad superior anclada arriba y la inferior anclada abajo,
+            así queda pegada a los bordes con cualquier alto de página (ver .flourish en global.css). */}
+        <div className="flourish top" style={{ backgroundImage: `url(${flourishUrl(flourish)})` }} aria-hidden />
+        <div className="flourish bottom" style={{ backgroundImage: `url(${flourishUrl(flourish)})` }} aria-hidden />
         {children}
       </div>
     </div>
