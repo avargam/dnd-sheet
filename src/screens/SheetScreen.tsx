@@ -17,7 +17,7 @@ import { changeHp } from "../lib/hp";
  * Orden: encabezado · PG · panel de clase (primary) · [atributos | CA/INIC/VEL + panel secundario + salvaciones + habilidades] · turno.
  * Referencia visual: docs/design-refs/screens/Hoja*.dc.html y previews/*.png
  */
-export function SheetScreen() {
+export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
   const [selected, setSelected] = useState<AbilityKey | null>(null);
@@ -32,10 +32,13 @@ export function SheetScreen() {
   return (
     <div className="screen">
       <header className="screen-header">
-        <div style={{ paddingBottom: 6 }}>
-          <h1 style={{ paddingBottom: 0 }}>{c.name}</h1>
-          <div style={{ fontSize: 12, color: "var(--muted)" }}>{subtitleOf(c)}</div>
-        </div>
+        <button className="char-switch" onClick={onCharacters} aria-label={`${c.name}, ${subtitleOf(c)}. Cambiar o editar personaje`}>
+          <span style={{ minWidth: 0 }}>
+            <h1>{c.name}</h1>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>{subtitleOf(c)}</div>
+          </span>
+          <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+        </button>
         <div className="row" style={{ gap: 6, marginBottom: -4, flex: "none" }}>
           <button
             className="inspiration"

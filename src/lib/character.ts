@@ -29,6 +29,8 @@ const PRIORITY: Record<ClassId, AbilityKey[]> = {
   mago: ["INT", "CON", "DES", "SAB", "CAR", "FUE"],
 };
 const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+export const standardAbilities = (classId: ClassId) =>
+  Object.fromEntries(PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
 
 /** Subclases del Manual del Jugador 2024, como sugerencias (el campo admite cualquier texto). */
 export const SUBCLASSES: Record<ClassId, string[]> = {
@@ -61,7 +63,7 @@ const newId = () => `pj-${Date.now().toString(36)}${Math.random().toString(36).s
 
 /** Personaje nuevo de nivel 1, con la matriz estándar repartida según la clase. */
 export function newCharacter(classId: ClassId = "guerrero"): Character {
-  const abilities = Object.fromEntries(PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
+  const abilities = standardAbilities(classId);
   const base = { classId, level: 1, abilities };
   const maxHp = suggestedMaxHp(base);
   return migrateCharacter({

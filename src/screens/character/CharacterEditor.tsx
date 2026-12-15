@@ -1,0 +1,231 @@
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Label, Tile } from "../../components/ui/Primitives";
+import { Stepper } from "../../components/ui/Controls";
+import { CLASSES } from "../../data/classes";
+import { SPELL_CLASSES, spellsForClass } from "../../data/spells";
+import { abilityMod, fmt } from "../../lib/calc";
+import { CLASS_SAVES, SPECIES, SUBCLASSES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
+import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
+import { download, fileName } from "./CharactersSheet";
+
+type Training = "none" | "proficient" | "expertise";
+const TRAINING: { id: Training; glyph: string; label: string }[] = [
+  { id: "none", glyph: "○", label: "sin competencia" },
+  { id: "proficient", glyph: "●", label: "competente" },
+  { id: "expertise", glyph: "◆", label: "pericia" },
+];
+const CLASS_IDS = Object.keys(CLASSES) as ClassId[];
+
+function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
+  const id = useId();
+  return (
+    <div className="field-wrap">
+      <label className="label" htmlFor={id}>{label}</label>
+      {children(id)}
+    </div>
+  );
+}
+
+/**
+ * Editor de personaje (nuevo o existente). Trabaja sobre una copia y solo guarda al tocar «Guardar».
+ * Lo que se juega en la mesa (PG actuales, recursos gastados, objetos, conjuros preparados) se maneja
+ * desde las otras pestañas; aquí se define el personaje.
+ */
+export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, onDelete, onClassChange }: {
+  initial: Character;
+  isNew: boolean;
+  canDelete: boolean;
+  onSave: (c: Character) => void;
+  onCancel: () => void;
+  onDelete: () => void;
+  /** Avisa al cambiar de clase (para la floritura del pergamino). */
+  onClassChange: (id: ClassId) => void;
+}) {
+  const [d, setD] = useState(initial);
+  // En un personaje nuevo, los atributos (matriz estándar), los PG y la CA siguen a la clase hasta que se tocan a mano.
+  const [auto, setAuto] = useState({ abilities: isNew, hp: isNew, ac: isNew });
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [tried, setTried] = useState(false);
+  const error = editError(d);
+  const nameInput = useRef<HTMLInputElement>(null);
+
+  const set = (patch: Partial<Character>) =>
+    setD((x) => {
+      const n = { ...x, ...patch };
+      if (auto.hp) n.hp = { ...n.hp, max: suggestedMaxHp(n), current: suggestedMaxHp(n) };
+      if (auto.ac) n.armorClass = 10 + abilityMod(n.abilities.DES);
+      return n;
+    });
+  const setAbility = (a: AbilityKey, v: number) => {
+    setAuto((x) => ({ ...x, abilities: false }));
+    set({ abilities: { ...d.abilities, [a]: Math.min(30, Math.max(1, v)) } });
+  };
+  const setClass = (classId: ClassId) => {
+    // Los conjuros que la nueva clase no tiene en su lista se quitan.
+    const known = d.spells.known.filter((id) => SPELL_CLASSES[id]?.includes(classId));
+    set({
+      classId,
+      saveProficiencies: [...CLASS_SAVES[classId]],
+      spells: { known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
+      ...(auto.abilities ? { abilities: standardAbilities(classId) } : {}),
+    });
+    onClassChange(classId);
+  };
+  const training = (n: SkillName): Training => {
+    const s = d.skills.find((x) => x.name === n);
+    return s?.expertise ? "expertise" : s?.proficient ? "proficient" : "none";
+  };
+  const setTraining = (name: SkillName, t: Training) =>
+    set({ skills: [...d.skills.filter((x) => x.name !== name), ...(t === "none" ? [] : [{ name, proficient: true, ...(t === "expertise" ? { expertise: true } : {}) }])] });
+  const toggleSave = (a: AbilityKey) =>
+    set({ saveProficiencies: d.saveProficiencies.includes(a) ? d.saveProficiencies.filter((x) => x !== a) : ABILITIES.filter((x) => x === a || d.saveProficiencies.includes(x)) });
+  const toggleSpell = (id: string) => {
+    const known = d.spells.known.includes(id) ? d.spells.known.filter((x) => x !== id) : [...d.spells.known, id];
+    set({ spells: { known, prepared: d.spells.prepared.filter((x) => known.includes(x)) } });
+  };
+
+  const save = () => {
+    setTried(true);
+    if (error) nameInput.current?.focus();
+    else onSave(applyEdit(initial, d));
+  };
+
+  const caster = canCast(d);
+  const spellLevel = caster ? maxSpellLevel(d) : 0;
+  const spellGroups = useMemo(() => {
+    const list = spellsForClass(d.classId);
+    const groups: { level: number; spells: typeof list }[] = [];
+    for (let l = 0; l <= spellLevel; l++) groups.push({ level: l, spells: list.filter((s) => s.level === l).sort((a, b) => a.name.localeCompare(b.name)) });
+    return groups.filter((g) => g.spells.length);
+  }, [spellLevel, d.classId]);
+  const hpHint = suggestedMaxHp(d);
+  const classSaves = CLASS_SAVES[d.classId];
+
+  return (
+    <div className="screen editor">
+      <header className="screen-header">
+        <h1>{isNew ? "Nuevo personaje" : "Editar personaje"}</h1>
+        <button className="text-btn" style={{ marginBottom: -6 }} onClick={onCancel}>Cancelar</button>
+      </header>
+
+      <Tile>
+        <Field label="Nombre">{(id) => (
+          <input id={id} className="field" value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder="Cómo se llama" autoComplete="off"
+            ref={nameInput} aria-invalid={tried && !!error} />
+        )}</Field>
+        {tried && error && <span className="form-error">{error}</span>}
+        <div className="field-grid">
+          <Field label="Clase">{(id) => (
+            <select id={id} className="field" value={d.classId} onChange={(e) => setClass(e.target.value as ClassId)}>
+              {CLASS_IDS.map((k) => <option key={k} value={k}>{CLASSES[k].name}</option>)}
+            </select>
+          )}</Field>
+          <div className="field-wrap">
+            <span className="label">Nivel</span>
+            <Stepper value={d.level} min={1} max={20} label="nivel" onStep={(s) => set({ level: Math.min(20, Math.max(1, d.level + s)) })} />
+          </div>
+        </div>
+        <Field label="Subclase">{(id) => (
+          <>
+            <input id={id} className="field" list={`${id}-list`} value={d.subclass} onChange={(e) => set({ subclass: e.target.value })} placeholder={d.level < 3 ? "Se elige a nivel 3" : "Escribe o elige"} autoComplete="off" />
+            <datalist id={`${id}-list`}>{SUBCLASSES[d.classId].map((s) => <option key={s} value={s} />)}</datalist>
+          </>
+        )}</Field>
+        <Field label="Especie">{(id) => (
+          <>
+            <input id={id} className="field" list={`${id}-list`} value={d.species} onChange={(e) => set({ species: e.target.value })} placeholder="Escribe o elige" autoComplete="off" />
+            <datalist id={`${id}-list`}>{SPECIES.map((s) => <option key={s} value={s} />)}</datalist>
+          </>
+        )}</Field>
+      </Tile>
+
+      <Tile>
+        <Label>Atributos</Label>
+        <div className="ability-grid">
+          {ABILITIES.map((a) => (
+            <div key={a} className={`ability-edit ${a === CLASSES[d.classId].highlight ? "key" : ""}`}>
+              <span className="ability-edit-name"><b>{a}</b> <span className="digits">{fmt(abilityMod(d.abilities[a]))}</span></span>
+              <Stepper value={d.abilities[a]} min={1} max={30} label={a} onStep={(s) => setAbility(a, d.abilities[a] + s)} />
+            </div>
+          ))}
+        </div>
+      </Tile>
+
+      <Tile>
+        <Label>Combate</Label>
+        <div className="edit-row">
+          <span>PG máximos</span>
+          <Stepper value={d.hp.max} min={1} max={999} label="PG máximos" onStep={(s) => { setAuto((x) => ({ ...x, hp: false })); setD((x) => ({ ...x, hp: { ...x.hp, max: Math.max(1, x.hp.max + s) } })); }} />
+        </div>
+        {d.hp.max !== hpHint && (
+          <button className="text-btn suggest" onClick={() => { setAuto((x) => ({ ...x, hp: true })); setD((x) => ({ ...x, hp: { ...x.hp, max: hpHint } })); }}>
+            Usar la media: <span className="digits">{hpHint}</span>
+          </button>
+        )}
+        <div className="edit-row">
+          <span>Clase de armadura</span>
+          <Stepper value={d.armorClass} min={0} max={40} label="clase de armadura" onStep={(s) => { setAuto((x) => ({ ...x, ac: false })); setD((x) => ({ ...x, armorClass: x.armorClass + s })); }} />
+        </div>
+        <div className="edit-row">
+          <span>Velocidad <small className="hint">(ft)</small></span>
+          <Stepper value={d.speed} min={0} max={200} label="velocidad" onStep={(s) => set({ speed: Math.max(0, d.speed + 5 * s) })} />
+        </div>
+      </Tile>
+
+      <Tile>
+        <Label>Salvaciones con competencia</Label>
+        <div className="save-grid">
+          {ABILITIES.map((a) => (
+            <button key={a} className="chip-filter" aria-pressed={d.saveProficiencies.includes(a)} onClick={() => toggleSave(a)}>{a}</button>
+          ))}
+        </div>
+        <span className="hint">{CLASSES[d.classId].name}: {classSaves.join(" y ")}</span>
+      </Tile>
+
+      <Tile>
+        <Label>Habilidades</Label>
+        <span className="hint">○ sin competencia · ● competente · ◆ pericia</span>
+        {SKILL_NAMES.map((n) => (
+          <div key={n} className="edit-row skill-edit" role="radiogroup" aria-label={n}>
+            <span>{n} <small className="hint">{SKILLS[n]}</small></span>
+            <span className="row" style={{ gap: 0 }}>
+              {TRAINING.map((t) => (
+                <button key={t.id} role="radio" className="train-btn" aria-checked={training(n) === t.id} aria-label={`${n}: ${t.label}`} onClick={() => setTraining(n, t.id)}>{t.glyph}</button>
+              ))}
+            </span>
+          </div>
+        ))}
+      </Tile>
+
+      {caster && (
+        <Tile>
+          <div className="row between"><Label>Conjuros conocidos</Label><span className="hint">{d.spells.known.length} elegidos</span></div>
+          <span className="hint">Lista de {CLASSES[d.classId].name.toLowerCase()} hasta nivel {spellLevel}. Los preparas desde la pestaña Conjuros.</span>
+          {spellGroups.map((g) => (
+            <div key={g.level} className="spell-pick-group">
+              <span className="label">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
+              <div className="spell-pick">
+                {g.spells.map((s) => (
+                  <button key={s.id} className="chip-filter" aria-pressed={d.spells.known.includes(s.id)} onClick={() => toggleSpell(s.id)}>{s.name}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </Tile>
+      )}
+
+      <button className="btn primary" onClick={save}>{isNew ? "Crear personaje" : "Guardar cambios"}</button>
+      {tried && error && <span className="form-error" role="alert">{error}</span>}
+      {!isNew && (
+        <div className="char-io">
+          <button className="btn" onClick={() => download(fileName(initial), exportCharacters([initial]))}>Exportar</button>
+          {confirmDelete
+            ? <button className="btn danger" onClick={onDelete}>Sí, borrar</button>
+            : <button className="btn" disabled={!canDelete} onClick={() => setConfirmDelete(true)}>Borrar</button>}
+        </div>
+      )}
+      {confirmDelete && <span className="hint" role="status">Se borrará {initial.name} con su inventario y conjuros. Toca «Sí, borrar» para confirmar.</span>}
+      {!isNew && !canDelete && <span className="hint">Es tu único personaje: crea otro antes de borrarlo.</span>}
+    </div>
+  );
+}

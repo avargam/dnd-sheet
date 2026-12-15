@@ -1,4 +1,5 @@
 import type { Spell } from "../types/spells";
+import type { ClassId } from "../types/character";
 
 /**
  * Conjuros (reglas 2024 / SRD 5.2, CC-BY-4.0). Textos parafraseados y resumidos; la mecánica
@@ -153,3 +154,19 @@ export const SPELLS: Spell[] = [
 ];
 
 export const SPELLS_BY_ID: Record<string, Spell> = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
+
+/** Listas de conjuros de clase (2024) para los conjuros de este archivo. El editor solo ofrece los de la clase del personaje. */
+const BA = "bardo", CL = "clerigo", DR = "druida", PA = "paladin", EX = "explorador", HE = "hechicero", BR = "brujo", MA = "mago";
+export const SPELL_CLASSES: Record<string, ClassId[]> = {
+  "rayo-fuego": [HE, MA], "mano-mago": [BA, HE, BR, MA], luz: [BA, CL, HE, MA], "llama-sagrada": [CL], "burla-cruel": [BA],
+  "latigo-espinas": [DR], "crear-llama": [DR], "descarga-sobrenatural": [BR],
+  "proyectil-magico": [HE, MA], escudo: [HE, MA], "manos-ardientes": [HE, MA], "armadura-mago": [HE, MA],
+  "detectar-magia": [BA, CL, DR, PA, EX, HE, MA], "onda-atronadora": [BA, DR, HE, MA], "curar-heridas": [BA, CL, DR, PA, EX],
+  "palabra-curativa": [BA, CL, DR], bendecir: [CL, PA], "saeta-guia": [CL], "escudo-fe": [CL, PA], "susurros-disonantes": [BA],
+  "fuego-feerico": [BA, DR], enmaranar: [DR, EX], "nube-niebla": [DR, EX, HE, MA], "castigo-divino": [PA], "marca-cazador": [EX],
+  maleficio: [BR], telarana: [HE, MA], "paso-brumoso": [HE, BR, MA], "rayo-abrasador": [HE, MA], "arma-espiritual": [CL],
+  "inmovilizar-persona": [BA, CL, DR, HE, BR, MA], romper: [BA, HE, BR, MA], "rayo-luna": [DR], ayuda: [BA, CL, DR, PA, EX],
+  "bola-fuego": [HE, MA], relampago: [HE, MA], contrahechizo: [HE, BR, MA], "espiritus-guardianes": [CL],
+  "patron-hipnotico": [BA, HE, BR, MA],
+};
+export const spellsForClass = (classId: ClassId) => SPELLS.filter((s) => SPELL_CLASSES[s.id]?.includes(classId));

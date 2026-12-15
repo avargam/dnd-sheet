@@ -73,3 +73,13 @@ describe("exportar e importar", () => {
     expect(() => importCharacters('{"name":"X","classId":"mago"}')).toThrow("Faltan atributos");
   });
 });
+
+describe("listas de conjuros por clase", () => {
+  it("todos los conjuros tienen lista y los de ejemplo son de su clase", async () => {
+    const { SPELLS, SPELL_CLASSES } = await import("../data/spells");
+    expect(SPELLS.filter((s) => !SPELL_CLASSES[s.id]).map((s) => s.id)).toEqual([]);
+    for (const c of SAMPLE_CHARACTERS.map((x) => sample(x.id))) {
+      expect(c.spells.known.filter((id) => !SPELL_CLASSES[id].includes(c.classId)), c.id).toEqual([]);
+    }
+  });
+});

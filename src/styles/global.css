@@ -235,3 +235,47 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .aoe-scene canvas:active { cursor: grabbing; }
 /* En Cinzel el «1» se confunde con una «I»: los números dentro de textos en Cinzel van en una serif de cifras claras. */
 .digits { font-family: Georgia, serif; text-transform: none; }
+
+/* Personajes: lista y editor */
+.char-switch { display: flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0 0 6px; margin: 0; text-align: left; color: inherit; min-height: var(--touch); min-width: 0; }
+.char-switch h1 { padding-bottom: 0; }
+.char-switch:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; border-radius: 4px; }
+.char-switch .chev { flex: none; color: var(--gold); margin-bottom: 18px; }
+.char-list { display: flex; flex-direction: column; gap: 6px; }
+.char-row { flex-direction: row; align-items: center; gap: 4px; padding: 0 10px 0 0; }
+.char-row.on { border-color: var(--lapis); box-shadow: inset 3px 0 0 var(--lapis); }
+.char-row .text-btn { margin: 0; }
+.char-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 6px 0 6px 10px; min-height: 52px; text-align: left; color: inherit; }
+.char-names { display: flex; flex-direction: column; min-width: 0; }
+.char-names b { font-family: var(--font-head); font-size: 14px; letter-spacing: 0.03em; }
+.char-names span { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.char-lvl { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--lapis); color: var(--on-lapis); font-family: Georgia, serif; font-weight: 700; font-size: 14px; }
+.char-io { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.form-error { font-size: 12px; font-weight: 600; color: #8A2318; }
+.btn.danger { background: #8A2318; color: #FFF7EA; border-color: #6E1B12; box-shadow: none; }
+
+.field-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.field { width: 100%; min-height: var(--touch); padding: 0 12px; border: 1px solid var(--gold-border); border-radius: var(--radius); background: var(--container-strong); font: inherit; font-size: 15px; color: var(--ink); }
+.field:focus { outline: 2px solid var(--lapis); outline-offset: 1px; }
+.field[aria-invalid="true"] { border-color: #8A2318; }
+select.field { appearance: none; padding-right: 32px; background-image: linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(-45deg, transparent 50%, var(--gold) 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.field-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+.editor .stepper-value { min-width: 34px; text-align: center; font-family: Georgia, serif; }
+.ability-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.ability-edit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: var(--radius); }
+.ability-edit.key { background: rgba(39, 64, 122, 0.08); }
+.ability-edit-name { font-size: 12px; letter-spacing: 0.06em; }
+.edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; min-height: var(--touch); }
+.edit-row + .edit-row { border-top: 1px solid rgba(184, 134, 43, 0.25); }
+.text-btn.suggest { align-self: flex-end; margin: -6px -4px 0; text-transform: none; letter-spacing: 0; font-size: 12px; }
+.save-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.save-grid .chip-filter { padding: 0; font-size: 12px; }
+.skill-edit { font-size: 13px; min-height: 40px; }
+.train-btn { width: var(--touch); height: 40px; background: none; border: 0; font-size: 16px; color: var(--muted); border-radius: 8px; }
+.train-btn[aria-checked="true"] { color: var(--on-lapis); background: var(--lapis); }
+.train-btn:first-child[aria-checked="true"] { color: var(--ink); background: rgba(39, 64, 122, 0.1); }
+.train-btn:focus-visible { outline: 2px solid var(--lapis); outline-offset: -2px; }
+.spell-pick-group { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.spell-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.spell-pick .chip-filter { padding: 0 12px; font-size: 12px; }
+.app.editing .page-scroll { bottom: 0; }
