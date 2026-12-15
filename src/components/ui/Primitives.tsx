@@ -13,6 +13,6 @@ export const Pips = ({ current, max, onToggle }: { current: number; max: number;
   </div>
 );
 
-export const Gems = ({ current, max }: { current: number; max: number }) => (
-  <div className="row" style={{ gap: 0 }}>{Array.from({ length: max }, (_, i) => <span key={i} className={`gem ${i < current ? "on" : ""}`} />)}</div>
+export const Gems = ({ current, max, small }: { current: number; max: number; small?: boolean }) => (
+  <div className={`row ${small ? "gems-small" : ""}`} style={{ gap: 0 }}>{Array.from({ length: max }, (_, i) => <span key={i} className={`gem ${i < current ? "on" : ""}`} />)}</div>
 );

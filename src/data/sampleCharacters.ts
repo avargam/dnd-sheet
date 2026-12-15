@@ -1,7 +1,8 @@
 import type { Character } from "../types/character";
+import { SAMPLE_INVENTORIES } from "./sampleInventories";
 
 /** Personajes de ejemplo (nivel 5, inventados). Reemplazar por los reales. */
-export const SAMPLE_CHARACTERS: Character[] = [
+const BASE: Omit<Character, "inventory">[] = [
   {
     "id": "barbaro",
     "classId": "barbaro",
@@ -950,3 +951,5 @@ export const SAMPLE_CHARACTERS: Character[] = [
     }
   }
 ];
+
+export const SAMPLE_CHARACTERS: Character[] = BASE.map((c) => ({ ...c, inventory: SAMPLE_INVENTORIES[c.classId] }));
