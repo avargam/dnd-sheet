@@ -1,0 +1,21 @@
+import { SKILLS, type Character, type SkillEntry, type SkillName } from "../types/character";
+
+/** Nombres antiguos de habilidades → nombre del Manual del Jugador 2024. */
+const SKILL_ALIASES: Record<string, SkillName> = {
+  "Actuación": "Interpretación",
+  "Trato animal": "Trato con animales",
+};
+
+/**
+ * Adapta un personaje guardado con una versión anterior al modelo actual.
+ * Debe ser idempotente: se aplica cada vez que se lee localStorage.
+ */
+export function migrateCharacter(raw: Character): Character {
+  const skills: SkillEntry[] = [];
+  for (const s of (raw.skills ?? []) as Array<SkillEntry & { bonus?: string }>) {
+    const name = SKILL_ALIASES[s.name] ?? s.name;
+    if (!(name in SKILLS)) continue; // habilidad desconocida: se descarta
+    skills.push({ name, proficient: !!s.proficient, ...(s.expertise ? { expertise: true } : {}) });
+  }
+  return { ...raw, skills };
+}

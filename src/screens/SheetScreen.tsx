@@ -1,8 +1,10 @@
 import { CLASSES } from "../data/classes";
+import { useState } from "react";
 import { abilityMod, fmt, saveBonus } from "../lib/calc";
-import { ABILITIES } from "../types/character";
+import { ABILITIES, type AbilityKey } from "../types/character";
 import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
+import { SkillsPanel } from "./SkillsPanel";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 
@@ -14,6 +16,7 @@ import { useHoldRepeat } from "../lib/useHoldRepeat";
 export function SheetScreen() {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
+  const [selected, setSelected] = useState<AbilityKey | null>(null);
   const hp = (d: number) => update((x) => ({ ...x, hp: { ...x.hp, current: Math.max(0, Math.min(x.hp.max, x.hp.current + d)) } }));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
@@ -44,16 +47,19 @@ export function SheetScreen() {
 
       <div style={{ display: "grid", gridTemplateColumns: "74px 1fr", gap: 8 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          {ABILITIES.map((a) => {
-            const hi = a === def.highlight;
-            return (
-              <div key={a} className="tile" style={{ alignItems: "center", gap: 1, padding: 6, background: hi ? "var(--lapis)" : undefined, color: hi ? "var(--on-lapis)" : undefined }}>
-                <span className="label" style={{ color: "inherit" }}>{a}</span>
-                <span className="num" style={{ fontSize: 22 }}>{fmt(abilityMod(c.abilities[a]))}</span>
-                <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
-              </div>
-            );
-          })}
+          {ABILITIES.map((a) => (
+            <button
+              key={a}
+              className={`tile ability ${a === def.highlight ? "key" : ""}`}
+              aria-pressed={selected === a}
+              aria-label={`${a} ${fmt(abilityMod(c.abilities[a]))}: ver sus habilidades`}
+              onClick={() => setSelected((x) => (x === a ? null : a))}
+            >
+              <span className="label" style={{ color: "inherit" }}>{a}</span>
+              <span className="num" style={{ fontSize: 22 }}>{fmt(abilityMod(c.abilities[a]))}</span>
+              <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
+            </button>
+          ))}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
           <div className="row" style={{ gap: 5 }}>
@@ -65,13 +71,10 @@ export function SheetScreen() {
           <Tile>
             <Label>Salvaciones</Label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12 }}>
-              {ABILITIES.map((a) => <div key={a} className="row between" style={{ fontSize: 12 }}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
+              {ABILITIES.map((a) => <div key={a} className={`row between ${selected === a ? "picked" : ""}`} style={{ fontSize: 12 }}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
             </div>
           </Tile>
-          <Tile>
-            <Label>Habilidades</Label>
-            {c.skills.slice(0, 3).map((s) => <div key={s.name} className="row between" style={{ fontSize: 12 }}><span>{s.proficient ? "●" : "○"} {s.name}</span><b>{s.bonus}</b></div>)}
-          </Tile>
+          <SkillsPanel c={c} ability={selected} onClear={() => setSelected(null)} />
         </div>
       </div>
 
