@@ -60,10 +60,42 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .gem { width: 14px; height: 14px; transform: rotate(45deg); border-radius: 3px; border: 2px solid var(--lapis); display: inline-block; margin: 2px 3px; }
 .gem.on { background: var(--lapis); }
 
-/* Dados (CSS 3D) */
+/* Dados (CSS 3D). La bandeja mide 320 px y la física la limita a ±150 px (lib/dice/diceEngine.ts). */
 .tray { position: relative; height: 270px; perspective: 900px; perspective-origin: 50% 30%; flex: none; }
-.tray-plane { position: absolute; left: 20px; top: -25px; width: 320px; height: 320px; transform-style: preserve-3d; transform: rotateX(52deg); }
+.tray-plane { position: absolute; left: 50%; top: -25px; width: 320px; height: 320px; margin-left: -160px; transform-style: preserve-3d; transform: rotateX(52deg); }
 .tray-bed { position: absolute; inset: 0; border-radius: 20px; border: 5px solid #8A6A24; background: radial-gradient(circle at 50% 42%, #EAD9AE, #C7AF78 75%, #B79B5E); box-shadow: inset 0 0 40px rgba(90, 60, 20, 0.45), 0 0 0 2px #B8862B; }
+.tray-inlay { position: absolute; inset: 14px; border: 1px solid rgba(138, 106, 36, 0.55); border-radius: 14px; }
+.dice-screen { gap: 8px; }
+.dice-screen .screen-header { align-items: center; padding-bottom: 4px; }
+.dice-screen .screen-header h1 { padding-bottom: 0; }
+.dice-result { flex-direction: row; align-items: center; gap: 10px; min-height: 84px; padding: 8px 10px 8px 12px; background: var(--container-strong); }
+.dice-total { display: flex; flex-direction: column; min-width: 64px; }
+.dice-total-num { font-family: Georgia, serif; font-weight: 700; font-size: 40px; line-height: 1.05; color: var(--lapis-text); }
+.dice-parts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.35; }
+.dice-parts span { color: var(--muted); }
+.dice-parts .hint { margin: 0; }
+.dice-mod { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.dice-mod-num { min-width: 34px; text-align: center; font-family: Georgia, serif; font-weight: 700; font-size: 17px; }
+.dice-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dice-modes .chip-filter { padding: 0 8px; }
+.dice-modes .chip-filter[aria-checked="true"] { background: var(--lapis); color: var(--on-lapis); border-color: var(--accent-border); }
+.dice-modes .chip-filter:disabled { opacity: 0.45; }
+.dice-hint { text-align: center; margin-top: -4px; }
+.dice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.die-tile { display: flex; flex-direction: column; border: 1px solid var(--gold-border); border-radius: 8px; background: var(--container-strong); overflow: hidden; }
+.die-tile.on { border: 1.5px solid var(--lapis); background: rgba(39, 64, 122, 0.14); }
+.die-add, .die-sub { border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 0; touch-action: manipulation; }
+.die-add { height: 50px; flex-direction: column; gap: 1px; font-size: 12px; font-weight: 700; }
+.die-add svg { color: var(--lapis); }
+.die-sub { height: 44px; gap: 6px; border-top: 1px solid rgba(184, 134, 43, 0.55); background: rgba(39, 64, 122, 0.07); color: var(--lapis); }
+.die-add:disabled, .die-sub:disabled { opacity: 0.4; }
+.die-add:focus-visible, .die-sub:focus-visible { outline: 2px solid var(--lapis); outline-offset: -2px; }
+.die-count { font-family: Georgia, serif; font-weight: 700; font-size: 16px; min-width: 16px; color: var(--ink); }
+.die-tile.table-count { align-items: center; justify-content: center; gap: 2px; border-style: dashed; border-color: var(--muted); background: transparent; }
+.die-tile.table-count .die-count { font-size: 18px; }
+.dice-roll { min-height: 52px; font-size: 17px; }
+.dice-history { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12px; color: var(--muted); }
+.dice-history .latest { color: var(--ink); font-weight: 700; }
 
 /* Atributos seleccionables (despliegan sus habilidades en el panel de habilidades). */
 .tile.ability { align-items: center; gap: 1px; padding: 6px; font: inherit; color: inherit; width: 100%; touch-action: manipulation; transition: box-shadow 0.15s, background-color 0.15s; }
