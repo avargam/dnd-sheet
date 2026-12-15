@@ -34,8 +34,9 @@ export function SpellsScreen() {
     setIndex(Math.max(0, Math.min(list.length - 1, Math.round(el.scrollLeft / step))));
   };
   const goTo = (i: number) => {
-    const card = deck.current?.children[i] as HTMLElement | undefined;
-    card?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    const el = deck.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (el && card) el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2, behavior: "smooth" });
   };
 
   if (!ability) {

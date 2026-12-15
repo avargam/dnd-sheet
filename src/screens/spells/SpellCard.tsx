@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { SPELLS_BY_ID } from "../../data/spells";
-import { areaLabel } from "../../lib/aoe";
+import { areaLabel, type AoeShape } from "../../lib/aoe";
 import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, ord, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell } from "../../types/spells";
+
+// three.js pesa ~500 kB: la escena se carga aparte la primera vez que se ve una tarjeta con área.
+const AoeScene = lazy(() => import("./AoeScene").then((m) => ({ default: m.AoeScene })));
+
+/** Medida que se acota en la escena: largo del cono o línea, lado del cubo o radio. */
+const dimension = (a: AoeShape) => `${a.kind === "cone" || a.kind === "line" ? a.length : a.kind === "cube" ? a.side : a.radius} ft`;
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 const COMPONENTS = [
@@ -44,7 +50,9 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
       ? `Lanzar${s.time === "minute" ? "" : ` · marca ${TURN_LABEL[s.time]}`}`
       : noSlot
         ? options.length ? "Sin espacios de ese nivel" : "No tienes espacios para este nivel"
-        : `Lanzar · gasta espacio de ${chosen!.key === "pacto" ? "pacto" : ord(chosen!.level)}`;
+        : chosen!.key === "pacto"
+          ? "Lanzar · gasta espacio de pacto"
+          : <>Lanzar · gasta espacio de <span className="digits">{ord(chosen!.level)}</span></>;
 
   return (
     <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${s.name}, ${position}`}>
@@ -63,6 +71,10 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
         {s.ritual && <span className="chip">Ritual</span>}
       </div>
       {s.components.m && <div className="spell-sub">M: {s.components.m}.</div>}
+
+      {s.area && (active
+        ? <Suspense fallback={<div className="aoe-scene" aria-hidden />}><AoeScene shape={s.area} from={s.areaFrom} label={dimension(s.area)} /></Suspense>
+        : <div className="aoe-scene" aria-hidden />)}
 
       <div className="spell-stats">
         {stats.map(([k, v, accent]) => (
