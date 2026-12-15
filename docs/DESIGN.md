@@ -19,6 +19,13 @@
 - Florituras: una por clase (`src/assets/flourishes/<clase>.svg`), variante "C · crecimiento asimétrico" más el rincón superior izquierdo de la variante "A".
   Motivos por clase: bárbaro (colmillos, garras, runas), bardo (notas), clérigo (laurel y rayos), druida (enredaderas, bayas, lunas), guerrero (laurel y escudos), monje (nubes, bambú, lotos), paladín (alas y rayos), explorador (pino, roble, plumas), pícaro (hiedra, dagas, llaves), hechicero (fuego), brujo (zarcillos con ojos), mago (estrellas y lunas).
 
+## Personajes
+- Tocar el nombre en la hoja abre la lista de personajes: cambiar el activo, crear, editar, importar y exportar (JSON).
+- El editor define el personaje (identidad, nivel, atributos, PG máximos, CA, velocidad, salvaciones, habilidades y conjuros conocidos). Lo que cambia en la mesa (PG actuales, recursos, objetos, preparados) se maneja en las pestañas.
+- Un personaje nuevo empieza en nivel 1 con la matriz estándar repartida según la clase; los PG sugeridos son el dado entero a nivel 1 y la media hacia arriba después. Al subir de nivel los recursos se recalculan solos.
+- La subclase y la especie se guardan aparte; el subtítulo se compone con la clase.
+- Lógica: `src/lib/character.ts`; pantallas: `src/screens/character/`.
+
 ## Navegación
 Barra inferior con 5 pestañas: **Hoja · Conjuros · Objetos · Reglas · Dados**.
 
@@ -60,7 +67,7 @@ Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir un
 - Selección múltiple de tipos (d4, d6, d8, d10, d12, d20, d100), máximo 12 dados en mesa.
 - Animación 3D con física (CSS 3D); el resultado está predeterminado y el dado se asienta mostrándolo.
 - Modificador, ventaja/desventaja, historial de las últimas 3 tiradas. Acceso desde la barra de navegación.
-- Motor: `src/lib/dice/diceEngine.js`; hook de React: `useDiceTray.ts`; pantalla: `screens/DiceScreen.tsx`. Ref: `DadosBandeja`.
+- Motor: `src/lib/dice/diceEngine.ts` (física con cannon-es); hook de React: `useDiceTray.ts`; pantalla: `screens/DiceScreen.tsx`. Ref: `DadosBandeja`.
 
 ## Notas sobre los HTML de referencia
 Los `.dc.html` de `docs/design-refs/screens/` son los prototipos tal como se aprobaron (formato de lienzo de diseño). Son una referencia visual y de estructura: se pueden abrir en un navegador como HTML estático (sin interacción ni fuentes web), y las capturas de `previews/` muestran cómo se ven las hojas.

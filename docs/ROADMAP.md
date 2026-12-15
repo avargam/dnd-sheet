@@ -2,8 +2,11 @@
 
 ## 0. Base
 - [ ] Decidir plataforma definitiva (PWA vs Capacitor vs React Native). El esqueleto asume PWA.
-- [ ] Persistencia real (IndexedDB) y exportar/importar personaje en JSON. Hoy se guarda en localStorage.
-- [ ] Editor de personaje (hoy solo hay 12 personajes de ejemplo inventados).
+- [x] Exportar/importar personajes en JSON.
+- [ ] Persistencia en IndexedDB. Hoy se guarda en localStorage, que alcanza mientras no haya imágenes ni muchos personajes.
+- [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
+- [ ] Editar el inventario desde la app (agregar y quitar objetos). Hoy un personaje nuevo empieza sin objetos.
+- [ ] Ampliar los conjuros: el editor solo ofrece los ~40 incluidos, filtrados por la lista de la clase.
 
 ## 1. Hoja
 - [x] Todas las habilidades, con vista expandida (por atributo).
