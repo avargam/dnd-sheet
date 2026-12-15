@@ -9,6 +9,9 @@
 
 ## Estética: "Manuscrito iluminado"
 - Fondo de pergamino texturizado (`src/assets/parchment.svg`), florituras orgánicas en los bordes **debajo** de los contenedores.
+- El pergamino **se desplaza con el contenido** como un papel: la página es el contenedor con scroll. La textura se repite en vertical sin costuras (`stitchTiles`) y la viñeta es CSS.
+- Las florituras se pintan en dos capas (mitad superior anclada arriba, mitad inferior anclada abajo, recortadas con `clip-path`) para quedar pegadas a los bordes con cualquier alto o ancho.
+- Botones: marco dorado con filete interior y etiqueta en Cinzel; primario en lapislázuli con filete de oro; recurso gastado en tinta apagada con borde punteado.
 - Paleta: vitela `#F1E7CC`, tinta `#23201A`, azul lapislázuli `#27407A`, oro `#A97A1F` / borde `#B8862B`. Ver `src/styles/tokens.css`.
 - Contenedores semitransparentes (`rgba(255,252,243,.48)`), radio 8 px, borde dorado 1 px; cabeceras con filete doble dorado.
 - Tipografía: **Cinzel** (títulos y números grandes) + **Inter** (texto).
@@ -30,7 +33,11 @@ El layout **no cambia por clase** (decisión explícita). Solo cambia el conteni
 6. Fila de turno (acción, adicional, reacción, mover).
 
 Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/design-refs/screens/Hoja*.dc.html` y `previews/*.png`.
-Pendiente: mostrar todas las habilidades (el prototipo muestra 3) con scroll o vista expandida.
+### Interacciones de la hoja
+- **PG −/+**: tocar cambia 1; mantener pulsado repite y acelera (`lib/useHoldRepeat.ts`).
+- **Salvaciones contra muerte**: el recuadro aparece con 0 PG (3 éxitos / 3 fracasos, marcados a mano) y se reinicia al recuperar PG.
+- **Atributos → habilidades**: sin selección, el panel de habilidades muestra las que tienen competencia. Al tocar un atributo muestra la prueba de característica y todas las habilidades de ese atributo, y resalta su salvación.
+  Los bonos se calculan (`skillBonus`): mod. + competencia, doble con pericia (◆) y mitad con Polivalencia del bardo (◐).
 
 ## Conjuros (aprobado: baraja de tarjetas)
 - Tarjetas con el texto del hechizo, componentes **V/S/M** (solo se muestran los chips que el hechizo realmente tiene), alcance/duración, área de efecto.

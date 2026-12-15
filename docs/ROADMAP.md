@@ -6,8 +6,9 @@
 - [ ] Editor de personaje (hoy solo hay 12 personajes de ejemplo inventados).
 
 ## 1. Hoja
-- [ ] Todas las habilidades, con vista expandida.
-- [ ] Salvaciones de muerte, inspiración, descansos corto/largo (restauran recursos).
+- [x] Todas las habilidades, con vista expandida (por atributo).
+- [x] Salvaciones de muerte.
+- [ ] Inspiración, descansos corto/largo (restauran recursos).
 - [ ] Reiniciar el turno (acción/adicional/reacción).
 - [ ] Cálculo de recursos por nivel (CD, usos de furia, dados de furtivo, etc.).
 
