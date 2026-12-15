@@ -6,6 +6,8 @@ import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { DeathSaves } from "./DeathSaves";
+import { RestDialog } from "./RestDialog";
+import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp } from "../lib/hp";
@@ -19,10 +21,13 @@ export function SheetScreen() {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
   const [selected, setSelected] = useState<AbilityKey | null>(null);
+  const [resting, setResting] = useState<RestKind | null>(null);
   const hp = (d: number) => update((x) => changeHp(x, d));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
   const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
+  const anyUsed = c.turn.action || c.turn.bonus || c.turn.reaction;
+  const newTurn = () => update((x) => ({ ...x, turn: { action: false, bonus: false, reaction: false } }));
 
   return (
     <div className="screen">
@@ -31,8 +36,19 @@ export function SheetScreen() {
           <h1 style={{ paddingBottom: 0 }}>{c.name}</h1>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>{c.subtitle}</div>
         </div>
-        <div className="tile" style={{ width: 44, height: 44, background: "var(--lapis)", color: "var(--on-lapis)", alignItems: "center", justifyContent: "center", padding: 0, gap: 0, marginBottom: -4 }}>
-          <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
+        <div className="row" style={{ gap: 6, marginBottom: -4, flex: "none" }}>
+          <button
+            className="inspiration"
+            aria-pressed={c.heroicInspiration}
+            aria-label={`Inspiración heroica: ${c.heroicInspiration ? "la tienes" : "no la tienes"}`}
+            title="Inspiración heroica"
+            onClick={() => update((x) => ({ ...x, heroicInspiration: !x.heroicInspiration }))}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
+          </button>
+          <div className="tile" style={{ width: 44, height: 44, background: "var(--lapis)", color: "var(--on-lapis)", alignItems: "center", justifyContent: "center", padding: 0, gap: 0 }}>
+            <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
+          </div>
         </div>
       </header>
 
@@ -82,12 +98,22 @@ export function SheetScreen() {
         </div>
       </div>
 
+      <div className="row between" style={{ marginTop: 4 }}>
+        <Label>Turno</Label>
+        <button className="text-btn" disabled={!anyUsed} onClick={newTurn}>Nuevo turno</button>
+      </div>
       <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
         {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
           <button key={k} className={`btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
         ))}
         <div className="tile" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
       </section>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 4 }}>
+        <button className="btn" onClick={() => setResting("short")}>Descanso corto</button>
+        <button className="btn" onClick={() => setResting("long")}>Descanso largo</button>
+      </div>
+      {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
     </div>
   );
 }

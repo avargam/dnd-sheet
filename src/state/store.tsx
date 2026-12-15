@@ -11,7 +11,7 @@ const Ctx = createContext<Store | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [characters, setCharacters] = useState<Character[]>(() => {
     try { const raw = localStorage.getItem(KEY); if (raw) return (JSON.parse(raw) as Character[]).map(migrateCharacter); } catch { /* sin storage */ }
-    return SAMPLE_CHARACTERS;
+    return SAMPLE_CHARACTERS.map(migrateCharacter);
   });
   const [activeId, setActiveId] = useState(characters[0].id);
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(characters)); } catch { /* ignorar */ } }, [characters]);
