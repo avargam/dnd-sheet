@@ -5,10 +5,17 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 button { font: inherit; cursor: pointer; color: inherit; }
 h1, h2 { font-family: var(--font-head); margin: 0; }
 
-.app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; }
-.parchment { position: absolute; inset: 0; background: var(--bg) url("../assets/parchment.svg") center / cover no-repeat; }
-.flourish { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--nav-h)); pointer-events: none; }
-.screen { position: relative; z-index: 1; height: calc(100% - var(--nav-h)); overflow-y: auto; padding: 26px 16px 8px; display: flex; flex-direction: column; gap: 6px; }
+.app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--bg); }
+/* Pergamino: el contenedor con scroll es la página; textura (teselable, ver parchment.svg) y viñeta viajan con el contenido. */
+.page-scroll { position: absolute; inset: 0 0 var(--nav-h) 0; overflow-y: auto; overscroll-behavior: contain; }
+.page {
+  position: relative; min-height: 100%; overflow: hidden;
+  background:
+    radial-gradient(ellipse farthest-corner at 50% 50%, rgba(184, 150, 79, 0) 55%, rgba(184, 150, 79, 0.38) 100%),
+    var(--bg) url("../assets/parchment.svg") 0 0 / 100% auto repeat-y;
+}
+.flourish { position: absolute; left: 0; top: 0; width: 100%; height: auto; pointer-events: none; }
+.screen { position: relative; z-index: 1; padding: 26px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 
 .tile { background: var(--container); border: 1px solid var(--gold-border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
 .label { font-size: 11px; letter-spacing: 0.08em; font-weight: 600; color: var(--muted); text-transform: uppercase; }
