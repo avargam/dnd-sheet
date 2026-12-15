@@ -31,6 +31,10 @@ export function useHoldRepeat(action: () => void, { delay = 400, interval = 150,
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button !== 0) return;
     stop();
+    // Si el botón se deshabilita mientras se mantiene (p. ej. llega a 0), ya no recibe pointerup:
+    // soltar en cualquier parte de la ventana también detiene la repetición.
+    window.addEventListener("pointerup", stop, { once: true });
+    window.addEventListener("pointercancel", stop, { once: true });
     actionRef.current();
     let wait = interval;
     const tick = () => {
