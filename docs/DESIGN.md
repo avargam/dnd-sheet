@@ -1,0 +1,59 @@
+# Decisiones de diseño
+
+## Alcance (importante)
+- La app **solo reemplaza la hoja de personaje**. No reemplaza los dados físicos y no usa información de rivales (nada de porcentajes de acierto).
+- Usar una acción **solo** modifica recursos (espacios de conjuro, usos, etc.) y marca que se usó la acción en el turno.
+- El modo de dados existe pero **no es el foco** y no está conectado al resto de la app.
+- Cálculos integrados con los stats: CD de conjuros/rasgos, salvaciones propias, CD de agarrar/empujar, etc.
+- Reglas: D&D **2024**, solo las 12 clases base (sin artífice).
+
+## Estética: "Manuscrito iluminado"
+- Fondo de pergamino texturizado (`src/assets/parchment.svg`), florituras orgánicas en los bordes **debajo** de los contenedores.
+- Paleta: vitela `#F1E7CC`, tinta `#23201A`, azul lapislázuli `#27407A`, oro `#A97A1F` / borde `#B8862B`. Ver `src/styles/tokens.css`.
+- Contenedores semitransparentes (`rgba(255,252,243,.48)`), radio 8 px, borde dorado 1 px; cabeceras con filete doble dorado.
+- Tipografía: **Cinzel** (títulos y números grandes) + **Inter** (texto).
+- Toques de 44 px como mínimo. Frames de referencia: 390 × 844.
+- Florituras: una por clase (`src/assets/flourishes/<clase>.svg`), variante "C · crecimiento asimétrico" más el rincón superior izquierdo de la variante "A".
+  Motivos por clase: bárbaro (colmillos, garras, runas), bardo (notas), clérigo (laurel y rayos), druida (enredaderas, bayas, lunas), guerrero (laurel y escudos), monje (nubes, bambú, lotos), paladín (alas y rayos), explorador (pino, roble, plumas), pícaro (hiedra, dagas, llaves), hechicero (fuego), brujo (zarcillos con ojos), mago (estrellas y lunas).
+
+## Navegación
+Barra inferior con 5 pestañas: **Hoja · Conjuros · Objetos · Reglas · Dados**.
+
+## Hoja de personaje — layout único
+El layout **no cambia por clase** (decisión explícita). Solo cambia el contenido de dos paneles:
+
+1. Encabezado: nombre, clase/subclase, nivel.
+2. Puntos de golpe (− / +).
+3. **Panel de clase principal**, ancho (furia, enfoque, forma salvaje, ataque furtivo…).
+4. Columna izquierda: 6 atributos (el clave de la clase resaltado).
+5. Columna derecha: CA / VEL. → **panel de clase secundario** (espacios de conjuro, rasgos o maestrías) → salvaciones → habilidades.
+6. Fila de turno (acción, adicional, reacción, mover).
+
+Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/design-refs/screens/Hoja*.dc.html` y `previews/*.png`.
+Pendiente: mostrar todas las habilidades (el prototipo muestra 3) con scroll o vista expandida.
+
+## Conjuros (aprobado: baraja de tarjetas)
+- Tarjetas con el texto del hechizo, componentes **V/S/M** (solo se muestran los chips que el hechizo realmente tiene), alcance/duración, área de efecto.
+- Sin porcentajes de acierto.
+- Resumen de recursos arriba: espacios de conjuro, o puntos de enfoque en el monje (pestaña "Enfoque" en lugar de "Conjuros").
+- **Visualización 3D del área de efecto** es la prioridad. En los prototipos la escena es una vista isométrica estática (`ConjurosEscena3D.dc.html`); la versión real debe usar three.js con `src/lib/aoe.ts`.
+- Refs: `ConjurosBaraja`, `BarajaMagaCompacta`, `BarajaMagaTexto`, `BarajaMonjeRafaga`, `BarajaMonjeViento`.
+
+## Objetos (aprobado: lista, opción A)
+- Caja de monedas arriba.
+- Filas de una línea, **sin subtítulos**. Tocar el nombre abre un modal con el texto completo.
+- Control según tipo: interruptor (equipable), contador (consumible), gemas de cargas (objetos con cargas).
+- El peso y la sintonía (gema junto al nombre) y las cargas se ven en la lista.
+- Refs: `ObjetosListaV2`, `ObjetosModalCapa`, `ObjetosModalPocion`, `ObjetosModalVarita`.
+
+## Reglas (aprobado: buscador + categorías, opción A)
+Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir una regla se ven CD y bonos calculados con los stats del personaje y el botón para marcar la acción. Ref: `ReglasBuscador`.
+
+## Dados (aprobado: bandeja con selector, opción A)
+- Selección múltiple de tipos (d4, d6, d8, d10, d12, d20, d100), máximo 12 dados en mesa.
+- Animación 3D con física (CSS 3D); el resultado está predeterminado y el dado se asienta mostrándolo.
+- Modificador, ventaja/desventaja, historial de las últimas 3 tiradas. Acceso desde la barra de navegación.
+- Motor: `src/lib/dice/diceEngine.js`; hook de React: `useDiceTray.ts`; pantalla: `screens/DiceScreen.tsx`. Ref: `DadosBandeja`.
+
+## Notas sobre los HTML de referencia
+Los `.dc.html` de `docs/design-refs/screens/` son los prototipos tal como se aprobaron (formato de lienzo de diseño). Son una referencia visual y de estructura: se pueden abrir en un navegador como HTML estático (sin interacción ni fuentes web), y las capturas de `previews/` muestran cómo se ven las hojas.

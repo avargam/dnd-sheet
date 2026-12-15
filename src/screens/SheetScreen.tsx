@@ -1,0 +1,83 @@
+import { CLASSES } from "../data/classes";
+import { abilityMod, fmt, saveBonus } from "../lib/calc";
+import { ABILITIES } from "../types/character";
+import { Label, Tile } from "../components/ui/Primitives";
+import { ClassPanel } from "./ClassPanel";
+import { useStore } from "../state/store";
+
+/**
+ * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
+ * Orden: encabezado · PG · panel de clase (primary) · [atributos | CA/INIC/VEL + panel secundario + salvaciones + habilidades] · turno.
+ * Referencia visual: docs/design-refs/screens/Hoja*.dc.html y previews/*.png
+ */
+export function SheetScreen() {
+  const { active: c, update } = useStore();
+  const def = CLASSES[c.classId];
+  const hp = (d: number) => update((x) => ({ ...x, hp: { ...x.hp, current: Math.max(0, Math.min(x.hp.max, x.hp.current + d)) } }));
+  const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
+
+  return (
+    <div className="screen">
+      <header className="screen-header">
+        <div style={{ paddingBottom: 6 }}>
+          <h1 style={{ paddingBottom: 0 }}>{c.name}</h1>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>{c.subtitle}</div>
+        </div>
+        <div className="tile" style={{ width: 44, height: 44, background: "var(--lapis)", color: "var(--on-lapis)", alignItems: "center", justifyContent: "center", padding: 0, gap: 0, marginBottom: -4 }}>
+          <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
+        </div>
+      </header>
+
+      <Tile>
+        <Label>Puntos de golpe</Label>
+        <div className="row between">
+          <span className="num" style={{ fontSize: 26 }}>{c.hp.current} <span style={{ fontSize: 13, color: "var(--muted)" }}>/ {c.hp.max}</span></span>
+          <span className="row"><button className="btn" style={{ width: 44, padding: 0 }} onClick={() => hp(-1)} aria-label="Quitar 1 PG">−</button><button className="btn" style={{ width: 44, padding: 0 }} onClick={() => hp(1)} aria-label="Sumar 1 PG">+</button></span>
+        </div>
+        <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
+      </Tile>
+
+      <ClassPanel spec={def.primary} c={c} />
+
+      <div style={{ display: "grid", gridTemplateColumns: "74px 1fr", gap: 8 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+          {ABILITIES.map((a) => {
+            const hi = a === def.highlight;
+            return (
+              <div key={a} className="tile" style={{ alignItems: "center", gap: 1, padding: 6, background: hi ? "var(--lapis)" : undefined, color: hi ? "var(--on-lapis)" : undefined }}>
+                <span className="label" style={{ color: "inherit" }}>{a}</span>
+                <span className="num" style={{ fontSize: 22 }}>{fmt(abilityMod(c.abilities[a]))}</span>
+                <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
+          <div className="row" style={{ gap: 5 }}>
+            {([["CA", c.armorClass], ["VEL.", c.speed]] as const).map(([l, v]) => (
+              <Tile key={l} style={{ flex: 1, alignItems: "center", padding: 6, gap: 1 }}><Label>{l}</Label><span className="num" style={{ fontSize: 22 }}>{v}</span></Tile>
+            ))}
+          </div>
+          <ClassPanel spec={def.secondary} c={c} />
+          <Tile>
+            <Label>Salvaciones</Label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12 }}>
+              {ABILITIES.map((a) => <div key={a} className="row between" style={{ fontSize: 12 }}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
+            </div>
+          </Tile>
+          <Tile>
+            <Label>Habilidades</Label>
+            {c.skills.slice(0, 3).map((s) => <div key={s.name} className="row between" style={{ fontSize: 12 }}><span>{s.proficient ? "●" : "○"} {s.name}</span><b>{s.bonus}</b></div>)}
+          </Tile>
+        </div>
+      </div>
+
+      <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+        {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
+          <button key={k} className={`btn ${c.turn[k] ? "" : "primary"}`} style={{ height: 56 }} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+        ))}
+        <div className="tile" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
+      </section>
+    </div>
+  );
+}
