@@ -1,5 +1,7 @@
 import { syncResources } from "../lib/resources";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
+import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
+import { SPELLS_BY_ID } from "../data/spells";
 import { SKILLS, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
 
 /** Nombres antiguos de habilidades → nombre del Manual del Jugador 2024. */
@@ -23,5 +25,10 @@ export function migrateCharacter(raw: Character): Character {
   const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
   // Personajes guardados antes de existir el inventario: los de ejemplo reciben el suyo; el resto, uno vacío.
   const inventory = raw.inventory ?? structuredClone(SAMPLE_INVENTORIES[raw.id as ClassId] ?? emptyInventory());
-  return syncResources({ ...raw, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory });
+  // Igual con los conjuros. Se descartan ids que ya no existan y los preparados que no estén entre los conocidos.
+  const savedSpells = raw.spells ?? structuredClone(SAMPLE_SPELLS[raw.id as ClassId] ?? emptySpells());
+  const known = savedSpells.known.filter((id) => id in SPELLS_BY_ID);
+  const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)) };
+  const concentration = raw.concentration && known.includes(raw.concentration) ? raw.concentration : undefined;
+  return syncResources({ ...raw, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration });
 }

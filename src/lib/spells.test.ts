@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest";
+import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
+import { SPELLS, SPELLS_BY_ID } from "../data/spells";
+import { migrateCharacter } from "../state/migrate";
+import { castOptions, castSpell, damageText, healText, isPrepared, rollText, togglePrepared } from "./spells";
+import { spellSaveDC } from "./calc";
+
+const char = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
+const spell = (id: string) => SPELLS_BY_ID[id];
+
+describe("conjuros", () => {
+  it("ids únicos y los de los ejemplos existen; los preparados están entre los conocidos", () => {
+    expect(new Set(SPELLS.map((s) => s.id)).size).toBe(SPELLS.length);
+    for (const c of SAMPLE_CHARACTERS) {
+      for (const id of c.spells.known) expect(SPELLS_BY_ID[id], `${c.id}: ${id}`).toBeDefined();
+      for (const id of c.spells.prepared) expect(c.spells.known, `${c.id}: ${id}`).toContain(id);
+    }
+  });
+
+  it("escala el daño con el espacio", () => {
+    const mago = char("mago");
+    expect(damageText(mago, spell("bola-fuego"), 3)).toBe("8d6 fuego");
+    expect(damageText(mago, spell("bola-fuego"), 4)).toBe("9d6 fuego");
+    expect(damageText(mago, spell("proyectil-magico"), 1)).toBe("3 × 1d4+1 fuerza");
+    expect(damageText(mago, spell("proyectil-magico"), 3)).toBe("5 × 1d4+1 fuerza");
+  });
+
+  it("los trucos escalan con el nivel del personaje", () => {
+    const mago = char("mago");
+    expect(damageText({ ...mago, level: 4 }, spell("rayo-fuego"), 0)).toBe("1d10 fuego");
+    expect(damageText(mago, spell("rayo-fuego"), 0)).toBe("2d10 fuego");
+    expect(damageText({ ...char("brujo"), level: 11 }, spell("descarga-sobrenatural"), 0)).toBe("3 × 1d10 fuerza");
+  });
+
+  it("curación suma el modificador de lanzamiento", () => {
+    const clerigo = char("clerigo");
+    expect(healText(clerigo, spell("curar-heridas"), 1)).toMatch(/^2d8\+\d+ PG$/);
+  });
+
+  it("muestra la CD o el ataque según el conjuro", () => {
+    const mago = char("mago");
+    expect(rollText(mago, spell("bola-fuego"))).toBe(`DES CD ${spellSaveDC(mago, "INT")}`);
+    expect(rollText(mago, spell("rayo-fuego"))).toMatch(/^ATQ \+\d+$/);
+    expect(rollText(mago, spell("escudo"))).toBeUndefined();
+  });
+
+  it("opciones de lanzamiento: espacios de nivel igual o superior; el brujo usa la magia de pacto", () => {
+    expect(castOptions(char("mago"), spell("paso-brumoso")).map((o) => o.level)).toEqual([2, 3]);
+    expect(castOptions(char("mago"), spell("rayo-fuego"))).toEqual([]);
+    expect(castOptions(char("brujo"), spell("maleficio")).map((o) => o.key)).toEqual(["pacto"]);
+  });
+
+  it("lanzar gasta el espacio, marca el turno y fija la concentración", () => {
+    const mago = char("mago");
+    const before = mago.resources.slot3.current;
+    const after = castSpell(mago, spell("bola-fuego"), "slot3");
+    expect(after.resources.slot3.current).toBe(before - 1);
+    expect(after.turn.action).toBe(true);
+    const web = castSpell(mago, spell("telarana"), "slot2");
+    expect(web.concentration).toBe("telarana");
+    expect(castSpell(mago, spell("escudo"), "slot1").turn.reaction).toBe(true);
+  });
+
+  it("sin espacios no se lanza; los trucos no gastan nada", () => {
+    const mago = char("mago");
+    const empty = { ...mago, resources: { ...mago.resources, slot3: { ...mago.resources.slot3, current: 0 } } };
+    expect(castSpell(empty, spell("bola-fuego"), "slot3")).toBe(empty);
+    const cantrip = castSpell(mago, spell("rayo-fuego"));
+    expect(cantrip.resources).toBe(mago.resources);
+    expect(cantrip.turn.action).toBe(true);
+  });
+
+  it("la migración descarta conjuros desconocidos y preparados que no se conocen", () => {
+    const mago = char("mago");
+    const m = migrateCharacter({ ...mago, spells: { known: ["bola-fuego", "inventado"], prepared: ["bola-fuego", "escudo"] }, concentration: "telarana" });
+    expect(m.spells).toEqual({ known: ["bola-fuego"], prepared: ["bola-fuego"] });
+    expect(m.concentration).toBeUndefined();
+  });
+});
+
+describe("rituales y preparación", () => {
+  it("como ritual no gasta espacio ni turno", () => {
+    const mago = char("mago");
+    const r = castSpell(mago, spell("detectar-magia"), undefined, { ritual: true });
+    expect(r.resources).toBe(mago.resources);
+    expect(r.turn).toBe(mago.turn);
+    expect(r.concentration).toBe("detectar-magia");
+    expect(castSpell(mago, spell("bola-fuego"), undefined, { ritual: true })).toBe(mago); // no es ritual: sin espacio no se lanza
+  });
+
+  it("preparar y quitar", () => {
+    const mago = char("mago");
+    const a = togglePrepared(mago, "relampago");
+    expect(isPrepared(a, spell("relampago"))).toBe(true);
+    expect(isPrepared(togglePrepared(a, "relampago"), spell("relampago"))).toBe(false);
+    expect(isPrepared(mago, spell("rayo-fuego"))).toBe(true); // trucos siempre
+  });
+});

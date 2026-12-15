@@ -41,8 +41,26 @@ const dcStat = (c: Character): RuleStat => ({
 });
 const best = (c: Character, ...skills: Parameters<typeof skillBonus>[1][]) => Math.max(...skills.map((s) => skillBonus(c, s)));
 
+/** Ataques por acción de Atacar (Ataque adicional 2024: guerrero 2/3/4 a nv. 5/11/20; bárbaro, explorador, monje y paladín 2 a nv. 5). */
+export function attacksPerAction(c: Character) {
+  if (c.classId === "guerrero") return c.level >= 20 ? 4 : c.level >= 11 ? 3 : c.level >= 5 ? 2 : 1;
+  if (["barbaro", "explorador", "monje", "paladin"].includes(c.classId)) return c.level >= 5 ? 2 : 1;
+  return 1;
+}
+const weaponAttack = (c: Character, a: "FUE" | "DES") => mod(c, a) + proficiencyBonus(c.level);
+
 export const RULES: Rule[] = [
   // — Acciones —
+  {
+    id: "atacar", title: "Atacar", category: "acciones", icon: "swords", turn: "action",
+    badge: (c) => (attacksPerAction(c) > 1 ? `${attacksPerAction(c)} ataques` : fmt(Math.max(weaponAttack(c, "FUE"), weaponAttack(c, "DES")))),
+    stats: (c) => [
+      { label: "Ataques", value: String(attacksPerAction(c)), detail: attacksPerAction(c) > 1 ? "Ataque adicional" : "por acción" },
+      { label: "Ataque", value: `${fmt(weaponAttack(c, "FUE"))} / ${fmt(weaponAttack(c, "DES"))}`, detail: "FUE / DES + comp." },
+    ],
+    summary: "Haces un ataque con un arma o sin armas. Si tienes Ataque adicional, haces varios ataques con la misma acción y puedes moverte entre ellos. Agarrar y Empujar pueden sustituir a cualquiera de ellos.",
+    text: "Con la acción de Atacar haces una tirada de ataque con un arma o un ataque sin armas. Sumas el modificador de FUE (cuerpo a cuerpo) o de DES (a distancia, o armas sutiles con cualquiera de los dos) y tu bonificador de competencia si eres competente con el arma. Puedes equipar o desequipar un arma como parte de cada ataque. Si tienes Ataque adicional, haces más de un ataque con la misma acción y puedes repartir tu movimiento entre ellos. Cualquiera de esos ataques puede sustituirse por Agarrar o Empujar.",
+  },
   {
     id: "agarrar", title: "Agarrar", category: "acciones", icon: "hand", turn: "action",
     badge: (c) => `CD ${grappleDC(c)}`,
