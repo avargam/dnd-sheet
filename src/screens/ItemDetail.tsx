@@ -1,6 +1,6 @@
 import { BottomSheet } from "../components/ui/BottomSheet";
 import { Stepper, Switch } from "../components/ui/Controls";
-import { ItemIcon } from "../components/ui/ItemIcon";
+import { Glyph } from "../components/ui/Glyph";
 import { Gems } from "../components/ui/Primitives";
 import { MAX_ATTUNED, applyItemUse, attunedCount, canAttune, patchItem } from "../lib/items";
 import { useStore } from "../state/store";
@@ -22,7 +22,7 @@ export function ItemDetail({ id, onClose }: { id: string; onClose: () => void })
   if (it.weight) stats.push(["Peso", `${it.weight} lb`]);
 
   return (
-    <BottomSheet title={it.name} onClose={onClose} variant="card" icon={<ItemIcon name={it.icon} active />}>
+    <BottomSheet title={it.name} onClose={onClose} variant="card" icon={<Glyph name={it.icon} active />}>
       {it.tags && <div className="row" style={{ flexWrap: "wrap", gap: 5 }}>{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
       {stats.length > 0 && (
         <div className="item-stats">

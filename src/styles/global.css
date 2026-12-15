@@ -145,3 +145,21 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .coin.pp { background: radial-gradient(circle at 35% 30%, #F2F2EE, #B8B8B0); color: #3F3F3A; border-color: #8C8C84; }
 .coin.pc { background: radial-gradient(circle at 35% 30%, #E2A475, #A8653A); color: #3E2210; border-color: #7A4524; }
 .gems-small .gem { width: 9px; height: 9px; border-width: 1.5px; margin: 2px; }
+
+/* Reglas */
+.search { flex-direction: row; align-items: center; gap: 8px; min-height: var(--touch); padding: 0 12px; color: var(--muted); background: var(--container-strong); }
+.search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; min-height: var(--touch); }
+.search:focus-within { outline: 2px solid var(--lapis); outline-offset: 1px; }
+.rule { padding: 0; gap: 0; }
+.rule-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 4px 10px 4px 8px; background: none; border: 0; text-align: left; }
+.rule-head:focus-visible { outline: 2px solid var(--lapis); outline-offset: -2px; border-radius: var(--radius); }
+.rule-title { flex: 1; font-weight: 700; font-size: 14px; }
+.rule-badge { font-family: var(--font-head); font-weight: 700; font-size: 13px; padding: 3px 9px; border-radius: 6px; background: rgba(39, 64, 122, 0.12); color: var(--lapis-text); white-space: nowrap; }
+.chevron { flex: none; color: var(--muted); transition: transform 0.15s; }
+.rule-head[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.rule-body { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 10px; }
+.rule-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
+.rule-stat { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border: 1px solid var(--gold-border); border-radius: 6px; background: var(--container-strong); }
+.rule-stat .num { font-size: 20px; color: var(--lapis-text); }
+.rule-stat-detail { font-size: 11px; color: var(--muted); }
+.rule-summary { margin: 0; font-size: 13px; line-height: 1.5; }

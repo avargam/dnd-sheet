@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Stepper, Switch } from "../components/ui/Controls";
-import { ItemIcon } from "../components/ui/ItemIcon";
+import { Glyph } from "../components/ui/Glyph";
 import { Gems, Label, Tile } from "../components/ui/Primitives";
 import { MAX_ATTUNED, attunedCount, carryingCapacity, patchItem, totalWeight } from "../lib/items";
 import { useStore } from "../state/store";
@@ -64,7 +64,7 @@ export function ItemsScreen() {
       {items.length === 0 && <p className="hint" style={{ textAlign: "center" }}>No hay objetos en esta categoría.</p>}
       {items.map((it) => (
         <Tile key={it.id} className="item-row">
-          <ItemIcon name={it.icon} active={it.equipped} />
+          <Glyph name={it.icon} active={it.equipped} />
           <button className="item-name" onClick={() => setOpen(it.id)} aria-label={`${it.name}: ver detalle`}>
             <span>{it.name}</span>
             {it.attunement && <span className={`attune-gem ${it.attuned ? "on" : ""}`} title={it.attuned ? "Sintonizado" : "Requiere sintonía"} />}
