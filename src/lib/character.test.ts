@@ -1,0 +1,75 @@
+import { describe, expect, it } from "vitest";
+import { applyEdit, editError, exportCharacters, importCharacters, maxSpellLevel, newCharacter, suggestedMaxHp } from "./character";
+import { migrateCharacter } from "../state/migrate";
+import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
+
+const sample = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
+
+describe("personaje nuevo", () => {
+  it("reparte la matriz estándar según la clase y usa sus salvaciones", () => {
+    const c = newCharacter("mago");
+    expect(c.abilities).toEqual({ INT: 15, CON: 14, DES: 13, SAB: 12, CAR: 10, FUE: 8 });
+    expect(c.saveProficiencies).toEqual(["INT", "SAB"]);
+    expect(c.hp).toEqual({ current: 8, max: 8, temp: 0 }); // d6 + CON 2
+    expect(c.armorClass).toBe(11);
+    expect(c.resources.slot1).toEqual({ current: 2, max: 2 });
+    expect(editError(c)).not.toBeNull();
+  });
+
+  it("PG sugeridos: dado entero a nivel 1 y la media hacia arriba después", () => {
+    expect(suggestedMaxHp({ classId: "barbaro", level: 5, abilities: { ...newCharacter("barbaro").abilities, CON: 16 } })).toBe(12 + 4 * 7 + 5 * 3);
+    expect(suggestedMaxHp({ classId: "mago", level: 1, abilities: { ...newCharacter("mago").abilities, CON: 1 } })).toBe(1);
+  });
+
+  it("nivel de conjuro máximo por tipo de lanzador", () => {
+    expect(maxSpellLevel({ ...newCharacter("mago"), level: 5 })).toBe(3);
+    expect(maxSpellLevel({ ...newCharacter("paladin"), level: 5 })).toBe(2);
+    expect(maxSpellLevel({ ...newCharacter("brujo"), level: 5 })).toBe(3);
+    expect(maxSpellLevel(newCharacter("guerrero"))).toBe(0);
+  });
+});
+
+describe("guardar lo editado", () => {
+  it("subir el máximo de PG sube también los actuales y los recursos siguen al nivel", () => {
+    const before = { ...sample("barbaro"), hp: { current: 40, max: 59, temp: 0 } };
+    const after = applyEdit(before, { ...before, level: 6, hp: { ...before.hp, max: 69 } });
+    expect(after.hp.current).toBe(50);
+    expect(after.resources.furia.max).toBe(4);
+  });
+
+  it("limita valores y quita espacios en los textos", () => {
+    const c = sample("guerrero");
+    const after = applyEdit(c, { ...c, name: "  Ana ", level: 40, abilities: { ...c.abilities, FUE: 99 }, hp: { ...c.hp, max: 0 } });
+    expect([after.name, after.level, after.abilities.FUE, after.hp.max]).toEqual(["Ana", 20, 30, 1]);
+  });
+
+  it("cambiar a una clase sin conjuros los quita", () => {
+    const c = sample("mago");
+    expect(applyEdit(c, { ...c, classId: "guerrero" }).spells).toEqual({ known: [], prepared: [] });
+  });
+});
+
+describe("exportar e importar", () => {
+  it("lo exportado se importa igual, con id nuevo si ya existe", () => {
+    const c = sample("bardo");
+    const [same] = importCharacters(exportCharacters([c]));
+    expect(same).toEqual(c);
+    const [copy] = importCharacters(exportCharacters([c]), [c.id]);
+    expect(copy.id).not.toBe(c.id);
+    expect({ ...copy, id: c.id }).toEqual(c);
+  });
+
+  it("completa lo que falta de un personaje mínimo", () => {
+    const [c] = importCharacters(JSON.stringify({ name: "Lía", classId: "clerigo", abilities: { FUE: 10, DES: 10, CON: 12, INT: 10, SAB: 16, CAR: 10 } }));
+    expect(c.level).toBe(1);
+    expect(c.saveProficiencies).toEqual(["SAB", "CAR"]);
+    expect(c.inventory.items).toEqual([]);
+  });
+
+  it("rechaza archivos que no son personajes", () => {
+    expect(() => importCharacters("hola")).toThrow("JSON válido");
+    expect(() => importCharacters('{"name":"X","classId":"artifice"}')).toThrow("Clase desconocida");
+    expect(() => importCharacters('{"classId":"mago","abilities":{}}')).toThrow("Falta el nombre");
+    expect(() => importCharacters('{"name":"X","classId":"mago"}')).toThrow("Faltan atributos");
+  });
+});
