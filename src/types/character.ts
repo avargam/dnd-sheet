@@ -49,6 +49,8 @@ export interface Character {
   skills: SkillEntry[];
   /** Estado de recursos de clase: pips usados/disponibles, espacios, etc. Ver data/classes.ts */
   resources: Record<string, { current: number; max: number }>;
+  /** Inspiración heroica (2024): se gasta para repetir una tirada. */
+  heroicInspiration: boolean;
   /** Acciones usadas este turno (la app no tira dados ni resuelve combate). */
   turn: { action: boolean; bonus: boolean; reaction: boolean };
 }

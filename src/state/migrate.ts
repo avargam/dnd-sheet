@@ -20,5 +20,5 @@ export function migrateCharacter(raw: Character): Character {
     skills.push({ name, proficient: !!s.proficient, ...(s.expertise ? { expertise: true } : {}) });
   }
   const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
-  return syncResources({ ...raw, skills, deathSaves });
+  return syncResources({ ...raw, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration });
 }

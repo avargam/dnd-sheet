@@ -25,6 +25,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 59,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -96,6 +97,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -181,6 +183,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 44,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -264,6 +267,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -347,6 +351,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 55,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -422,6 +427,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -493,6 +499,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 52,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -576,6 +583,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 44,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -655,6 +663,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -723,6 +732,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 38,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -806,6 +816,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 43,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0
@@ -877,6 +888,7 @@ export const SAMPLE_CHARACTERS: Character[] = [
       "max": 31,
       "temp": 0
     },
+    "heroicInspiration": false,
     "deathSaves": {
       "successes": 0,
       "failures": 0

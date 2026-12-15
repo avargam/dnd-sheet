@@ -33,8 +33,19 @@ export function SheetScreen() {
           <h1 style={{ paddingBottom: 0 }}>{c.name}</h1>
           <div style={{ fontSize: 12, color: "var(--muted)" }}>{c.subtitle}</div>
         </div>
-        <div className="tile" style={{ width: 44, height: 44, background: "var(--lapis)", color: "var(--on-lapis)", alignItems: "center", justifyContent: "center", padding: 0, gap: 0, marginBottom: -4 }}>
-          <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
+        <div className="row" style={{ gap: 6, marginBottom: -4, flex: "none" }}>
+          <button
+            className="inspiration"
+            aria-pressed={c.heroicInspiration}
+            aria-label={`Inspiración heroica: ${c.heroicInspiration ? "la tienes" : "no la tienes"}`}
+            title="Inspiración heroica"
+            onClick={() => update((x) => ({ ...x, heroicInspiration: !x.heroicInspiration }))}
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
+          </button>
+          <div className="tile" style={{ width: 44, height: 44, background: "var(--lapis)", color: "var(--on-lapis)", alignItems: "center", justifyContent: "center", padding: 0, gap: 0 }}>
+            <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
+          </div>
         </div>
       </header>
 
