@@ -115,6 +115,45 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .skill-mark { display: inline-block; width: 1.3em; }
 .skills-open { box-shadow: 0 0 0 1px var(--gold); background: var(--container-strong); }
 .tile-close { background: none; border: 0; padding: 0; width: var(--touch); height: var(--touch); margin: -14px -12px -14px 0; font-size: 18px; line-height: 1; color: var(--muted); }
+/* Rejilla de la hoja. Teléfono: atributos (74 px) | columna lateral. */
+.sheet-grid { display: grid; grid-template-columns: 74px minmax(0, 1fr); grid-template-areas: "hp hp" "primary primary" "abilities side"; gap: 6px 8px; }
+.sg-hp { grid-area: hp; display: flex; flex-direction: column; gap: 6px; } .sg-primary { grid-area: primary; }
+.sg-abilities { grid-area: abilities; display: flex; flex-direction: column; gap: 5px; }
+.sg-side { grid-area: side; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.sg-primary > .tile, .sg-secondary > .tile { height: 100%; }
+.hp-value { font-size: 26px; }
+.hp-max { font-size: 13px; color: var(--muted); }
+.ability-mod, .stat-value { font-size: 22px; }
+.saves-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.save-row, .skill-row { font-size: 12px; }
+.skills-columns { columns: 3; column-gap: 20px; }
+.skills-columns .skill-row { break-inside: avoid; min-height: 24px; }
+/* Tablet vertical: PG | CA·VEL, panel principal | secundario, atributos en fila con las salvaciones alineadas debajo,
+   y todas las habilidades en tres columnas. */
+@media (min-width: 600px) {
+  .screen { padding: 30px 28px 24px; gap: 10px; }
+  .screen-header h1 { font-size: 24px; }
+  .sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "hp stats" "primary secondary" "abilities abilities" "saves saves" "skills skills"; gap: 10px; }
+  .sg-side { display: contents; }
+  .sg-stats { grid-area: stats; gap: 10px !important; }
+  .sg-secondary { grid-area: secondary; } .sg-saves { grid-area: saves; } .sg-skills { grid-area: skills; }
+  .sg-abilities { flex-direction: row; gap: 10px; }
+  .sg-abilities .tile.ability { flex: 1; padding: 10px 6px; }
+  .hp-value { font-size: 34px; }
+  .hp-max { font-size: 16px; }
+  .ability-mod { font-size: 30px; }
+  .stat-value { font-size: 34px; }
+  .saves-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 10px; }
+  .save-row { font-size: 14px; padding: 0 6px; }
+  .skill-row { font-size: 14px; }
+  .skills-columns .skill-row { min-height: 30px; }
+  .sg-hp { display: contents; }
+  .sg-hp-tile { grid-area: hp; }
+  .sg-death { grid-area: death; }
+  .sheet-grid.dying { grid-template-areas: "hp stats" "death death" "primary secondary" "abilities abilities" "saves saves" "skills skills"; }
+  .slots-row { justify-content: flex-start !important; column-gap: 28px !important; }
+  .turn-btn { height: 64px !important; font-size: 13px !important; }
+}
 .hint { font-size: 11px; color: var(--muted); font-style: italic; }
 
 /* Salvaciones contra muerte: marcas de 44 px de toque con el círculo dibujado dentro. */

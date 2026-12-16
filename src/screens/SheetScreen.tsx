@@ -11,16 +11,19 @@ import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp } from "../lib/hp";
+import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
  * Orden: encabezado · PG · panel de clase (primary) · [atributos | CA/INIC/VEL + panel secundario + salvaciones + habilidades] · turno.
+ * En tablet vertical la misma información se reparte en una rejilla más ancha (ver .sheet-grid en global.css).
  * Referencia visual: docs/design-refs/screens/Hoja*.dc.html y previews/*.png
  */
 export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const { active: c, update } = useStore();
   const def = CLASSES[c.classId];
   const [selected, setSelected] = useState<AbilityKey | null>(null);
+  const wide = useMediaQuery(WIDE);
   const [resting, setResting] = useState<RestKind | null>(null);
   const hp = (d: number) => update((x) => changeHp(x, d));
   const hpDown = useHoldRepeat(() => hp(-1));
@@ -55,21 +58,25 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         </div>
       </header>
 
-      <Tile>
-        <Label>Puntos de golpe</Label>
-        <div className="row between">
-          <span className="num" style={{ fontSize: 26 }}>{c.hp.current} <span style={{ fontSize: 13, color: "var(--muted)" }}>/ {c.hp.max}</span></span>
-          <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 PG (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 PG (mantén pulsado para seguir)">+</button></span>
+      {/* Rejilla de la hoja: en teléfono, atributos en columna a la izquierda y el resto a la derecha;
+          en tablet (.sheet-grid con @media), PG junto a CA/VEL, los dos paneles de clase lado a lado,
+          atributos en fila con sus salvaciones debajo y todas las habilidades en columnas. */}
+      <div className={`sheet-grid ${c.hp.current === 0 ? "dying" : ""}`}>
+        <div className="sg-hp">
+        <Tile className="sg-hp-tile">
+          <Label>Puntos de golpe</Label>
+          <div className="row between">
+            <span className="num hp-value">{c.hp.current} <span className="hp-max">/ {c.hp.max}</span></span>
+            <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 PG (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 PG (mantén pulsado para seguir)">+</button></span>
+          </div>
+          <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
+        </Tile>
+        {c.hp.current === 0 && <div className="sg-death"><DeathSaves c={c} /></div>}
         </div>
-        <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
-      </Tile>
 
-      {c.hp.current === 0 && <DeathSaves c={c} />}
+        <div className="sg-primary"><ClassPanel spec={def.primary} c={c} /></div>
 
-      <ClassPanel spec={def.primary} c={c} />
-
-      <div style={{ display: "grid", gridTemplateColumns: "74px 1fr", gap: 8 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+        <div className="sg-abilities">
           {ABILITIES.map((a) => (
             <button
               key={a}
@@ -79,25 +86,25 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
               onClick={() => setSelected((x) => (x === a ? null : a))}
             >
               <span className="label" style={{ color: "inherit" }}>{a}</span>
-              <span className="num" style={{ fontSize: 22 }}>{fmt(abilityMod(c.abilities[a]))}</span>
+              <span className="num ability-mod">{fmt(abilityMod(c.abilities[a]))}</span>
               <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
             </button>
           ))}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 5, minWidth: 0 }}>
-          <div className="row" style={{ gap: 5 }}>
+        <div className="sg-side">
+          <div className="row sg-stats" style={{ gap: 5 }}>
             {([["CA", c.armorClass], ["VEL.", c.speed]] as const).map(([l, v]) => (
-              <Tile key={l} style={{ flex: 1, alignItems: "center", padding: 6, gap: 1 }}><Label>{l}</Label><span className="num" style={{ fontSize: 22 }}>{v}</span></Tile>
+              <Tile key={l} style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>{l}</Label><span className="num stat-value">{v}</span></Tile>
             ))}
           </div>
-          <ClassPanel spec={def.secondary} c={c} />
-          <Tile>
+          <div className="sg-secondary"><ClassPanel spec={def.secondary} c={c} /></div>
+          <Tile className="sg-saves">
             <Label>Salvaciones</Label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12 }}>
-              {ABILITIES.map((a) => <div key={a} className={`row between ${selected === a ? "picked" : ""}`} style={{ fontSize: 12 }}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
+            <div className="saves-grid">
+              {ABILITIES.map((a) => <div key={a} className={`row between save-row ${selected === a ? "picked" : ""}`}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
             </div>
           </Tile>
-          <SkillsPanel c={c} ability={selected} onClear={() => setSelected(null)} />
+          <div className="sg-skills"><SkillsPanel c={c} ability={selected} onClear={() => setSelected(null)} all={wide} /></div>
         </div>
       </div>
 
@@ -107,9 +114,9 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       </div>
       <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
         {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
-          <button key={k} className={`btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
         ))}
-        <div className="tile" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
+        <div className="tile turn-btn" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
       </section>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 4 }}>
