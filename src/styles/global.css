@@ -104,6 +104,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .dice-roll { min-height: 52px; font-size: 17px; }
 .dice-history { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12px; color: var(--muted); }
 .dice-history .latest { color: var(--ink); font-weight: 700; }
+}
 
 /* Atributos seleccionables (despliegan sus habilidades en el panel de habilidades). */
 .tile.ability { align-items: center; gap: 1px; padding: 6px; font: inherit; color: inherit; width: 100%; touch-action: manipulation; transition: box-shadow 0.15s, background-color 0.15s; }
@@ -301,6 +302,12 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .aoe-scene { position: relative; height: 180px; border: 1px solid var(--gold-border); border-radius: 8px; background: radial-gradient(ellipse at 50% 40%, rgba(255, 253, 246, 0.9), rgba(241, 231, 204, 0.6)); overflow: hidden; display: grid; place-items: center; }
 .aoe-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .aoe-scene canvas:active { cursor: grabbing; }
+/* Tablet vertical: dos tarjetas por vista, alineadas al inicio (ver Deck.tsx). */
+@media (min-width: 600px) {
+  .deck { margin: 0 -28px; padding: 4px 28px 8px; scroll-padding: 0 28px; gap: 14px; }
+  .deck-slot { flex: 0 0 calc(50% - 7px); scroll-snap-align: start; }
+  .aoe-scene { height: 220px; }
+}
 /* En Cinzel el «1» se confunde con una «I»: los números dentro de textos en Cinzel van en una serif de cifras claras. */
 .digits { font-family: Georgia, serif; text-transform: none; }
 
