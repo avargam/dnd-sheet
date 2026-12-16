@@ -3,15 +3,9 @@ import { BottomSheet } from "../../components/ui/BottomSheet";
 import { subtitleOf } from "../../data/classes";
 import { exportCharacters, importCharacters } from "../../lib/character";
 import { useStore } from "../../state/store";
+import { saveJson } from "../../lib/native";
 import type { Character } from "../../types/character";
 
-/** Descarga un texto como archivo (exportar personajes). */
-export function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const a = Object.assign(document.createElement("a"), { href: url, download: name });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 export const fileName = (c: Character | null) =>
   `${c ? c.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").toLowerCase() : "personajes"}.json`;
 
@@ -41,7 +35,7 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
       <button className="btn primary" onClick={onNew}>Nuevo personaje</button>
       <div className="char-io">
         <button className="btn" onClick={() => file.current?.click()}>Importar</button>
-        <button className="btn" onClick={() => download(fileName(null), exportCharacters(characters))}>Exportar todos</button>
+        <button className="btn" onClick={() => saveJson(fileName(null), exportCharacters(characters)).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar todos</button>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>
       {msg && <p className={msg.ok ? "hint" : "form-error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}

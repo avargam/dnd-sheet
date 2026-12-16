@@ -7,7 +7,8 @@ import { SPELL_CLASSES, spellsForClass } from "../../data/spells";
 import { abilityMod, fmt } from "../../lib/calc";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
-import { download, fileName } from "./CharactersSheet";
+import { fileName } from "./CharactersSheet";
+import { saveJson } from "../../lib/native";
 
 type Training = "none" | "proficient" | "expertise";
 const TRAINING: { id: Training; glyph: string; label: string }[] = [
@@ -222,7 +223,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       {tried && error && <span className="form-error" role="alert">{error}</span>}
       {!isNew && (
         <div className="char-io">
-          <button className="btn" onClick={() => download(fileName(initial), exportCharacters([initial]))}>Exportar</button>
+          <button className="btn" onClick={() => saveJson(fileName(initial), exportCharacters([initial])).catch(() => {})}>Exportar</button>
           {confirmDelete
             ? <button className="btn danger" onClick={onDelete}>Sí, borrar</button>
             : <button className="btn" disabled={!canDelete} onClick={() => setConfirmDelete(true)}>Borrar</button>}

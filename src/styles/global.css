@@ -7,7 +7,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 
 .app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--bg); }
 /* Pergamino: el contenedor con scroll es la página; textura (teselable, ver parchment.svg) y viñeta viajan con el contenido. */
-.page-scroll { position: absolute; inset: 0 0 var(--nav-h) 0; overflow-y: auto; overscroll-behavior: contain; }
+.page-scroll { position: absolute; inset: var(--safe-top) 0 calc(var(--nav-h) + var(--safe-bottom)) 0; overflow-y: auto; overscroll-behavior: contain; }
 .page {
   position: relative; min-height: 100%; overflow: hidden;
   background:
@@ -50,7 +50,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .screen-header { display: flex; align-items: flex-end; justify-content: space-between; border-bottom: var(--header-rule); }
 .screen-header h1 { font-size: 20px; letter-spacing: 0.04em; text-transform: uppercase; padding-bottom: 6px; }
 
-.nav { position: absolute; left: 0; right: 0; bottom: 0; height: var(--nav-h); z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgba(250, 244, 226, 0.9); border-top: 1px solid var(--gold-border); }
+.nav { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + var(--safe-bottom)); padding-bottom: var(--safe-bottom); z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: rgba(250, 244, 226, 0.9); border-top: 1px solid var(--gold-border); }
 .nav button { background: transparent; border: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--touch); color: var(--muted); font-size: 11px; font-weight: 500; }
 .nav button[aria-current="page"] { color: var(--lapis-text); font-weight: 700; }
 
@@ -139,7 +139,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .sheet-overlay { position: fixed; inset: 0; z-index: 10; background: rgba(35, 32, 26, 0.38); animation: fade-in 0.15s ease-out; }
 .sheet {
   position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(100%, 480px); max-height: 88%; overflow-y: auto;
-  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 8px; padding: 14px 16px calc(16px + var(--safe-bottom));
   background: var(--bg) url("../assets/parchment.svg") 0 0 / 100% auto repeat-y; color: var(--ink);
   border-top: 1px solid var(--gold-border); border-radius: 14px 14px 0 0; box-shadow: 0 -6px 24px rgba(35, 32, 26, 0.3);
   animation: sheet-up 0.2s ease-out; outline: none;
@@ -280,5 +280,5 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .spell-pick-group { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .spell-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .spell-pick .chip-filter { padding: 0 12px; font-size: 12px; }
-.app.editing .page-scroll { bottom: 0; }
+.app.editing .page-scroll { bottom: var(--safe-bottom); }
 .editor .field-wrap + .field-wrap, .editor .edit-row + .field-wrap { margin-top: 6px; }

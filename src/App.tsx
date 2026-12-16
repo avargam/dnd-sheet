@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { onBackButton } from "./lib/native";
 import { Nav, type Tab } from "./components/Nav";
 import { Parchment } from "./components/Parchment";
 import { CLASSES } from "./data/classes";
@@ -23,6 +24,17 @@ function Shell() {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [editClass, setEditClass] = useState<ClassId | null>(null);
   const { active, characters, add, replace, remove, setActive } = useStore();
+
+  // Botón «atrás» de Android: cierra el panel abierto (los paneles se cierran con Escape), sale del editor
+  // o vuelve a la hoja. En la hoja, la app se minimiza.
+  const back = useRef<() => boolean>(() => false);
+  back.current = () => {
+    if (document.querySelector(".sheet-overlay")) { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); return true; }
+    if (editing) { close(); return true; }
+    if (tab !== "hoja") { setTab("hoja"); return true; }
+    return false;
+  };
+  useEffect(() => onBackButton(() => back.current()), []);
 
   const startEdit = (e: Editing) => { setPicker(false); setEditClass(e.character.classId); setEditing(e); };
   const close = () => { setEditing(null); setEditClass(null); };

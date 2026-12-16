@@ -19,5 +19,8 @@
   --font-head: "Cinzel", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
   --nav-h: 60px;
+  /* Zonas seguras (barras del sistema). En Android, Capacitor inyecta --safe-area-inset-*. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --touch: 44px; /* tamaño mínimo de toque */
 }
