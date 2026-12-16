@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
-import { SPELLS, SPELLS_BY_ID } from "../data/spells";
+import { SPELLS, SPELLS_BY_ID, SPELL_CLASSES } from "../data/spells";
 import { migrateCharacter } from "../state/migrate";
 import { castOptions, castSpell, damageText, healText, isPrepared, rollText, togglePrepared } from "./spells";
 import { spellSaveDC } from "./calc";
@@ -15,6 +15,20 @@ describe("conjuros", () => {
       for (const id of c.spells.known) expect(SPELLS_BY_ID[id], `${c.id}: ${id}`).toBeDefined();
       for (const id of c.spells.prepared) expect(c.spells.known, `${c.id}: ${id}`).toContain(id);
     }
+  });
+
+  it("el catálogo completo (SRD 5.2) tiene lista de clase y dados que se pueden calcular", () => {
+    expect(SPELLS.length).toBeGreaterThanOrEqual(339);
+    const mago = char("mago");
+    for (const s of SPELLS) {
+      expect(SPELL_CLASSES[s.id]?.length, s.id).toBeGreaterThan(0);
+      for (let slot = Math.max(1, s.level); slot <= 9; slot++) {
+        expect(() => damageText(mago, s, slot), s.id).not.toThrow();
+        expect(() => healText(mago, s, slot), s.id).not.toThrow();
+      }
+    }
+    expect(damageText(mago, spell("cono-de-frio"), 6)).toBe("9d8 frío");
+    expect(damageText(mago, spell("desintegrar"), 6)).toBe("10d6+40 fuerza");
   });
 
   it("escala el daño con el espacio", () => {

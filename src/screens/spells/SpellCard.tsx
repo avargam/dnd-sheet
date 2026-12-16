@@ -35,7 +35,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
   const noSlot = s.level > 0 && (!chosen || chosen.current <= 0);
   const breaksConcentration = s.concentration && c.concentration && c.concentration !== s.id ? SPELLS_BY_ID[c.concentration]?.name : undefined;
 
-  const subtitle = [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, TIME_LABEL[s.time]].join(" · ");
+  const subtitle = [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(" · ");
   const stats: [string, string, boolean?][] = [];
   if (roll) stats.push([s.save ? "Salvación" : "Ataque", roll.replace(/^ATQ /, ""), true]);
   if (effect) stats.push([s.heal ? "Curación" : "Daño", effect]);
@@ -70,7 +70,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
         ))}
         {s.ritual && <span className="chip">Ritual</span>}
       </div>
-      {s.components.m && <div className="spell-sub">M: {s.components.m}.</div>}
+      {typeof s.components.m === "string" && <div className="spell-sub">M: {s.components.m}.</div>}
 
       {s.area && (active
         ? <Suspense fallback={<div className="aoe-scene" aria-hidden />}><AoeScene shape={s.area} from={s.areaFrom} label={dimension(s.area)} /></Suspense>
