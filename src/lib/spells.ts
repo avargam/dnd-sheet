@@ -1,5 +1,5 @@
-import { SPELLS_BY_ID } from "../data/spells";
-import type { AbilityKey, Character } from "../types/character";
+import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
+import type { AbilityKey, Character, ClassId } from "../types/character";
 import type { CastingTime, Spell, SpellDice } from "../types/spells";
 import { abilityMod, fmt, spellAttack, spellSaveDC } from "./calc";
 import { SPELL_ABILITY, pactMagic } from "./resources";
@@ -86,18 +86,99 @@ export function castSpell(c: Character, spell: Spell, slotKey?: string, opts: { 
   return { ...c, resources, turn, concentration: spell.concentration ? spell.id : c.concentration };
 }
 
-export const knownSpells = (c: Character) => c.spells.known.map((id) => SPELLS_BY_ID[id]).filter(Boolean);
+// ——— Preparación (reglas 2024) ———
 
-export const isPrepared = (c: Character, spell: Spell) => spell.level === 0 || c.spells.prepared.includes(spell.id);
+const L = (...n: number[]) => n;
+/** Conjuros preparados de nivel 1+ por nivel de personaje (1–20), de las tablas de clase del Manual del Jugador 2024. */
+export const PREPARED_MAX: Partial<Record<ClassId, number[]>> = {
+  mago: L(4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 18, 19, 21, 22, 23, 24, 25),
+  clerigo: L(4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22),
+  druida: L(4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22),
+  bardo: L(4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22),
+  hechicero: L(2, 4, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22),
+  brujo: L(2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15),
+  paladin: L(2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15),
+  explorador: L(2, 3, 4, 5, 6, 6, 7, 7, 9, 9, 10, 10, 11, 11, 12, 12, 14, 14, 15, 15),
+};
+/** Trucos que conoce cada clase: [nivel 1, nivel 4, nivel 10]. */
+const CANTRIPS: Partial<Record<ClassId, [number, number, number]>> = {
+  bardo: [2, 3, 4], clerigo: [3, 4, 5], druida: [2, 3, 4], hechicero: [4, 5, 6], brujo: [2, 3, 4], mago: [3, 4, 5],
+};
+export const preparedMax = (c: Character) => PREPARED_MAX[c.classId]?.[Math.min(20, Math.max(1, c.level)) - 1] ?? 0;
+export const cantripsMax = (c: Character) => {
+  const t = CANTRIPS[c.classId];
+  return t ? t[c.level >= 10 ? 2 : c.level >= 4 ? 1 : 0] : 0;
+};
 
-/** Prepara o deja de preparar un conjuro de nivel 1+. */
-export const togglePrepared = (c: Character, id: string): Character => ({
-  ...c,
-  spells: {
-    ...c.spells,
-    prepared: c.spells.prepared.includes(id) ? c.spells.prepared.filter((x) => x !== id) : [...c.spells.prepared, id],
-  },
-});
+/** Cuándo se puede cambiar la lista (la app no lo impide: solo lo recuerda). */
+export const PREP_RULE: Partial<Record<ClassId, string>> = {
+  mago: "Cambias tu lista al terminar un descanso largo, eligiendo de tu libro de conjuros.",
+  clerigo: "Cambias tu lista al terminar un descanso largo, de entre toda la lista de clérigo.",
+  druida: "Cambias tu lista al terminar un descanso largo, de entre toda la lista de druida.",
+  paladin: "Al terminar un descanso largo puedes cambiar uno de tus conjuros preparados.",
+  explorador: "Al terminar un descanso largo puedes cambiar uno de tus conjuros preparados.",
+  bardo: "Al subir de nivel puedes cambiar uno de tus conjuros preparados.",
+  hechicero: "Al subir de nivel puedes cambiar uno de tus conjuros preparados.",
+  brujo: "Al subir de nivel puedes cambiar uno de tus conjuros preparados.",
+};
+
+/** Conjuros que la clase da siempre preparados (no cuentan para el tope), con el nivel desde el que se tienen. */
+const CLASS_ALWAYS: Partial<Record<ClassId, { id: string; level: number; source: string }[]>> = {
+  paladin: [{ id: "castigo-divino", level: 2, source: "Castigo del paladín" }],
+  explorador: [{ id: "marca-cazador", level: 1, source: "Enemigo predilecto" }],
+};
+
+/** Siempre preparados: los de la clase y los que el jugador marca (subclase, dotes…), con su origen. */
+export function alwaysPrepared(c: Character): { id: string; source: string }[] {
+  const fromClass = (CLASS_ALWAYS[c.classId] ?? []).filter((x) => c.level >= x.level);
+  const marked = (c.spells.always ?? []).filter((id) => !fromClass.some((x) => x.id === id)).map((id) => ({ id, source: "Marcado por ti" }));
+  return [...fromClass, ...marked];
+}
+const isAlways = (c: Character, id: string) => alwaysPrepared(c).some((x) => x.id === id);
+
+/** Un conjuro de la lista del personaje: los conocidos, los siempre preparados y los propios. */
+export const lookupSpell = (c: Character, id: string): Spell | undefined => c.customSpells?.find((s) => s.id === id) ?? SPELLS_BY_ID[id];
+
+/** Conocidos más los siempre preparados, sin repetir. */
+export const knownSpells = (c: Character) =>
+  [...new Set([...c.spells.known, ...alwaysPrepared(c).map((x) => x.id)])].map((id) => lookupSpell(c, id)).filter((s): s is Spell => !!s);
+
+export const isPrepared = (c: Character, spell: Spell) => spell.level === 0 || c.spells.prepared.includes(spell.id) || isAlways(c, spell.id);
+
+/** Preparados de nivel 1+ que cuentan para el tope (los siempre preparados no cuentan). */
+export const preparedCount = (c: Character) => c.spells.prepared.filter((id) => !isAlways(c, id) && (lookupSpell(c, id)?.level ?? 0) > 0).length;
+
+/**
+ * De dónde se preparan los conjuros: el mago, de su libro (los conocidos); el resto, de toda la lista de su clase
+ * hasta el nivel de espacio más alto que tiene. Los conjuros propios conocidos también cuentan.
+ */
+export function preparableSpells(c: Character, maxLevel: number): Spell[] {
+  const fromList = c.classId === "mago" ? [] : spellsForClass(c.classId).filter((s) => s.level >= 1 && s.level <= maxLevel);
+  const fromKnown = c.spells.known.map((id) => lookupSpell(c, id)).filter((s): s is Spell => !!s && s.level >= 1);
+  const always = alwaysPrepared(c).map((x) => lookupSpell(c, x.id)).filter((s): s is Spell => !!s);
+  const byId = new Map([...fromList, ...fromKnown, ...always].map((s) => [s.id, s]));
+  return [...byId.values()].sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+}
+
+/**
+ * Prepara o deja de preparar un conjuro de nivel 1+. Al preparar uno de la lista de clase que aún no conocía
+ * (todas las clases salvo el mago), pasa también a conocidos. No prepara más allá del tope de la clase.
+ */
+export function togglePrepared(c: Character, id: string): Character {
+  if (c.spells.prepared.includes(id)) return { ...c, spells: { ...c.spells, prepared: c.spells.prepared.filter((x) => x !== id) } };
+  const max = preparedMax(c);
+  if (max && !isAlways(c, id) && preparedCount(c) >= max) return c;
+  const known = c.spells.known.includes(id) ? c.spells.known : [...c.spells.known, id];
+  return { ...c, spells: { ...c.spells, known, prepared: [...c.spells.prepared, id] } };
+}
+
+/** Marca o desmarca un conjuro como siempre preparado (por la subclase, una dote…). */
+export function toggleAlways(c: Character, id: string): Character {
+  const always = c.spells.always ?? [];
+  const next = always.includes(id) ? always.filter((x) => x !== id) : [...always, id];
+  const known = c.spells.known.includes(id) ? c.spells.known : [...c.spells.known, id];
+  return { ...c, spells: { ...c.spells, known, prepared: c.spells.prepared.filter((x) => x !== id), always: next } };
+}
 
 /** Ordinal corto de nivel: 1.º, 2.º… */
 export const ord = (n: number) => `${n}.º`;

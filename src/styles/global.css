@@ -378,3 +378,28 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .spell-pick .chip-filter { padding: 0 12px; font-size: 12px; }
 .app.editing .page-scroll { bottom: var(--safe-bottom); }
 .editor .field-wrap + .field-wrap, .editor .edit-row + .field-wrap { margin-top: 6px; }
+
+/* Preparar conjuros (PrepareSheet) */
+.prep-open { min-height: 36px; padding: 0 12px; font-size: 13px; gap: 6px; margin-bottom: -4px; }
+.prep-summary { gap: 6px; }
+.prep-count { font-family: var(--font-head); font-size: 24px; color: var(--lapis-text); }
+.prep-count.full { color: var(--gold); }
+.prep-bar { height: 6px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.prep-bar > div { height: 100%; background: var(--lapis); border-radius: 8px; transition: width 0.15s; }
+.prep-search { flex: 1 1 180px; width: auto; }
+.prep-groups { display: flex; flex-direction: column; gap: 8px; }
+.prep-group { gap: 0; padding-bottom: 4px; }
+.prep-row { display: flex; align-items: center; gap: 6px; min-height: 52px; border-top: 1px solid rgba(184, 134, 43, 0.3); }
+.prep-group > .row { padding-bottom: 6px; }
+.prep-name { font-weight: 600; font-size: 14px; color: var(--muted); }
+.prep-row.on .prep-name { color: var(--ink); }
+.prep-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.prep-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7A5410; background: rgba(184, 134, 43, 0.2); border-radius: 4px; padding: 1px 6px; }
+.prep-locked { flex: none; width: 48px; text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7A5410; }
+.lock-btn { flex: none; width: var(--touch); height: var(--touch); border: 0; background: none; color: var(--muted); opacity: 0.55; display: grid; place-items: center; }
+.lock-btn[aria-pressed="true"] { color: #7A5410; opacity: 1; }
+@media (min-width: 600px) {
+  .sheet.wide { width: min(100%, 760px); }
+  .prep-groups { display: block; columns: 2; column-gap: 10px; }
+  .prep-group { break-inside: avoid; margin-bottom: 10px; }
+}

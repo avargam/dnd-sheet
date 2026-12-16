@@ -40,8 +40,14 @@ export function migrateCharacter(raw: Character): Character {
   const inventory = raw.inventory ?? structuredClone(SAMPLE_INVENTORIES[raw.id as ClassId] ?? emptyInventory());
   // Igual con los conjuros. Se descartan ids que ya no existan y los preparados que no estén entre los conocidos.
   const savedSpells = raw.spells ?? structuredClone(SAMPLE_SPELLS[raw.id as ClassId] ?? emptySpells());
-  const known = savedSpells.known.filter((id) => id in SPELLS_BY_ID);
-  const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)) };
-  const concentration = raw.concentration && known.includes(raw.concentration) ? raw.concentration : undefined;
-  return syncResources({ ...rest, subclass, species, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration });
+  const customSpells = Array.isArray(raw.customSpells) ? raw.customSpells : [];
+  const exists = (id: string) => id in SPELLS_BY_ID || customSpells.some((s) => s.id === id);
+  const known = savedSpells.known.filter(exists);
+  const always = (savedSpells.always ?? []).filter(exists);
+  const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)), ...(always.length ? { always } : {}) };
+  const concentration = raw.concentration && (known.includes(raw.concentration) || always.includes(raw.concentration)) ? raw.concentration : undefined;
+  return syncResources({
+    ...rest, subclass, species, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration,
+    ...(customSpells.length ? { customSpells } : {}),
+  });
 }

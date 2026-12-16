@@ -3,7 +3,8 @@ import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
 import { SPECIES, SUBCLASSES, SUBCLASS_LEVEL } from "../../data/origins";
-import { SPELL_CLASSES, spellsForClass } from "../../data/spells";
+import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
+import { cantripsMax } from "../../lib/spells";
 import { abilityMod, fmt } from "../../lib/calc";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
@@ -119,6 +120,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     for (let l = 0; l <= spellLevel; l++) groups.push({ level: l, spells: list.filter((s) => s.level === l).sort((a, b) => a.name.localeCompare(b.name)) });
     return groups.filter((g) => g.spells.length);
   }, [spellLevel, d.classId]);
+  const book = d.classId === "mago";
+  const knownCantrips = d.spells.known.filter((id) => SPELLS_BY_ID[id]?.level === 0).length;
   const hpHint = suggestedMaxHp(d);
   const classSaves = CLASS_SAVES[d.classId];
 
@@ -213,9 +216,13 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
       {caster && (
         <Tile>
-          <div className="row between"><Label>Conjuros conocidos</Label><span className="hint">{d.spells.known.length} elegidos</span></div>
-          <span className="hint">Lista de {CLASSES[d.classId].name.toLowerCase()} hasta nivel {spellLevel}. Los preparas desde la pestaña Conjuros.</span>
-          {spellGroups.map((g) => (
+          <div className="row between"><Label>{book ? "Trucos y libro de conjuros" : "Trucos"}</Label><span className="hint">{knownCantrips} de {cantripsMax(d) || "–"} trucos</span></div>
+          <span className="hint">
+            {book
+              ? `Lista de mago hasta nivel ${spellLevel}. Los preparas desde Conjuros › Preparar.`
+              : "Los conjuros de nivel 1 o más se eligen en Conjuros › Preparar, de toda la lista de tu clase."}
+          </span>
+          {spellGroups.filter((g) => book || g.level === 0).map((g) => (
             <div key={g.level} className="spell-pick-group">
               <span className="label">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
               <div className="spell-pick">

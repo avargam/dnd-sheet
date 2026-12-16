@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { SPELLS, SPELLS_BY_ID, SPELL_CLASSES } from "../data/spells";
 import { migrateCharacter } from "../state/migrate";
-import { castOptions, castSpell, damageText, healText, isPrepared, rollText, togglePrepared } from "./spells";
+import { alwaysPrepared, castOptions, castSpell, damageText, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
 import { spellSaveDC } from "./calc";
 
 const char = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
@@ -108,5 +108,45 @@ describe("rituales y preparación", () => {
     expect(isPrepared(a, spell("relampago"))).toBe(true);
     expect(isPrepared(togglePrepared(a, "relampago"), spell("relampago"))).toBe(false);
     expect(isPrepared(mago, spell("rayo-fuego"))).toBe(true); // trucos siempre
+  });
+});
+
+describe("preparación 2024", () => {
+  it("el tope sale de la tabla de la clase", () => {
+    expect(preparedMax(char("mago"))).toBe(9);
+    expect(preparedMax({ ...char("mago"), level: 1 })).toBe(4);
+    expect(preparedMax(char("paladin"))).toBe(6);
+    expect(preparedMax(char("brujo"))).toBe(6);
+    expect(preparedMax(char("guerrero"))).toBe(0);
+  });
+
+  it("no deja preparar más allá del tope", () => {
+    let mago = char("mago");
+    expect(preparedCount(mago)).toBe(8);
+    mago = togglePrepared(mago, "relampago");
+    expect(preparedCount(mago)).toBe(9);
+    expect(togglePrepared(mago, "rayo-abrasador")).toBe(mago);
+  });
+
+  it("los siempre preparados no cuentan y la clase da los suyos", () => {
+    const paladin = char("paladin");
+    expect(alwaysPrepared(paladin).map((x) => x.id)).toContain("castigo-divino");
+    expect(isPrepared({ ...paladin, spells: { ...paladin.spells, prepared: [] } }, spell("castigo-divino"))).toBe(true);
+    const mago = toggleAlways(char("mago"), "caida-de-pluma");
+    expect(isPrepared(mago, spell("caida-de-pluma"))).toBe(true);
+    expect(preparedCount(mago)).toBe(8);
+  });
+
+  it("el mago prepara de su libro; el resto, de toda su lista", () => {
+    const mago = char("mago");
+    expect(preparableSpells(mago, 3).every((s) => mago.spells.known.includes(s.id))).toBe(true);
+    const clerigo = char("clerigo");
+    const list = preparableSpells(clerigo, 3);
+    expect(list.length).toBeGreaterThan(30);
+    const nuevo = list.find((s) => !clerigo.spells.known.includes(s.id))!;
+    const sinUno = togglePrepared(clerigo, clerigo.spells.prepared[0]);
+    const listo = togglePrepared(sinUno, nuevo.id);
+    expect(listo.spells.known).toContain(nuevo.id);
+    expect(isPrepared(listo, nuevo)).toBe(true);
   });
 });
