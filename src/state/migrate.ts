@@ -1,7 +1,8 @@
 import { syncResources } from "../lib/resources";
-import { normalizeSpecies, normalizeSubclass } from "../data/origins";
+import { CLASS_PROFICIENCIES, backgroundOf, normalizeSpecies, normalizeSubclass } from "../data/origins";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
+import { SAMPLE_ORIGINS } from "../data/sampleOrigins";
 import { SPELLS_BY_ID } from "../data/spells";
 import { SKILLS, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
 
@@ -46,8 +47,20 @@ export function migrateCharacter(raw: Character): Character {
   const always = (savedSpells.always ?? []).filter(exists);
   const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)), ...(always.length ? { always } : {}) };
   const concentration = raw.concentration && (known.includes(raw.concentration) || always.includes(raw.concentration)) ? raw.concentration : undefined;
+  // Personajes anteriores a la pestaña Rasgos: los de ejemplo reciben su origen; el resto, el de su clase y Común.
+  const sample = raw.background === undefined ? SAMPLE_ORIGINS[raw.id as ClassId] : undefined;
+  const bg = backgroundOf(sample?.background ?? raw.background ?? "");
+  const background = bg?.name ?? (typeof raw.background === "string" ? raw.background.trim() : "");
+  const feats = Array.isArray(raw.feats) ? raw.feats : [...(bg ? [bg.feat] : []), ...(sample?.feats ?? [])];
+  const languages = Array.isArray(raw.languages) ? raw.languages : sample?.languages ?? ["Común"];
+  const profs = raw.proficiencies;
+  const proficiencies = {
+    armor: profs?.armor ?? [...CLASS_PROFICIENCIES[raw.classId].armor],
+    weapons: profs?.weapons ?? [...CLASS_PROFICIENCIES[raw.classId].weapons],
+    tools: profs?.tools ?? (bg ? [bg.tool] : []),
+  };
   return syncResources({
-    ...rest, subclass, species, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration,
+    ...rest, subclass, species, background, feats, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration,
     ...(customSpells.length ? { customSpells } : {}),
   });
 }

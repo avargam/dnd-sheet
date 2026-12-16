@@ -1,5 +1,6 @@
 import { ABILITIES, SKILLS, type AbilityKey, type Character, type ClassId } from "../types/character";
 import { CLASSES } from "../data/classes";
+import { CLASS_PROFICIENCIES } from "../data/origins";
 import { emptyInventory } from "../data/sampleInventories";
 import { emptySpells } from "../data/sampleSpells";
 import { migrateCharacter } from "../state/migrate";
@@ -55,6 +56,10 @@ export function newCharacter(classId: ClassId = "guerrero"): Character {
     name: "",
     subclass: "",
     species: "",
+    background: "",
+    feats: [],
+    languages: ["Común"],
+    proficiencies: { ...structuredClone(CLASS_PROFICIENCIES[classId]), tools: [] },
     saveProficiencies: [...CLASS_SAVES[classId]],
     hp: { current: maxHp, max: maxHp, temp: 0 },
     deathSaves: { successes: 0, failures: 0 },
@@ -68,6 +73,12 @@ export function newCharacter(classId: ClassId = "guerrero"): Character {
     turn: { action: false, bonus: false, reaction: false },
   });
 }
+
+/** Lista de textos sin vacíos ni repetidos (sin distinguir mayúsculas). */
+const tidy = (xs: string[]) => {
+  const seen = new Set<string>();
+  return xs.map((x) => x.trim()).filter((x) => x && !seen.has(x.toLowerCase()) && seen.add(x.toLowerCase()));
+};
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)));
 
@@ -86,6 +97,10 @@ export function applyEdit(before: Character, draft: Character): Character {
     name: draft.name.trim(),
     subclass: draft.subclass.trim(),
     species: draft.species.trim(),
+    background: draft.background.trim(),
+    feats: tidy(draft.feats),
+    languages: tidy(draft.languages),
+    proficiencies: { armor: tidy(draft.proficiencies.armor), weapons: tidy(draft.proficiencies.weapons), tools: tidy(draft.proficiencies.tools) },
     level,
     abilities,
     hp: { ...draft.hp, max, current },

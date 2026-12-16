@@ -3,7 +3,8 @@ import { SAMPLE_INVENTORIES } from "./sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "./sampleSpells";
 
 /** Personajes de ejemplo (nivel 5, inventados). Reemplazar por los reales. */
-const BASE: Omit<Character, "inventory" | "spells">[] = [
+type Origin = "background" | "feats" | "languages" | "proficiencies";
+const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
   {
     "id": "barbaro",
     "classId": "barbaro",
@@ -965,8 +966,9 @@ const BASE: Omit<Character, "inventory" | "spells">[] = [
   }
 ];
 
+/** El origen (trasfondo, dotes, idiomas, competencias) lo completa migrateCharacter a partir de data/sampleOrigins.ts. */
 export const SAMPLE_CHARACTERS: Character[] = BASE.map((c) => ({
   ...c,
   inventory: SAMPLE_INVENTORIES[c.classId],
   spells: SAMPLE_SPELLS[c.classId] ?? emptySpells(),
-}));
+}) as Character);

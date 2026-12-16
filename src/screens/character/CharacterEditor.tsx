@@ -10,6 +10,8 @@ import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCh
 import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
 import { fileName } from "./CharactersSheet";
 import { saveJson } from "../../lib/native";
+import { OriginEditor } from "./OriginEditor";
+import { CLASS_PROFICIENCIES } from "../../data/origins";
 
 type Training = "none" | "proficient" | "expertise";
 const TRAINING: { id: Training; glyph: string; label: string }[] = [
@@ -88,6 +90,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       classId,
       subclass: "",
       saveProficiencies: [...CLASS_SAVES[classId]],
+      // Las competencias de armadura y armas pasan a las de la nueva clase; las herramientas se quedan.
+      proficiencies: { ...structuredClone(CLASS_PROFICIENCIES[classId]), tools: d.proficiencies.tools },
       spells: { known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
       ...(auto.abilities ? { abilities: standardAbilities(classId) } : {}),
     });
@@ -148,6 +152,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
           : <div className="field-wrap"><span className="label">Subclase</span><span className="hint">Se elige al llegar a nivel {SUBCLASS_LEVEL}.</span></div>}
         <Choices label="Especie" columns={3} wideColumns={5} options={SPECIES.map((x) => ({ value: x, label: x }))} value={d.species} onChange={(v) => set({ species: v })} />
       </Tile>
+
+      <OriginEditor d={d} set={set} />
 
       {/* En tablet: atributos a la izquierda, combate y salvaciones a la derecha. En teléfono los envoltorios no cuentan. */}
       <div className="editor-pair">

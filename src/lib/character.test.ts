@@ -83,3 +83,31 @@ describe("listas de conjuros por clase", () => {
     }
   });
 });
+
+describe("origen: trasfondo, dotes, idiomas y competencias", () => {
+  it("un personaje nuevo tiene las competencias de su clase y habla Común", () => {
+    const c = newCharacter("paladin");
+    expect(c.proficiencies.armor).toEqual(["Ligeras", "Medias", "Pesadas", "Escudos"]);
+    expect(c.languages).toEqual(["Común"]);
+    expect(c.background).toBe("");
+  });
+
+  it("los guardados antes de existir el origen lo reciben (los de ejemplo, el suyo)", () => {
+    const raw = structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === "mago")!) as Partial<ReturnType<typeof sample>>;
+    delete raw.background; delete raw.feats; delete raw.languages; delete raw.proficiencies;
+    const m = migrateCharacter(raw as ReturnType<typeof sample>);
+    expect(m.background).toBe("Sabio");
+    expect(m.feats).toContain("Iniciado en la magia (Mago)");
+    expect(m.proficiencies.tools).toEqual(["Útiles de caligrafía"]);
+    const otro = migrateCharacter({ ...(raw as ReturnType<typeof sample>), id: "pj-x" });
+    expect(otro.background).toBe("");
+    expect(otro.languages).toEqual(["Común"]);
+  });
+
+  it("al guardar limpia las listas", () => {
+    const c = sample("mago");
+    const e = applyEdit(c, { ...c, languages: ["Común", " élfico ", "Élfico", ""], feats: ["Alerta", "alerta"] });
+    expect(e.languages).toEqual(["Común", "élfico"]);
+    expect(e.feats).toEqual(["Alerta"]);
+  });
+});

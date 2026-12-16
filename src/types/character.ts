@@ -42,8 +42,15 @@ export interface Character {
   name: string;
   /** Subclase («Senda del Berserker»). Vacía hasta elegirla. */
   subclass: string;
-  /** Especie («Orco»). */
+  /** Especie («Orco»). Sus rasgos salen de data/origins.ts (SPECIES_INFO). */
   species: string;
+  /** Trasfondo 2024 («Sabio»), o vacío. */
+  background: string;
+  /** Dotes: la de origen del trasfondo, la del humano, las de nivel 4, 8… («Alerta»). */
+  feats: string[];
+  languages: string[];
+  /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
+  proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
   level: number;
   abilities: Record<AbilityKey, number>;
   saveProficiencies: AbilityKey[];
