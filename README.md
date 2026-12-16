@@ -19,6 +19,20 @@ npm test
 npm run build
 ```
 
+## App Android (Capacitor)
+
+La app web se empaqueta para Android con Capacitor 8 (`capacitor.config.ts`, proyecto nativo en `android/`).
+Hace falta Java 21 y el SDK de Android (`ANDROID_HOME`).
+
+```bash
+npm run android:apk   # build web + cap sync + APK de depuración
+# → android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:sync  # solo copia el build web al proyecto nativo (p. ej. antes de abrirlo en Android Studio)
+```
+
+El icono sale de `assets/` (`npx @capacitor/assets generate --android`). En la app nativa, exportar abre el menú
+de compartir del sistema y el botón «atrás» cierra paneles y vuelve a la hoja (`src/lib/native.ts`).
+
 ## Estructura
 
 ```
