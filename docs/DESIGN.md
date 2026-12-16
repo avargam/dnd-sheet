@@ -15,7 +15,7 @@
 - Paleta: vitela `#F1E7CC`, tinta `#23201A`, azul lapislázuli `#27407A`, oro `#A97A1F` / borde `#B8862B`. Ver `src/styles/tokens.css`.
 - Contenedores semitransparentes (`rgba(255,252,243,.48)`), radio 8 px, borde dorado 1 px; cabeceras con filete doble dorado.
 - Tipografía: **Cinzel** (títulos y números grandes) + **Inter** (texto).
-- Toques de 44 px como mínimo. Frames de referencia: 390 × 844.
+- Toques de 44 px como mínimo. Frames de referencia: 390 × 844 (teléfono) y 800 × 1232 (tablet vertical, Tab S6 Lite).
 - Florituras: una por clase (`src/assets/flourishes/<clase>.svg`), variante "C · crecimiento asimétrico" más el rincón superior izquierdo de la variante "A".
   Motivos por clase: bárbaro (colmillos, garras, runas), bardo (notas), clérigo (laurel y rayos), druida (enredaderas, bayas, lunas), guerrero (laurel y escudos), monje (nubes, bambú, lotos), paladín (alas y rayos), explorador (pino, roble, plumas), pícaro (hiedra, dagas, llaves), hechicero (fuego), brujo (zarcillos con ojos), mago (estrellas y lunas).
 
@@ -25,6 +25,14 @@
 - Un personaje nuevo empieza en nivel 1 con la matriz estándar repartida según la clase; los PG sugeridos son el dado entero a nivel 1 y la media hacia arriba después. Al subir de nivel los recursos se recalculan solos.
 - La subclase (desde nivel 3) y la especie se eligen de las listas del Manual 2024 y se guardan aparte; el subtítulo se compone con la clase. Las opciones del editor son botones del estilo de la página, no menús nativos.
 - Lógica: `src/lib/character.ts`; pantallas: `src/screens/character/`.
+
+## Tablet (vertical)
+- Objetivo: Samsung Galaxy Tab S6 Lite en vertical. La app Android queda fija en vertical; no hay diseño horizontal.
+- Desde 600 px de ancho (`WIDE` en `src/lib/useMediaQuery.ts`, mismos `@media` en el CSS) la app usa todo el ancho. Bajo eso es una columna de hasta 480 px y nada cambia respecto al teléfono.
+- Las florituras se pintan por mitades a lo sumo a 560 px de ancho (`--flourish-w`): el trazo no engorda y el centro de los bordes superior e inferior queda libre.
+- Hoja: PG junto a CA/VEL, paneles de clase lado a lado, atributos en fila con las salvaciones alineadas debajo y las 18 habilidades siempre visibles (tocar un atributo las resalta y muestra su prueba).
+- Reglas y Objetos: lista a la izquierda y el elemento elegido completo en un panel fijo a la derecha (sin modal).
+- Conjuros: dos tarjetas a la vista, ambas activas. Dados: bandeja más grande (solo visual) y los dados en una fila. Editor: opciones, atributos y habilidades en más columnas.
 
 ## Navegación
 Barra inferior con 5 pestañas: **Hoja · Conjuros · Objetos · Reglas · Dados**.

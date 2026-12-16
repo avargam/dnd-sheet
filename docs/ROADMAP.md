@@ -3,7 +3,7 @@
 ## 0. Base
 - [ ] Decidir plataforma definitiva (PWA vs Capacitor vs React Native). El esqueleto asume PWA.
   - En prueba: Capacitor (Android) envolviendo la misma app web. Falta probarla en teléfonos reales y decidir si se queda.
-- [ ] Layout adaptable a tablet (objetivo: Samsung Galaxy Tab S6 Lite). Hoy la app se ve como una columna vertical angosta con espacios vacíos a los lados; debería aprovechar el ancho del equipo.
+- [x] Layout adaptable a tablet en vertical (objetivo: Samsung Galaxy Tab S6 Lite). Falta confirmarlo en el equipo.
 - [x] Exportar/importar personajes en JSON.
 - [ ] Persistencia en IndexedDB. Hoy se guarda en localStorage, que alcanza mientras no haya imágenes ni muchos personajes.
 - [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
