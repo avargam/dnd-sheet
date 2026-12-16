@@ -5,7 +5,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--font-body); 
 button { font: inherit; cursor: pointer; color: inherit; }
 h1, h2 { font-family: var(--font-head); margin: 0; }
 
-.app { position: relative; width: 100%; max-width: 480px; height: 100%; margin: 0 auto; overflow: hidden; background: var(--bg); }
+.app { position: relative; width: 100%; max-width: var(--app-max); height: 100%; margin: 0 auto; overflow: hidden; background: var(--bg); }
 /* Pergamino: el contenedor con scroll es la página; textura (teselable, ver parchment.svg) y viñeta viajan con el contenido. */
 .page-scroll { position: absolute; inset: var(--safe-top) 0 calc(var(--nav-h) + var(--safe-bottom)) 0; overflow-y: auto; overscroll-behavior: contain; }
 .page {
@@ -14,12 +14,20 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
     radial-gradient(ellipse farthest-corner at 50% 50%, rgba(184, 150, 79, 0) 55%, rgba(184, 150, 79, 0.38) 100%),
     var(--bg) url("../assets/parchment.svg") 0 0 / 100% auto repeat-y;
 }
-/* Florituras (SVG 390×784, "crecimiento asimétrico"): arriba van la esquina superior y la enredadera derecha,
-   que baja hasta ~60 % del alto; abajo, la enredadera izquierda (desde ~49 %) y el borde inferior.
-   Cada capa conserva la proporción del SVG y se recorta a su zona, así no se deforma ni se mete hacia adentro. */
-.flourish { position: absolute; left: 0; width: 100%; aspect-ratio: 390 / 784; background: no-repeat 0 0 / 100% 100%; pointer-events: none; }
-.flourish.top { top: 0; clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 70%, 50% 45%, 0 45%); }
-.flourish.bottom { bottom: 0; clip-path: polygon(0 45%, 50% 45%, 50% 70%, 100% 70%, 100% 100%, 0 100%); }
+/* Florituras (SVG 390×784, "crecimiento asimétrico"): a la izquierda, la esquina superior baja hasta ~45 % y
+   la enredadera inferior sube desde ahí; a la derecha, la enredadera superior llega hasta ~70 %.
+   Cada mitad se pinta en dos capas (arriba anclada arriba, abajo anclada abajo) recortadas a su zona, así no se
+   deforma ni se mete hacia adentro. El SVG se dibuja a lo sumo a --flourish-w de ancho: en pantallas anchas
+   cada mitad queda pegada a su borde con su escala y el centro de los bordes superior e inferior queda libre. */
+.flourish { position: absolute; width: min(100%, var(--flourish-w)); aspect-ratio: 390 / 784; background: no-repeat 0 0 / 100% 100%; pointer-events: none; }
+.flourish.left { left: 0; }
+.flourish.right { right: 0; }
+.flourish.top { top: 0; }
+.flourish.bottom { bottom: 0; }
+.flourish.top.left { clip-path: inset(0 50% 55% 0); }
+.flourish.bottom.left { clip-path: inset(45% 50% 0 0); }
+.flourish.top.right { clip-path: inset(0 0 30% 50%); }
+.flourish.bottom.right { clip-path: inset(70% 0 0 50%); }
 .screen { position: relative; z-index: 1; padding: 26px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 
 .tile { background: var(--container); border: 1px solid var(--gold-border); border-radius: var(--radius); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }

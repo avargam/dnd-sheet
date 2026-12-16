@@ -23,4 +23,11 @@
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --touch: 44px; /* tamaño mínimo de toque */
+  /* Ancho máximo de la app y de las florituras. En teléfono (< 600 px) la app es una columna de hasta 480 px;
+     en tablet vertical ocupa todo el ancho y las florituras se quedan a escala de teléfono grande. */
+  --app-max: 480px;
+  --flourish-w: 480px;
+}
+@media (min-width: 600px) {
+  :root { --app-max: none; --flourish-w: 560px; }
 }
