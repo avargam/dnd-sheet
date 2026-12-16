@@ -104,6 +104,16 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .dice-roll { min-height: 52px; font-size: 17px; }
 .dice-history { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12px; color: var(--muted); }
 .dice-history .latest { color: var(--ink); font-weight: 700; }
+/* Tablet vertical: bandeja más grande (zoom: la física sigue en su escala de 320 px) y los dados en una fila. */
+@media (min-width: 600px) {
+  .tray { zoom: 1.55; }
+  .dice-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+  .die-add { height: 60px; font-size: 13px; }
+  .dice-result { min-height: 96px; padding: 10px 14px; }
+  .dice-parts { font-size: 14px; }
+  .dice-total-num { font-size: 48px; }
+  .dice-history { font-size: 14px; }
+  .dice-screen { gap: 12px; }
 }
 
 /* Atributos seleccionables (despliegan sus habilidades en el panel de habilidades). */
