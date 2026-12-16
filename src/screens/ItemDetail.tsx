@@ -9,6 +9,18 @@ const USE_LABEL = { action: "acción", bonus: "acción adicional", reaction: "re
 
 /** Modal con el texto completo de un objeto y sus controles (ref: ObjetosModalCapa/Pocion/Varita). */
 export function ItemDetail({ id, onClose }: { id: string; onClose: () => void }) {
+  const { active: c } = useStore();
+  const it = c.inventory.items.find((x) => x.id === id);
+  if (!it) return null;
+  return (
+    <BottomSheet title={it.name} onClose={onClose} variant="card" icon={<Glyph name={it.icon} active />}>
+      <ItemDetailBody id={id} />
+    </BottomSheet>
+  );
+}
+
+/** Contenido del detalle: etiquetas, datos, texto, controles y el botón de usar. En tablet va en el panel derecho. */
+export function ItemDetailBody({ id }: { id: string }) {
   const { active: c, update } = useStore();
   const it = c.inventory.items.find((x) => x.id === id);
   if (!it) return null;
@@ -22,7 +34,7 @@ export function ItemDetail({ id, onClose }: { id: string; onClose: () => void })
   if (it.weight) stats.push(["Peso", `${it.weight} lb`]);
 
   return (
-    <BottomSheet title={it.name} onClose={onClose} variant="card" icon={<Glyph name={it.icon} active />}>
+    <>
       {it.tags && <div className="row" style={{ flexWrap: "wrap", gap: 5 }}>{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
       {stats.length > 0 && (
         <div className="item-stats">
@@ -59,6 +71,6 @@ export function ItemDetail({ id, onClose }: { id: string; onClose: () => void })
           {c.turn[it.use] ? `Ya usaste tu ${USE_LABEL[it.use]}` : `Usar · ${it.control === "charges" ? "gasta una carga" : "gasta una"} y marca ${USE_LABEL[it.use]}`}
         </button>
       )}
-    </BottomSheet>
+    </>
   );
 }

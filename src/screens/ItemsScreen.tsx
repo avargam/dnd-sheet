@@ -5,7 +5,8 @@ import { Gems, Label, Tile } from "../components/ui/Primitives";
 import { MAX_ATTUNED, attunedCount, carryingCapacity, patchItem, totalWeight } from "../lib/items";
 import { useStore } from "../state/store";
 import type { Coins, Item, ItemCategory } from "../types/items";
-import { ItemDetail } from "./ItemDetail";
+import { ItemDetail, ItemDetailBody } from "./ItemDetail";
+import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 
 const COINS: { key: keyof Coins; name: string }[] = [
   { key: "po", name: "Piezas de oro" },
@@ -22,11 +23,13 @@ const FILTERS: { id: ItemCategory | "todo"; label: string }[] = [
 /**
  * Objetos — lista (opción A aprobada). Ref: docs/design-refs/screens/ObjetosListaV2.dc.html
  * Monedas arriba; filas de una línea con el control según el tipo; tocar el nombre abre el detalle.
+ * En tablet vertical las monedas van en una fila y el detalle del objeto elegido queda fijo a la derecha de la lista.
  */
 export function ItemsScreen() {
   const { active: c, update } = useStore();
   const [filter, setFilter] = useState<ItemCategory | "todo">("todo");
   const [open, setOpen] = useState<string | null>(null);
+  const wide = useMediaQuery(WIDE);
   const inv = c.inventory;
   const patch = (id: string, f: (it: Item) => Item) => update((x) => ({ ...x, inventory: patchItem(x.inventory, id, f) }));
   const setCoin = (k: keyof Coins, d: number) =>
@@ -42,12 +45,14 @@ export function ItemsScreen() {
 
       <Tile>
         <Label>Monedas</Label>
+        <div className="coins">
         {COINS.map(({ key, name }) => (
-          <div key={key} className="row between">
+          <div key={key} className="row between coin-row">
             <span className="row"><span className={`coin ${key}`} aria-hidden>{key}</span><span style={{ fontWeight: 700, fontSize: 14 }}>{name}</span></span>
             <Stepper value={inv.coins[key]} label={name} onStep={(d) => setCoin(key, d)} />
           </div>
         ))}
+        </div>
       </Tile>
 
       <div className="row between" style={{ fontSize: 12, padding: "0 2px" }}>
@@ -62,20 +67,51 @@ export function ItemsScreen() {
       </div>
 
       {items.length === 0 && <p className="hint" style={{ textAlign: "center" }}>No hay objetos en esta categoría.</p>}
-      {items.map((it) => (
-        <Tile key={it.id} className="item-row">
-          <Glyph name={it.icon} active={it.equipped} />
-          <button className="item-name" onClick={() => setOpen(it.id)} aria-label={`${it.name}: ver detalle`}>
-            <span>{it.name}</span>
-            {it.attunement && <span className={`attune-gem ${it.attuned ? "on" : ""}`} title={it.attuned ? "Sintonizado" : "Requiere sintonía"} />}
-          </button>
-          {it.control === "toggle" && <Switch on={!!it.equipped} label={`Equipar ${it.name}`} onChange={(on) => patch(it.id, (x) => ({ ...x, equipped: on }))} />}
-          {it.control === "counter" && <Stepper value={it.quantity ?? 0} label={it.name} onStep={(d) => patch(it.id, (x) => ({ ...x, quantity: Math.max(0, (x.quantity ?? 0) + d) }))} />}
-          {it.control === "charges" && it.charges && <span aria-label={`${it.charges.current} de ${it.charges.max} cargas`}><Gems current={it.charges.current} max={it.charges.max} small /></span>}
-        </Tile>
-      ))}
+      {wide ? (
+        <WideItems items={items} openId={open} onPick={setOpen} patch={patch} />
+      ) : (
+        items.map((it) => <ItemRow key={it.id} it={it} onOpen={() => setOpen(it.id)} patch={patch} />)
+      )}
 
-      {open && <ItemDetail id={open} onClose={() => setOpen(null)} />}
+      {open && !wide && <ItemDetail id={open} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+type Patch = (id: string, f: (it: Item) => Item) => void;
+
+/** Fila de una línea: icono, nombre (abre el detalle) y el control según el tipo de objeto. */
+function ItemRow({ it, onOpen, patch, current }: { it: Item; onOpen: () => void; patch: Patch; current?: boolean }) {
+  return (
+    <Tile className={`item-row ${current ? "picked-tile" : ""}`}>
+      <Glyph name={it.icon} active={it.equipped} />
+      <button className="item-name" onClick={onOpen} aria-current={current ? "true" : undefined} aria-label={`${it.name}: ver detalle`}>
+        <span>{it.name}</span>
+        {it.attunement && <span className={`attune-gem ${it.attuned ? "on" : ""}`} title={it.attuned ? "Sintonizado" : "Requiere sintonía"} />}
+      </button>
+      {it.control === "toggle" && <Switch on={!!it.equipped} label={`Equipar ${it.name}`} onChange={(on) => patch(it.id, (x) => ({ ...x, equipped: on }))} />}
+      {it.control === "counter" && <Stepper value={it.quantity ?? 0} label={it.name} onStep={(d) => patch(it.id, (x) => ({ ...x, quantity: Math.max(0, (x.quantity ?? 0) + d) }))} />}
+      {it.control === "charges" && it.charges && <span aria-label={`${it.charges.current} de ${it.charges.max} cargas`}><Gems current={it.charges.current} max={it.charges.max} small /></span>}
+    </Tile>
+  );
+}
+
+/** Tablet: lista a la izquierda y el detalle del objeto elegido (o el primero de la lista) a la derecha. */
+function WideItems({ items, openId, onPick, patch }: { items: Item[]; openId: string | null; onPick: (id: string) => void; patch: Patch }) {
+  const shown = items.find((it) => it.id === openId) ?? items[0];
+  if (!shown) return null;
+  return (
+    <div className="split list-first">
+      <div className="split-list">
+        {items.map((it) => <ItemRow key={it.id} it={it} onOpen={() => onPick(it.id)} patch={patch} current={it.id === shown.id} />)}
+      </div>
+      <Tile className="split-pane" aria-live="polite">
+        <header className="screen-header pane-header">
+          <Glyph name={shown.icon} active />
+          <h2>{shown.name}</h2>
+        </header>
+        <ItemDetailBody id={shown.id} />
+      </Tile>
     </div>
   );
 }
