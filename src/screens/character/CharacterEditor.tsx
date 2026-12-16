@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
@@ -29,13 +29,15 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 }
 
 /** Opciones como botones del estilo de la página (en lugar de los menús nativos). Tocar la elegida no la quita. */
-function Choices({ label, options, value, onChange, columns }: {
-  label: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; columns: number;
+function Choices({ label, options, value, onChange, columns, wideColumns }: {
+  label: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void;
+  /** Columnas en teléfono y en tablet vertical (ver .choice-grid en global.css). */
+  columns: number; wideColumns: number;
 }) {
   return (
     <div className="field-wrap">
       <span className="label" id={`choices-${label}`}>{label}</span>
-      <div className="choice-grid" role="radiogroup" aria-labelledby={`choices-${label}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+      <div className="choice-grid" role="radiogroup" aria-labelledby={`choices-${label}`} style={{ "--cols": columns, "--cols-wide": wideColumns } as CSSProperties}>
         {options.map((o) => (
           <button key={o.value} role="radio" aria-checked={o.value === value} className="chip-filter" onClick={() => onChange(o.value)}>{o.label}</button>
         ))}
@@ -133,17 +135,19 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             ref={nameInput} aria-invalid={tried && !!error} />
         )}</Field>
         {tried && error && <span className="form-error">{error}</span>}
-        <Choices label="Clase" columns={3} options={CLASS_IDS.map((k) => ({ value: k, label: CLASSES[k].name }))} value={d.classId} onChange={(v) => setClass(v as ClassId)} />
+        <Choices label="Clase" columns={3} wideColumns={6} options={CLASS_IDS.map((k) => ({ value: k, label: CLASSES[k].name }))} value={d.classId} onChange={(v) => setClass(v as ClassId)} />
         <div className="edit-row">
           <span className="label">Nivel</span>
           <Stepper value={d.level} min={1} max={20} label="nivel" onStep={(s) => set({ level: Math.min(20, Math.max(1, d.level + s)) })} />
         </div>
         {d.level >= SUBCLASS_LEVEL
-          ? <Choices label="Subclase" columns={2} options={SUBCLASSES[d.classId].map((x) => ({ value: x, label: x }))} value={d.subclass} onChange={(v) => set({ subclass: v })} />
+          ? <Choices label="Subclase" columns={2} wideColumns={4} options={SUBCLASSES[d.classId].map((x) => ({ value: x, label: x }))} value={d.subclass} onChange={(v) => set({ subclass: v })} />
           : <div className="field-wrap"><span className="label">Subclase</span><span className="hint">Se elige al llegar a nivel {SUBCLASS_LEVEL}.</span></div>}
-        <Choices label="Especie" columns={3} options={SPECIES.map((x) => ({ value: x, label: x }))} value={d.species} onChange={(v) => set({ species: v })} />
+        <Choices label="Especie" columns={3} wideColumns={5} options={SPECIES.map((x) => ({ value: x, label: x }))} value={d.species} onChange={(v) => set({ species: v })} />
       </Tile>
 
+      {/* En tablet: atributos a la izquierda, combate y salvaciones a la derecha. En teléfono los envoltorios no cuentan. */}
+      <div className="editor-pair">
       <Tile>
         <Label>Atributos</Label>
         <div className="ability-grid">
@@ -156,6 +160,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
         </div>
       </Tile>
 
+      <div className="editor-col">
       <Tile>
         <Label>Combate</Label>
         <div className="edit-row">
@@ -186,10 +191,13 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
         </div>
         <span className="hint">{CLASSES[d.classId].name}: {classSaves.join(" y ")}</span>
       </Tile>
+      </div>
+      </div>
 
       <Tile>
         <Label>Habilidades</Label>
         <span className="hint">○ sin competencia · ● competente · ◆ pericia</span>
+        <div className="skill-edit-list">
         {SKILL_NAMES.map((n) => (
           <div key={n} className="edit-row skill-edit" role="radiogroup" aria-label={n}>
             <span>{n} <small className="hint">{SKILLS[n]}</small></span>
@@ -200,6 +208,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             </span>
           </div>
         ))}
+        </div>
       </Tile>
 
       {caster && (

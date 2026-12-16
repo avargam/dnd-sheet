@@ -343,7 +343,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .field { width: 100%; min-height: var(--touch); padding: 0 12px; border: 1px solid var(--gold-border); border-radius: var(--radius); background: var(--container-strong); font: inherit; font-size: 15px; color: var(--ink); }
 .field:focus { outline: 2px solid var(--lapis); outline-offset: 1px; }
 .field[aria-invalid="true"] { border-color: #8A2318; }
-.choice-grid { display: grid; gap: 6px; }
+.choice-grid { display: grid; gap: 6px; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 .choice-grid .chip-filter { padding: 0 6px; font-size: 12px; line-height: 1.15; border-radius: var(--radius); min-width: 0; }
 .choice-grid .chip-filter[aria-checked="true"] { background: var(--lapis); color: var(--on-lapis); border-color: var(--accent-border); }
 .choice-grid .chip-filter:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
@@ -352,6 +352,17 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .ability-edit { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border-radius: var(--radius); }
 .ability-edit.key { background: rgba(39, 64, 122, 0.08); }
 .ability-edit-name { font-size: 12px; letter-spacing: 0.06em; }
+.editor-pair, .editor-col { display: contents; }
+.skill-edit-list { display: flex; flex-direction: column; gap: 4px; }
+/* Tablet vertical: más columnas en las opciones, atributos junto a combate y salvaciones, habilidades en dos columnas. */
+@media (min-width: 600px) {
+  .choice-grid { grid-template-columns: repeat(var(--cols-wide), minmax(0, 1fr)); }
+  .editor-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+  .editor-col { display: flex; flex-direction: column; gap: 10px; }
+  .skill-edit-list { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(9, auto); grid-auto-flow: column; column-gap: 28px; row-gap: 0; }
+  .skill-edit-list .edit-row + .edit-row { border-top: 0; }
+  .skill-edit-list .edit-row { border-bottom: 1px solid rgba(184, 134, 43, 0.25); }
+}
 .edit-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; min-height: var(--touch); }
 .edit-row + .edit-row { border-top: 1px solid rgba(184, 134, 43, 0.25); }
 .text-btn.suggest { align-self: flex-end; margin: -6px -4px 0; text-transform: none; letter-spacing: 0; font-size: 12px; }
