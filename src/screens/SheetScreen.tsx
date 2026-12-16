@@ -78,7 +78,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       <div className={`sheet-grid ${c.hp.current === 0 ? "dying" : ""}`}>
         <div className="sg-hp">
         <Tile className="sg-hp-tile">
-          <Label>Puntos de golpe</Label>
+          <Label>HP</Label>
           <div className="row between">
             <span className="num hp-value">{c.hp.current} <span className="hp-max">/ {c.hp.max}</span></span>
             <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 HP (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 HP (mantén pulsado para seguir)">+</button></span>

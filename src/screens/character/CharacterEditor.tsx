@@ -182,11 +182,11 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
           </button>
         )}
         <div className="edit-row">
-          <span>Clase de armadura</span>
+          <span>AC</span>
           <Stepper value={d.armorClass} min={0} max={40} label="clase de armadura" onStep={(s) => { setAuto((x) => ({ ...x, ac: false })); setD((x) => ({ ...x, armorClass: x.armorClass + s })); }} />
         </div>
         <div className="edit-row">
-          <span>Velocidad <small className="hint">(ft)</small></span>
+          <span>Speed <small className="hint">(ft)</small></span>
           <Stepper value={d.speed} min={0} max={200} label="velocidad" onStep={(s) => set({ speed: Math.max(0, d.speed + 5 * s) })} />
         </div>
       </Tile>
