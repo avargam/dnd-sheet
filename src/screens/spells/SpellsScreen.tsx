@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
-import { SPELLS_BY_ID } from "../../data/spells";
 import { fmt, spellAttack, spellSaveDC } from "../../lib/calc";
-import { knownSpells, isPrepared, ord, spellAbility } from "../../lib/spells";
+import { knownSpells, isPrepared, lookupSpell, ord, preparedCount, preparedMax, spellAbility } from "../../lib/spells";
+import { PrepareSheet } from "./PrepareSheet";
 import { useStore } from "../../state/store";
 import { SpellCard } from "./SpellCard";
 
@@ -18,6 +18,7 @@ export function SpellsScreen() {
   const { active: c, update } = useStore();
   const ability = spellAbility(c);
   const [filter, setFilter] = useState<Filter>("preparados");
+  const [preparing, setPreparing] = useState(false);
 
   const all = useMemo(() => knownSpells(c).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [c]);
   const levels = [...new Set(all.map((s) => s.level))];
@@ -33,11 +34,19 @@ export function SpellsScreen() {
   }
 
   const slots = Object.entries(c.resources).filter(([k]) => k.startsWith("slot") || k === "pacto");
-  const concentrating = c.concentration ? SPELLS_BY_ID[c.concentration] : undefined;
+  const concentrating = c.concentration ? lookupSpell(c, c.concentration) : undefined;
+  const max = preparedMax(c);
 
   return (
     <div className="screen">
-      <header className="screen-header"><h1>Conjuros</h1></header>
+      <header className="screen-header">
+        <h1>Conjuros</h1>
+        {max > 0 && (
+          <button className="btn prep-open" onClick={() => setPreparing(true)} aria-label={`Preparar conjuros: ${preparedCount(c)} de ${max}`}>
+            Preparar <span className="digits">{preparedCount(c)}/{max}</span>
+          </button>
+        )}
+      </header>
 
       <Tile className="spell-summary">
         <div className="row between">
@@ -79,6 +88,7 @@ export function SpellsScreen() {
         <Deck items={list} label="Baraja de conjuros" resetKey={`${c.id}:${filter}`}
           renderCard={(s, active, position) => <SpellCard spell={s} active={active} position={position} />} />
       )}
+      {preparing && <PrepareSheet onClose={() => setPreparing(false)} />}
     </div>
   );
 }

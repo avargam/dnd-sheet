@@ -6,6 +6,7 @@ import { Label, Tile } from "../components/ui/Primitives";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { DeathSaves } from "./DeathSaves";
+import { TraitsPanel } from "./TraitsPanel";
 import { RestDialog } from "./RestDialog";
 import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
@@ -25,6 +26,10 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const [selected, setSelected] = useState<AbilityKey | null>(null);
   const wide = useMediaQuery(WIDE);
   const [resting, setResting] = useState<RestKind | null>(null);
+  // En teléfono, la hoja se divide en dos pestañas; en tablet cabe todo y los rasgos van al final.
+  const [view, setView] = useState<"combate" | "rasgos">("combate");
+  const showCombat = wide || view === "combate";
+  const showTraits = wide || view === "rasgos";
   const hp = (d: number) => update((x) => changeHp(x, d));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
@@ -58,6 +63,15 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         </div>
       </header>
 
+      {!wide && (
+        <div className="seg-tabs" role="tablist" aria-label="Secciones de la hoja">
+          {(["combate", "rasgos"] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>{v === "combate" ? "Combate" : "Rasgos"}</button>
+          ))}
+        </div>
+      )}
+
+      {showCombat && <>
       {/* Rejilla de la hoja: en teléfono, atributos en columna a la izquierda y el resto a la derecha;
           en tablet (.sheet-grid con @media), PG junto a CA/VEL, los dos paneles de clase lado a lado,
           atributos en fila con sus salvaciones debajo y todas las habilidades en columnas. */}
@@ -123,6 +137,8 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         <button className="btn" onClick={() => setResting("short")}>Descanso corto</button>
         <button className="btn" onClick={() => setResting("long")}>Descanso largo</button>
       </div>
+      </>}
+      {showTraits && <TraitsPanel c={c} />}
       {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
     </div>
   );

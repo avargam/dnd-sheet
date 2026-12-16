@@ -378,3 +378,78 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .spell-pick .chip-filter { padding: 0 12px; font-size: 12px; }
 .app.editing .page-scroll { bottom: var(--safe-bottom); }
 .editor .field-wrap + .field-wrap, .editor .edit-row + .field-wrap { margin-top: 6px; }
+
+/* Preparar conjuros (PrepareSheet) */
+.prep-open { min-height: 36px; padding: 0 12px; font-size: 13px; gap: 6px; margin-bottom: -4px; }
+.prep-summary { gap: 6px; }
+.prep-count { font-family: var(--font-head); font-size: 24px; color: var(--lapis-text); }
+.prep-count.full { color: var(--gold); }
+.prep-bar { height: 6px; border-radius: 8px; background: var(--track); overflow: hidden; }
+.prep-bar > div { height: 100%; background: var(--lapis); border-radius: 8px; transition: width 0.15s; }
+.prep-search { flex: 1 1 180px; width: auto; }
+.prep-groups { display: flex; flex-direction: column; gap: 8px; }
+.prep-group { gap: 0; padding-bottom: 4px; }
+.prep-row { display: flex; align-items: center; gap: 6px; min-height: 52px; border-top: 1px solid rgba(184, 134, 43, 0.3); }
+.prep-group > .row { padding-bottom: 6px; }
+.prep-name { font-weight: 600; font-size: 14px; color: var(--muted); }
+.prep-row.on .prep-name { color: var(--ink); }
+.prep-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.prep-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7A5410; background: rgba(184, 134, 43, 0.2); border-radius: 4px; padding: 1px 6px; }
+.prep-locked { flex: none; width: 48px; text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7A5410; }
+.lock-btn { flex: none; width: var(--touch); height: var(--touch); border: 0; background: none; color: var(--muted); opacity: 0.55; display: grid; place-items: center; }
+.lock-btn[aria-pressed="true"] { color: #7A5410; opacity: 1; }
+@media (min-width: 600px) {
+  .sheet.wide { width: min(100%, 760px); }
+  .prep-groups { display: block; columns: 2; column-gap: 10px; }
+  .prep-group { break-inside: avoid; margin-bottom: 10px; }
+}
+
+/* Hoja › Rasgos (TraitsPanel) y pestañas de la hoja en teléfono */
+.seg-tabs { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--gold-border); border-radius: var(--radius); overflow: hidden; flex: none; }
+.seg-tabs button { min-height: 40px; border: 0; background: var(--container); font-weight: 700; font-size: 13px; letter-spacing: 0.04em; color: var(--lapis-text); }
+.seg-tabs button[aria-selected="true"] { background: var(--lapis); color: var(--on-lapis); }
+.traits-grid { display: flex; flex-direction: column; gap: 6px; }
+.traits-tile { gap: 6px; }
+.traits-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.traits-pair > div { display: flex; flex-direction: column; gap: 2px; }
+.trait { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; border-top: 1px solid rgba(184, 134, 43, 0.3); }
+.trait b { font-size: 13px; }
+.trait span { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(39, 64, 122, 0.1); color: var(--lapis-text); font-size: 12px; font-weight: 600; }
+.prof-list { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; }
+.prof-list dd { margin: 0; }
+@media (min-width: 600px) {
+  .traits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-top: 6px; }
+  .trait b { font-size: 14px; }
+  .trait span { font-size: 13px; }
+}
+
+/* Editor › Origen */
+.tag-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-pick .chip-filter { min-height: 36px; padding: 0 12px; font-size: 12px; }
+.tag-add { display: flex; gap: 6px; }
+.tag-add .field { flex: 1; min-width: 0; }
+.tag-add .btn { flex: none; }
+
+/* Reglas › Conjuros y Orígenes (compendio) */
+.seg-tabs.three { grid-template-columns: repeat(3, 1fr); }
+.compendium-list { gap: 4px; }
+.compendium-row { flex-direction: row; align-items: center; gap: 6px; padding: 0 8px 0 0; }
+.compendium-pick { flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; border: 0; background: none; text-align: left; }
+.compendium-name { font-weight: 700; font-size: 14px; }
+.compendium-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.compendium-act { flex: none; min-height: 36px; padding: 0 10px; font-size: 12px; }
+.spell-detail { display: flex; flex-direction: column; gap: 8px; }
+.spell-detail .rule-summary { margin: 0; line-height: 1.5; }
+.origin-list { display: flex; flex-direction: column; gap: 6px; }
+.origin-name { font-family: var(--font-head); font-size: 15px; color: var(--lapis-text); }
+.trait-text { font-size: 13px; line-height: 1.45; }
+.custom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.custom-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; font-size: 14px; }
+.textarea { padding: 10px 12px; min-height: 110px; resize: vertical; line-height: 1.4; }
+@media (min-width: 600px) {
+  .origin-list { display: block; columns: 2; column-gap: 10px; }
+  .origin-list > .tile { break-inside: avoid; margin-bottom: 10px; }
+  .compendium-name { font-size: 15px; }
+}

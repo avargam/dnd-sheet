@@ -19,8 +19,11 @@ export interface Spell {
   level: number;
   school: string;
   time: CastingTime;
+  /** Tiempo de lanzamiento cuando es de un minuto o más («10 minutos», «1 hora»). */
+  castTime?: string;
   range: string;
-  components: { v?: boolean; s?: boolean; m?: string };
+  /** Material: su descripción, o `true` si solo se sabe que lleva componente material. */
+  components: { v?: boolean; s?: boolean; m?: string | true };
   duration: string;
   concentration?: boolean;
   ritual?: boolean;

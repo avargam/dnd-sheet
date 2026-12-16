@@ -1,5 +1,6 @@
 import type { Spell } from "../types/spells";
 import type { ClassId } from "../types/character";
+import { SRD_SPELLS, SRD_SPELL_CLASSES } from "./spellsSrd";
 
 /**
  * Conjuros (reglas 2024 / SRD 5.2, CC-BY-4.0). Textos parafraseados y resumidos; la mecánica
@@ -8,7 +9,8 @@ import type { ClassId } from "../types/character";
  */
 const V = true, S = true;
 
-export const SPELLS: Spell[] = [
+/** Conjuros escritos a mano: textos más completos y mecánica revisada. Tienen prioridad sobre los del SRD generados. */
+const HAND_SPELLS: Spell[] = [
   // — Trucos —
   { id: "rayo-fuego", name: "Rayo de fuego", level: 0, school: "Evocación", time: "action", range: "120 ft", components: { v: V, s: S }, duration: "Instantánea",
     attack: true, damage: { dice: "1d10", type: "fuego", cantripScales: true },
@@ -153,20 +155,10 @@ export const SPELLS: Spell[] = [
     text: "Un patrón de colores se retuerce en un cubo de 30 ft. Cada criatura que lo vea hace una salvación de SAB: si falla, queda encantada, incapacitada y con velocidad 0. El efecto termina para ella si recibe daño o alguien usa una acción para sacudirla." },
 ];
 
+/** Catálogo completo: los escritos a mano y los 301 restantes del SRD 5.2. */
+export const SPELLS: Spell[] = [...HAND_SPELLS, ...SRD_SPELLS];
 export const SPELLS_BY_ID: Record<string, Spell> = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 
-/** Listas de conjuros de clase (2024) para los conjuros de este archivo. El editor solo ofrece los de la clase del personaje. */
-const BA = "bardo", CL = "clerigo", DR = "druida", PA = "paladin", EX = "explorador", HE = "hechicero", BR = "brujo", MA = "mago";
-export const SPELL_CLASSES: Record<string, ClassId[]> = {
-  "rayo-fuego": [HE, MA], "mano-mago": [BA, HE, BR, MA], luz: [BA, CL, HE, MA], "llama-sagrada": [CL], "burla-cruel": [BA],
-  "latigo-espinas": [DR], "crear-llama": [DR], "descarga-sobrenatural": [BR],
-  "proyectil-magico": [HE, MA], escudo: [HE, MA], "manos-ardientes": [HE, MA], "armadura-mago": [HE, MA],
-  "detectar-magia": [BA, CL, DR, PA, EX, HE, MA], "onda-atronadora": [BA, DR, HE, MA], "curar-heridas": [BA, CL, DR, PA, EX],
-  "palabra-curativa": [BA, CL, DR], bendecir: [CL, PA], "saeta-guia": [CL], "escudo-fe": [CL, PA], "susurros-disonantes": [BA],
-  "fuego-feerico": [BA, DR], enmaranar: [DR, EX], "nube-niebla": [DR, EX, HE, MA], "castigo-divino": [PA], "marca-cazador": [EX],
-  maleficio: [BR], telarana: [HE, MA], "paso-brumoso": [HE, BR, MA], "rayo-abrasador": [HE, MA], "arma-espiritual": [CL],
-  "inmovilizar-persona": [BA, CL, DR, HE, BR, MA], romper: [BA, HE, BR, MA], "rayo-luna": [DR], ayuda: [BA, CL, DR, PA, EX],
-  "bola-fuego": [HE, MA], relampago: [HE, MA], contrahechizo: [HE, BR, MA], "espiritus-guardianes": [CL],
-  "patron-hipnotico": [BA, HE, BR, MA],
-};
+/** Listas de conjuros de clase (2024): las del SRD 5.2, más Látigo de espinas, que no está en él. */
+export const SPELL_CLASSES: Record<string, ClassId[]> = { ...SRD_SPELL_CLASSES, "latigo-espinas": ["druida"] };
 export const spellsForClass = (classId: ClassId) => SPELLS.filter((s) => SPELL_CLASSES[s.id]?.includes(classId));

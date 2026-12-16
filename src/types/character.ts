@@ -1,4 +1,5 @@
 import type { Inventory } from "./items";
+import type { Spell } from "./spells";
 
 export type ClassId =
   | "barbaro" | "bardo" | "clerigo" | "druida" | "guerrero" | "monje"
@@ -41,8 +42,15 @@ export interface Character {
   name: string;
   /** Subclase («Senda del Berserker»). Vacía hasta elegirla. */
   subclass: string;
-  /** Especie («Orco»). */
+  /** Especie («Orco»). Sus rasgos salen de data/origins.ts (SPECIES_INFO). */
   species: string;
+  /** Trasfondo 2024 («Sabio»), o vacío. */
+  background: string;
+  /** Dotes: la de origen del trasfondo, la del humano, las de nivel 4, 8… («Alerta»). */
+  feats: string[];
+  languages: string[];
+  /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
+  proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
   level: number;
   abilities: Record<AbilityKey, number>;
   saveProficiencies: AbilityKey[];
@@ -57,8 +65,13 @@ export interface Character {
   /** Inspiración heroica (2024): se gasta para repetir una tirada. */
   heroicInspiration: boolean;
   inventory: Inventory;
-  /** Conjuros conocidos (incluye trucos) y los preparados de entre ellos. Ids de data/spells.ts. */
-  spells: { known: string[]; prepared: string[] };
+  /**
+   * Conjuros conocidos (incluye trucos; para el mago, su libro), los preparados de entre ellos y los que el jugador
+   * marca como siempre preparados (subclase, dotes…). Ids de data/spells.ts o de `customSpells`.
+   */
+  spells: { known: string[]; prepared: string[]; always?: string[] };
+  /** Conjuros propios del jugador (homebrew o de libros que no están en el SRD). */
+  customSpells?: Spell[];
   /** Conjuro en el que se concentra (id), si alguno. */
   concentration?: string;
   /** Acciones usadas este turno (la app no tira dados ni resuelve combate). */

@@ -1,7 +1,6 @@
 import { Suspense, lazy, useState } from "react";
-import { SPELLS_BY_ID } from "../../data/spells";
 import { areaLabel, type AoeShape } from "../../lib/aoe";
-import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, ord, rollText, togglePrepared } from "../../lib/spells";
+import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell } from "../../types/spells";
 
@@ -29,13 +28,14 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
   const chosen = options.find((o) => o.key === slotKey) ?? firstAvailable;
   const slotLevel = chosen?.level ?? s.level;
   const prepared = isPrepared(c, s);
+  const full = preparedMax(c) > 0 && preparedCount(c) >= preparedMax(c);
   const roll = rollText(c, s);
   const effect = damageText(c, s, slotLevel) ?? healText(c, s, slotLevel);
   const turnUsed = s.time !== "minute" && c.turn[s.time];
   const noSlot = s.level > 0 && (!chosen || chosen.current <= 0);
-  const breaksConcentration = s.concentration && c.concentration && c.concentration !== s.id ? SPELLS_BY_ID[c.concentration]?.name : undefined;
+  const breaksConcentration = s.concentration && c.concentration && c.concentration !== s.id ? lookupSpell(c, c.concentration)?.name : undefined;
 
-  const subtitle = [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, TIME_LABEL[s.time]].join(" · ");
+  const subtitle = [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(" · ");
   const stats: [string, string, boolean?][] = [];
   if (roll) stats.push([s.save ? "Salvación" : "Ataque", roll.replace(/^ATQ /, ""), true]);
   if (effect) stats.push([s.heal ? "Curación" : "Daño", effect]);
@@ -70,7 +70,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
         ))}
         {s.ritual && <span className="chip">Ritual</span>}
       </div>
-      {s.components.m && <div className="spell-sub">M: {s.components.m}.</div>}
+      {typeof s.components.m === "string" && <div className="spell-sub">M: {s.components.m}.</div>}
 
       {s.area && (active
         ? <Suspense fallback={<div className="aoe-scene" aria-hidden />}><AoeScene shape={s.area} from={s.areaFrom} label={dimension(s.area)} /></Suspense>
@@ -94,9 +94,11 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
 
       {s.level > 0 && !prepared ? (
         <>
-          <p className="hint" style={{ margin: 0 }}>No está preparado: prepáralo tras un descanso largo para poder lanzarlo.</p>
+          <p className="hint" style={{ margin: 0 }}>
+            {full ? `No está preparado y ya tienes ${preparedMax(c)} preparados: quita uno para prepararlo.` : "No está preparado: prepáralo para poder lanzarlo."}
+          </p>
           {s.ritual && c.classId === "mago" && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin espacio</button>}
-          <button className="btn" onClick={() => update((x) => togglePrepared(x, s.id))}>Preparar</button>
+          <button className="btn" disabled={full} onClick={() => update((x) => togglePrepared(x, s.id))}>Preparar</button>
         </>
       ) : (
         <>

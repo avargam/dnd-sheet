@@ -8,7 +8,7 @@
 - [ ] Persistencia en IndexedDB. Hoy se guarda en localStorage, que alcanza mientras no haya imágenes ni muchos personajes.
 - [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
 - [ ] Editar el inventario desde la app (agregar y quitar objetos). Hoy un personaje nuevo empieza sin objetos.
-- [ ] Ampliar los conjuros: el editor solo ofrece los ~40 incluidos, filtrados por la lista de la clase.
+- [x] Catálogo completo de conjuros del SRD 5.2 (339), con listas de clase del SRD.
 
 ## 1. Hoja
 - [x] Todas las habilidades, con vista expandida (por atributo).
@@ -17,6 +17,9 @@
 - [x] Reiniciar el turno (acción/adicional/reacción).
 - [x] Cálculo de recursos por nivel (CD, usos de furia, dados de furtivo, etc.).
 - [ ] La concentración debería terminar al caer a 0 PG y con el descanso largo.
+- [x] Pestaña Rasgos: trasfondo, rasgos de especie, dotes, idiomas y competencias; sección Origen en el editor.
+- [ ] Rasgos de clase por nivel (hoy solo se ven los de los dos paneles de clase).
+- [ ] Aviso en Objetos al equipar un arma o armadura sin competencia (los objetos aún no guardan su tipo de arma o armadura).
 
 ## 2. Conjuros
 - [x] Baraja de tarjetas con filtros (nivel, preparados).
@@ -25,6 +28,8 @@
 - [x] Usar un hechizo = gastar espacio y marcar la acción. Sin tirar dados, sin datos de rivales.
 - [x] Pestaña "Enfoque" para el monje en lugar de Conjuros.
 - [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
+- [x] Preparar conjuros con el tope 2024 por clase y nivel, siempre preparados que no cuentan y aviso de cuándo cambiar la lista.
+- [ ] Conjuros de subclase siempre preparados de forma automática (hoy se marcan a mano con el candado).
 
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).
@@ -32,6 +37,8 @@
 
 ## 4. Reglas
 - [x] Categorías, detalle, más reglas (agarrar, empujar, estados…) con cálculo sobre los stats.
+- [x] Compendio de conjuros (buscador y filtros) y de orígenes; conjuros propios.
+- [ ] Revisar los textos generados del SRD contra la traducción oficial que use la mesa (nombres y resúmenes son traducción propia).
 
 ## 5. Dados
 - [x] Física de cuerpos rígidos: los dados chocan entre sí y con la bandeja, con resultado decidido de antemano.
@@ -43,3 +50,4 @@
 ## 6. Calidad
 - [ ] Accesibilidad (contraste, foco, lectores de pantalla).
 - [ ] Pruebas de cálculo por clase.
+- [ ] El test de dados «las tiradas terminan antes del límite aunque un dado quede encima de otro» falla de vez en cuando (la física es aleatoria).
