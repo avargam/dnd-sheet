@@ -49,7 +49,9 @@ src/
   data/
     classes.ts         las 12 clases base 2024 y sus dos paneles de clase
     sampleCharacters.ts  12 personajes de ejemplo (nivel 5, inventados)
-    rules.ts           reglas de ejemplo (texto propio; cargar SRD 5.2)
+    rules.ts           reglas de ejemplo (texto propio)
+    spells.ts          conjuros escritos a mano + catálogo; spellsSrd.ts se genera con scripts/srd/gen.py
+    origins.ts         subclases, especies y sus rasgos, trasfondos, dotes de origen, idiomas, competencias
   lib/
     calc.ts            modificadores, competencia, CD, agarrar…
     aoe.ts             geometría de áreas de efecto (cono, esfera, cubo, línea…)
@@ -72,4 +74,8 @@ src/
 
 ## Licencias
 
-Los textos de reglas incluidos son paráfrasis de ejemplo. Para el contenido final, el SRD 5.2 de Wizards of the Coast está bajo CC-BY-4.0 (requiere atribución). Esta app es para uso personal y no está afiliada a Wizards of the Coast.
+Los textos de reglas incluidos son paráfrasis propias.
+
+Los conjuros incluyen material del System Reference Document 5.2 ("SRD 5.2") de Wizards of the Coast LLC, disponible en https://www.dndbeyond.com/srd y publicado bajo la licencia Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/legalcode). Los datos se obtuvieron de la API de Open5e; los nombres y resúmenes en español son traducción propia y no la oficial.
+
+Esta app es para uso personal y no está afiliada a Wizards of the Coast.

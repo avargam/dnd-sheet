@@ -53,6 +53,11 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - **Salvaciones contra muerte**: el recuadro aparece con 0 PG (3 éxitos / 3 fracasos, marcados a mano) y se reinicia al recuperar PG.
 - **Atributos → habilidades**: sin selección, el panel de habilidades muestra las que tienen competencia. Al tocar un atributo muestra la prueba de característica y todas las habilidades de ese atributo, y resalta su salvación.
   Los bonos se calculan (`skillBonus`): mod. + competencia, doble con pericia (◆) y mitad con Polivalencia del bardo (◐).
+### Rasgos (aprobado: propuesta «Hoja completa», artboard «Hoja › Rasgos»)
+- En teléfono la hoja se divide en dos pestañas, **Combate** (lo de arriba) y **Rasgos**; en tablet no hay pestañas y los rasgos van al final, en dos columnas.
+- Rasgos: origen (trasfondo, tamaño, velocidad y lo que da el trasfondo), rasgos de especie, dotes (con su texto si es de origen), idiomas y competencias con armaduras, armas y herramientas.
+- Se editan en la sección **Origen** del editor: elegir un trasfondo marca sus dos habilidades y añade su herramienta y su dote (y quita las del anterior). Los aumentos de atributo se suman a mano en Atributos.
+- Datos: `src/data/origins.ts` (16 trasfondos, 10 especies, dotes de origen, idiomas, competencias por clase). Textos resumidos, no copiados del libro.
 
 ## Conjuros (aprobado: baraja de tarjetas)
 - Tarjetas con el texto del hechizo, componentes **V/S/M** (solo se muestran los chips que el hechizo realmente tiene), alcance/duración, área de efecto.
@@ -60,6 +65,11 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Resumen de recursos arriba: espacios de conjuro, o puntos de enfoque en el monje (pestaña "Enfoque" en lugar de "Conjuros").
 - **Visualización 3D del área de efecto** es la prioridad. En los prototipos la escena es una vista isométrica estática (`ConjurosEscena3D.dc.html`); la versión real debe usar three.js con `src/lib/aoe.ts`.
 - Refs: `ConjurosBaraja`, `BarajaMagaCompacta`, `BarajaMagaTexto`, `BarajaMonjeRafaga`, `BarajaMonjeViento`.
+### Preparar conjuros (aprobado: artboard «Conjuros › Preparar»)
+- Botón **Preparar n/m** junto al título. Abre un panel con contador y barra (tope de la tabla 2024 de la clase y nivel), búsqueda, filtros y un interruptor por conjuro agrupado por nivel (dos columnas en tablet).
+- Al llegar al tope se bloquean los interruptores de los no preparados. El panel recuerda cuándo se puede cambiar la lista según la clase; la app no lo impide.
+- **Siempre preparados** (candado): los de la clase (Castigo del paladín, Marca del cazador) y los que el jugador marca (subclase, dotes). No cuentan para el tope.
+- El mago prepara de su libro (conocidos); el resto, de toda la lista de su clase hasta su nivel de espacio más alto. Por eso el editor solo pide trucos, y el libro en el caso del mago.
 
 ## Objetos (aprobado: lista, opción A)
 - Caja de monedas arriba.
@@ -70,6 +80,12 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 
 ## Reglas (aprobado: buscador + categorías, opción A)
 Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir una regla se ven CD y bonos calculados con los stats del personaje y el botón para marcar la acción. Ref: `ReglasBuscador`.
+### Compendios (aprobado: artboard «Reglas › Compendio de conjuros»)
+- La pestaña se divide en **Reglas**, **Conjuros** y **Orígenes**.
+- Conjuros: los 339 del SRD 5.2 más los propios del personaje, con búsqueda (nombre y texto) y filtros por clase (la del personaje por defecto), nivel, ritual y concentración. La ficha permite aprender un truco, añadir al libro del mago o preparar. En tablet, lista y ficha lado a lado.
+- **Conjuro propio**: formulario para conjuros caseros o de libros fuera del SRD. Se guardan en el personaje (`customSpells`) y se exportan con él.
+- Orígenes: trasfondos, especies con sus rasgos y dotes de origen (solo lectura).
+- Datos: `src/data/spellsSrd.ts` se genera con `scripts/srd/gen.py` (mecánica desde la API de Open5e, textos en español en `scripts/srd/es-*.json`). Los conjuros escritos a mano en `src/data/spells.ts` tienen prioridad.
 
 ## Dados (aprobado: bandeja con selector, opción A)
 - Selección múltiple de tipos (d4, d6, d8, d10, d12, d20, d100), máximo 12 dados en mesa.
