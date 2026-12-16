@@ -150,3 +150,16 @@ describe("preparación 2024", () => {
     expect(isPrepared(listo, nuevo)).toBe(true);
   });
 });
+
+describe("conjuros propios", () => {
+  it("se conservan al migrar, se buscan por id y se pueden preparar", () => {
+    const propio = { id: "propio-chispa", name: "Chispa", level: 1, school: "Evocación", time: "action" as const, range: "60 ft", components: { v: true }, duration: "Instantánea", text: "…" };
+    const mago = char("mago");
+    const m = migrateCharacter({ ...mago, customSpells: [propio], spells: { ...mago.spells, known: [...mago.spells.known, propio.id] } });
+    expect(m.spells.known).toContain(propio.id);
+    expect(preparableSpells(m, 3).map((s) => s.id)).toContain(propio.id);
+    expect(isPrepared(togglePrepared(m, propio.id), propio)).toBe(true);
+    const sin = migrateCharacter({ ...m, customSpells: [] });
+    expect(sin.spells.known).not.toContain(propio.id);
+  });
+});

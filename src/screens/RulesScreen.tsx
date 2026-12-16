@@ -5,6 +5,13 @@ import { Tile } from "../components/ui/Primitives";
 import { CATEGORIES, RULES, type Rule, type RuleCategory } from "../data/rules";
 import { useStore } from "../state/store";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
+import { SpellCompendium } from "./compendium/SpellCompendium";
+import { OriginCompendium } from "./compendium/OriginCompendium";
+
+type Section = "reglas" | "conjuros" | "origenes";
+const SECTIONS: { id: Section; label: string }[] = [
+  { id: "reglas", label: "Reglas" }, { id: "conjuros", label: "Conjuros" }, { id: "origenes", label: "Orígenes" },
+];
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 
@@ -17,6 +24,22 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  * En tablet vertical la lista queda a la izquierda y la regla elegida se lee completa en un panel a la derecha.
  */
 export function RulesScreen() {
+  const [section, setSection] = useState<Section>("reglas");
+  return (
+    <div className="screen">
+      <header className="screen-header"><h1>Reglas</h1></header>
+      <div className="seg-tabs three" role="tablist" aria-label="Compendios">
+        {SECTIONS.map((x) => <button key={x.id} role="tab" aria-selected={section === x.id} onClick={() => setSection(x.id)}>{x.label}</button>)}
+      </div>
+      {section === "reglas" && <RulesList />}
+      {section === "conjuros" && <SpellCompendium />}
+      {section === "origenes" && <OriginCompendium />}
+    </div>
+  );
+}
+
+/** Reglas y condiciones con los números del personaje. */
+function RulesList() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<RuleCategory | "todo">("todo");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -27,9 +50,7 @@ export function RulesScreen() {
   const list = RULES.filter((r) => (cat === "todo" || r.category === cat) && (!query || norm(r.title + " " + r.summary).includes(query)));
 
   return (
-    <div className="screen">
-      <header className="screen-header"><h1>Reglas</h1></header>
-
+    <>
       <label className="tile search">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar regla o condición" aria-label="Buscar regla o condición" />
@@ -55,7 +76,7 @@ export function RulesScreen() {
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>{fullText.text ?? fullText.summary}</p>
         </BottomSheet>
       )}
-    </div>
+    </>
   );
 }
 

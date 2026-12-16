@@ -85,7 +85,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   };
   const setClass = (classId: ClassId) => {
     // Los conjuros que la nueva clase no tiene en su lista se quitan.
-    const known = d.spells.known.filter((id) => SPELL_CLASSES[id]?.includes(classId));
+    const known = d.spells.known.filter((id) => SPELL_CLASSES[id]?.includes(classId) || d.customSpells?.some((x) => x.id === id));
     set({
       classId,
       subclass: "",

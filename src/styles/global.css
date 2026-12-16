@@ -431,3 +431,25 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .tag-add { display: flex; gap: 6px; }
 .tag-add .field { flex: 1; min-width: 0; }
 .tag-add .btn { flex: none; }
+
+/* Reglas › Conjuros y Orígenes (compendio) */
+.seg-tabs.three { grid-template-columns: repeat(3, 1fr); }
+.compendium-list { gap: 4px; }
+.compendium-row { flex-direction: row; align-items: center; gap: 6px; padding: 0 8px 0 0; }
+.compendium-pick { flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; border: 0; background: none; text-align: left; }
+.compendium-name { font-weight: 700; font-size: 14px; }
+.compendium-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.compendium-act { flex: none; min-height: 36px; padding: 0 10px; font-size: 12px; }
+.spell-detail { display: flex; flex-direction: column; gap: 8px; }
+.spell-detail .rule-summary { margin: 0; line-height: 1.5; }
+.origin-list { display: flex; flex-direction: column; gap: 6px; }
+.origin-name { font-family: var(--font-head); font-size: 15px; color: var(--lapis-text); }
+.trait-text { font-size: 13px; line-height: 1.45; }
+.custom-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.custom-switches { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; font-size: 14px; }
+.textarea { padding: 10px 12px; min-height: 110px; resize: vertical; line-height: 1.4; }
+@media (min-width: 600px) {
+  .origin-list { display: block; columns: 2; column-gap: 10px; }
+  .origin-list > .tile { break-inside: avoid; margin-bottom: 10px; }
+  .compendium-name { font-size: 15px; }
+}
