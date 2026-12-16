@@ -1,14 +1,9 @@
-import { Suspense, lazy, useState } from "react";
-import { areaLabel, type AoeShape } from "../../lib/aoe";
+import { useState } from "react";
+import { areaLabel } from "../../lib/aoe";
 import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell } from "../../types/spells";
-
-// three.js pesa ~500 kB: la escena se carga aparte la primera vez que se ve una tarjeta con área.
-const AoeScene = lazy(() => import("./AoeScene").then((m) => ({ default: m.AoeScene })));
-
-/** Medida que se acota en la escena: largo del cono o línea, lado del cubo o radio. */
-const dimension = (a: AoeShape) => `${a.kind === "cone" || a.kind === "line" ? a.length : a.kind === "cube" ? a.side : a.radius} ft`;
+import { LazyAoeScene } from "./LazyAoeScene";
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 const COMPONENTS = [
@@ -72,9 +67,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
       </div>
       {typeof s.components.m === "string" && <div className="spell-sub">M: {s.components.m}.</div>}
 
-      {s.area && (active
-        ? <Suspense fallback={<div className="aoe-scene" aria-hidden />}><AoeScene shape={s.area} from={s.areaFrom} label={dimension(s.area)} /></Suspense>
-        : <div className="aoe-scene" aria-hidden />)}
+      {s.area && (active ? <LazyAoeScene shape={s.area} from={s.areaFrom} /> : <div className="aoe-scene" aria-hidden />)}
 
       <div className="spell-stats">
         {stats.map(([k, v, accent]) => (

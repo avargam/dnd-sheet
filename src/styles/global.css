@@ -453,3 +453,14 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
   .origin-list > .tile { break-inside: avoid; margin-bottom: 10px; }
   .compendium-name { font-size: 15px; }
 }
+
+/* Texto del SRD en inglés (RichText): listas y tablas dentro de la ficha de un conjuro. */
+.rich-list { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.5; }
+.split-pane .rich-list { font-size: 15px; }
+.rich-table-wrap { overflow-x: auto; }
+.rich-table { border-collapse: collapse; font-size: 12px; line-height: 1.35; width: 100%; }
+.rich-table th, .rich-table td { border-bottom: 1px solid var(--gold-border); padding: 4px 6px; text-align: left; vertical-align: top; }
+.rich-table th { font-weight: 700; }
+.split-pane .rich-table { font-size: 14px; }
+.lang-toggle { flex: none; gap: 4px; }
+.lang-toggle .chip-filter { padding: 0 12px; }

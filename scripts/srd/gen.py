@@ -1,8 +1,9 @@
-"""Genera src/data/spellsSrd.ts a partir del SRD 5.2 (Open5e, srd-2024) y de las traducciones es-*.json.
+"""Genera src/data/spellsSrd.ts y src/data/spellsEn.ts a partir del SRD 5.2 (Open5e, srd-2024) y de las traducciones es-*.json.
 
-Uso: python3 scripts/srd/gen.py src/data/spellsSrd.ts
+Uso: python3 scripts/srd/gen.py src/data/spellsSrd.ts src/data/spellsEn.ts
 La mecánica (nivel, escuela, clases, tiempo, alcance, componentes, duración, salvación, daño, área) sale de la API de Open5e;
 los nombres y los textos en español, resumidos, de es-*.json (clave = id del SRD sin el prefijo «srd-2024_»).
+spellsEn.ts guarda el texto original en inglés de los 339 conjuros (para el cambio de idioma del compendio).
 """
 import glob, json, os, re, sys, unicodedata, urllib.request
 
@@ -94,18 +95,60 @@ def js(v):
     return json.dumps(v, ensure_ascii=False)
 
 
-rows, classes, ids = [], {}, set()
+EN_TIME = {"action": "Action", "bonus-action": "Bonus Action", "reaction": "Reaction", "1minute": "1 minute",
+           "10minutes": "10 minutes", "1hour": "1 hour"}
+
+
+def md(t):
+    """Normaliza el Markdown de Open5e: **negrita**, *cursiva*, listas «- », tablas «| a | b |» en líneas propias."""
+    t = (t or "").replace("\r\n", "\n").strip()
+    t = re.sub(r"\*\*_(.+?)_\*\*", r"**\1**", t)
+    t = re.sub(r"\*\*\*(.+?)\*\*\*", r"**\1**", t)
+    t = re.sub(r"(?<![\w*])_(.+?)_(?![\w*])", r"*\1*", t)
+    t = re.sub(r"(?m)^#+ *(.+)$", r"**\1**", t)
+    # Algunas tablas vienen en una sola línea: «Table: Omens | Omen | … | |---| | Weal | Good | | … | Texto».
+    t = re.sub(r" ?Table: ([^|\n]+?) \|", r"\n\n**\1**\n|", t)
+    t = t.replace("| |", "|\n|")
+    out = []
+    for line in t.split("\n"):
+        line = line.strip()
+        if line.startswith("|") and not line.endswith("|"):
+            cut = line.rindex("|") + 1
+            out += [line[:cut], "", line[cut:].strip()]
+        else:
+            out.append(line)
+    t = "\n".join(out)
+    t = re.sub(r"(?m)^\|[-| ]+\|$\n?", "", t)  # filas separadoras
+    t = re.sub(r"([^|\n])\n(\|)", r"\1\n\n\2", t)  # tabla en su propio bloque
+    t = re.sub(r"(\|)\n([^|\n])", r"\1\n\n\2", t)
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
+def english(s):
+    comp = ", ".join(x for x, on in (("V", s["verbal"]), ("S", s["somatic"]), ("M", s["material"])) if on)
+    if s["material"] and s["material_specified"]:
+        comp += f" ({s['material_specified']})"
+    d = {"name": s["name"], "school": s["school"]["name"], "time": EN_TIME[s["casting_time"]], "range": s["range_text"],
+         "components": comp, "duration": s["duration"][:1].upper() + s["duration"][1:], "text": md(s["desc"])}
+    if s["higher_level"]:
+        d["higher"] = md(s["higher_level"])
+    return d
+
+
+rows, classes, ids, en = [], {}, set(), {}
 for s in sorted(src, key=lambda s: (s["level"], s["name"])):
     key = s["key"][len("srd-2024_"):]
     cls = sorted({CLASS[c["name"]] for c in s["classes"]})
     if key in HAND:
         classes[HAND[key]] = cls
+        en[HAND[key]] = english(s)
         continue
     name, text, *higher = es[key]
     sid = slug(name)
     assert sid not in ids and sid not in HAND.values(), sid
     ids.add(sid)
     classes[sid] = cls
+    en[sid] = english(s)
     parts = [f"id: {js(sid)}", f"name: {js(name)}", f"level: {s['level']}", f"school: {js(SCHOOL[s['school']['key']])}",
              f"time: {js(TIME.get(s['casting_time'], 'minute'))}"]
     if s["casting_time"] in CAST_TEXT:
@@ -174,3 +217,18 @@ out = [
 ]
 open(sys.argv[1], "w").write("\n".join(out))
 print(len(rows), "conjuros;", len(classes), "con clases")
+
+if len(sys.argv) > 2:
+    out = [
+        "// Generado a partir del SRD 5.2 (Wizards of the Coast, CC-BY-4.0, vía Open5e): texto original en inglés.",
+        "// No editar a mano: ver scripts/srd/gen.py. Se carga aparte, solo al cambiar el compendio a inglés.",
+        "import type { SpellEn } from \"../types/spells\";",
+        "",
+        f"/** Los {len(en)} conjuros del SRD 5.2 en inglés, por id de la app. */",
+        "export const SPELLS_EN: Record<string, SpellEn> = {",
+        *[f"  {js(k)}: {js(v)}," for k, v in en.items()],
+        "};",
+        "",
+    ]
+    open(sys.argv[2], "w").write("\n".join(out))
+    print(len(en), "conjuros en inglés")

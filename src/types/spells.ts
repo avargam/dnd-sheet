@@ -41,3 +41,17 @@ export interface Spell {
   text: string;
   higher?: string;
 }
+
+/** Texto original en inglés de un conjuro del SRD (data/spellsEn.ts, generado). Markdown simple: **negrita**, *cursiva*, listas y tablas. */
+export interface SpellEn {
+  name: string;
+  school: string;
+  /** Tiempo de lanzamiento: «Action», «Bonus Action», «Reaction», «1 minute»… */
+  time: string;
+  range: string;
+  /** «V, S, M (a bit of fleece)». */
+  components: string;
+  duration: string;
+  text: string;
+  higher?: string;
+}

@@ -9,7 +9,7 @@
 - [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
 - [ ] Editar el inventario desde la app (agregar y quitar objetos). Hoy un personaje nuevo empieza sin objetos.
 - [x] Catálogo completo de conjuros del SRD 5.2 (339), con listas de clase del SRD.
-- [ ] Nomenclatura fija en inglés en toda la app: atributos (STR, DEX, CON, INT, WIS, CHA), Slots, DC, AC, HP, etc.
+- [x] Nomenclatura fija en inglés en toda la app: atributos (STR, DEX, CON, INT, WIS, CHA), Slots, DC, AC, HP, etc.
 
 ## 1. Hoja
 - [x] Todas las habilidades, con vista expandida (por atributo).
@@ -44,8 +44,8 @@
 - [x] Categorías, detalle, más reglas (agarrar, empujar, estados…) con cálculo sobre los stats.
 - [x] Compendio de conjuros (buscador y filtros) y de orígenes; conjuros propios.
 - [ ] Revisar los textos generados del SRD contra la traducción oficial que use la mesa (nombres y resúmenes son traducción propia).
-- [ ] Compendio de conjuros: mostrar el diagrama 3D de área y alcance en el detalle.
-- [ ] Compendio de conjuros: cambiar entre inglés y español (el generador ya tiene los textos originales en inglés).
+- [x] Compendio de conjuros: mostrar el diagrama 3D de área y alcance en el detalle.
+- [x] Compendio de conjuros: cambiar entre inglés y español (el generador ya tiene los textos originales en inglés).
 
 ## 5. Dados
 - [x] Física de cuerpos rígidos: los dados chocan entre sí y con la bandeja, con resultado decidido de antemano.
