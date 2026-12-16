@@ -9,8 +9,8 @@ import { useStore } from "../state/store";
 
 const TITLES: Record<RestKind, string> = { short: "Descanso corto", long: "Descanso largo" };
 const NOTES: Record<RestKind, string> = {
-  short: "1 hora. Puedes gastar dados de golpe para curarte: tíralos y suma el resultado a tus PG.",
-  long: "8 horas; solo uno cada 24 horas. Recuperas todos los PG, los dados de golpe y los recursos.",
+  short: "1 hora. Puedes gastar dados de golpe para curarte: tíralos y suma el resultado a tus HP.",
+  long: "8 horas; solo uno cada 24 horas. Recuperas todos los HP, los dados de golpe y los recursos.",
 };
 
 /** Confirma un descanso mostrando qué se recupera. En el corto permite gastar dados de golpe. */
@@ -38,10 +38,10 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
             <span style={{ fontSize: 12, fontWeight: 700 }}>{hd.current} / {hd.max} · d{HIT_DIE[c.classId]} {fmt(con)}</span>
           </div>
           <div className="row between">
-            <span className="num" style={{ fontSize: 22 }}>{c.hp.current}<span style={{ fontSize: 12, color: "var(--muted)" }}> / {c.hp.max} PG</span></span>
+            <span className="num" style={{ fontSize: 22 }}>{c.hp.current}<span style={{ fontSize: 12, color: "var(--muted)" }}> / {c.hp.max} HP</span></span>
             <span className="row" style={{ gap: 6 }}>
-              <button className="btn icon" {...hpDown} aria-label="Quitar 1 PG">−</button>
-              <button className="btn icon" {...hpUp} aria-label="Sumar 1 PG">+</button>
+              <button className="btn icon" {...hpDown} aria-label="Quitar 1 HP">−</button>
+              <button className="btn icon" {...hpUp} aria-label="Sumar 1 HP">+</button>
             </span>
           </div>
           <button className="btn" disabled={hd.current === 0 || c.hp.current === c.hp.max} onClick={() => update(spendHitDie)}>Gastar un dado de golpe</button>

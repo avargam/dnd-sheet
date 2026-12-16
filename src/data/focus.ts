@@ -21,8 +21,8 @@ export interface FocusTechnique {
   uses: FocusUse[];
 }
 
-const dex = (c: Character) => abilityMod(c.abilities.DES);
-export const focusDC = (c: Character) => 8 + proficiencyBonus(c.level) + abilityMod(c.abilities.SAB);
+const dex = (c: Character) => abilityMod(c.abilities.DEX);
+export const focusDC = (c: Character) => 8 + proficiencyBonus(c.level) + abilityMod(c.abilities.WIS);
 export const unarmedAttack = (c: Character) => proficiencyBonus(c.level) + dex(c);
 export const unarmedDamage = (c: Character) => `1${martialArtsDie(c)}${fmt(dex(c)).replace("−", "-")}`;
 export const flurryHits = (c: Character) => (c.level >= 10 ? 3 : 2);
@@ -36,17 +36,17 @@ export const FOCUS_TECHNIQUES: FocusTechnique[] = [
       ["Ataque", `${fmt(unarmedAttack(c))} × ${flurryHits(c)}`, true],
       ["Daño", `${unarmedDamage(c)} × ${flurryHits(c)}`],
       ["Tipo", "Contundente"],
-      ...(isOpenHand(c) ? [["Salvación", `CD ${focusDC(c)}`, true] as [string, string, boolean]] : []),
+      ...(isOpenHand(c) ? [["Salvación", `DC ${focusDC(c)}`, true] as [string, string, boolean]] : []),
     ],
     text: (c) =>
       `Justo después de realizar la acción de Atacar, gastas 1 punto de enfoque para hacer ${flurryHits(c) === 3 ? "tres" : "dos"} golpes sin armas como acción adicional.` +
-      (isOpenHand(c) ? ` Técnica de la Mano Abierta: cada golpe que acierte puede además desconcertar (no puede usar reacciones hasta el inicio de su siguiente turno), empujar 15 ft (salvación de FUE) o derribar (salvación de DES), CD ${focusDC(c)}.` : ""),
+      (isOpenHand(c) ? ` Técnica de la Mano Abierta: cada golpe que acierte puede además desconcertar (no puede usar reacciones hasta el inicio de su siguiente turno), empujar 15 ft (salvación de STR) o derribar (salvación de DEX), DC ${focusDC(c)}.` : ""),
     uses: [{ label: "Usar · gasta un punto", cost: 1, turn: "bonus" }],
   },
   {
     id: "defensa", name: "Defensa paciente", level: 2, tags: ["Acción adicional"],
     stats: () => [["Gratis", "Destrabarse"], ["Con 1 punto", "Destrabarse y Esquivar"]],
-    text: () => "Realizas la acción de Destrabarse como acción adicional. Si además gastas 1 punto de enfoque, también realizas la acción de Esquivar: los ataques contra ti tienen desventaja y tienes ventaja en las salvaciones de DES hasta tu siguiente turno.",
+    text: () => "Realizas la acción de Destrabarse como acción adicional. Si además gastas 1 punto de enfoque, también realizas la acción de Esquivar: los ataques contra ti tienen desventaja y tienes ventaja en las salvaciones de DEX hasta tu siguiente turno.",
     uses: [{ label: "Gratis · Destrabarse", cost: 0, turn: "bonus" }, { label: "Gasta un punto · y Esquivar", cost: 1, turn: "bonus" }],
   },
   {
@@ -60,10 +60,10 @@ export const FOCUS_TECHNIQUES: FocusTechnique[] = [
     stats: (c) => [
       ["Reduce", `1d10${fmt(dex(c) + c.level).replace("−", "-")}`],
       ["Devolver", `2${martialArtsDie(c)}${fmt(dex(c)).replace("−", "-")}`],
-      ["Salvación", `DES CD ${focusDC(c)}`, true],
+      ["Salvación", `DEX DC ${focusDC(c)}`, true],
       ["Coste", "1 punto al devolver"],
     ],
-    text: (c) => `Cuando te alcanza un ataque que hace daño contundente, perforante o cortante, usas tu reacción para reducir el daño en 1d10 + ${dex(c) + c.level} (DES + nivel). Si lo reduces a 0, puedes gastar 1 punto de enfoque para devolverlo a una criatura a 5 ft (o a 60 ft si era a distancia): salvación de DES contra CD ${focusDC(c)} o sufre 2${martialArtsDie(c)} + ${dex(c)} del mismo tipo.`,
+    text: (c) => `Cuando te alcanza un ataque que hace daño contundente, perforante o cortante, usas tu reacción para reducir el daño en 1d10 + ${dex(c) + c.level} (DEX + nivel). Si lo reduces a 0, puedes gastar 1 punto de enfoque para devolverlo a una criatura a 5 ft (o a 60 ft si era a distancia): salvación de DEX contra DC ${focusDC(c)} o sufre 2${martialArtsDie(c)} + ${dex(c)} del mismo tipo.`,
     uses: [{ label: "Reducir · marca reacción", cost: 0, turn: "reaction" }, { label: "Devolver · gasta un punto", cost: 1 }],
   },
   {
@@ -74,8 +74,8 @@ export const FOCUS_TECHNIQUES: FocusTechnique[] = [
   },
   {
     id: "aturdidor", name: "Golpe aturdidor", level: 5, tags: ["Al impactar", "1 vez por turno"],
-    stats: (c) => [["Coste", "1 punto"], ["Salvación", `CON CD ${focusDC(c)}`, true]],
-    text: (c) => `Una vez por turno, cuando aciertas a una criatura con un arma de monje o un golpe sin armas, puedes gastar 1 punto de enfoque. Hace una salvación de CON contra CD ${focusDC(c)}: si falla, queda Aturdida hasta el inicio de tu siguiente turno; si la supera, su velocidad se reduce a la mitad y el siguiente ataque contra ella tiene ventaja.`,
+    stats: (c) => [["Coste", "1 punto"], ["Salvación", `CON DC ${focusDC(c)}`, true]],
+    text: (c) => `Una vez por turno, cuando aciertas a una criatura con un arma de monje o un golpe sin armas, puedes gastar 1 punto de enfoque. Hace una salvación de CON contra DC ${focusDC(c)}: si falla, queda Aturdida hasta el inicio de tu siguiente turno; si la supera, su velocidad se reduce a la mitad y el siguiente ataque contra ella tiene ventaja.`,
     uses: [{ label: "Usar · gasta un punto", cost: 1 }],
   },
 ];

@@ -3,8 +3,8 @@ import type { Inventory, Item } from "../types/items";
 
 export const MAX_ATTUNED = 3;
 
-/** Capacidad de carga (2024, criatura Mediana): FUE × 15 lb. */
-export const carryingCapacity = (c: Character) => c.abilities.FUE * 15;
+/** Capacidad de carga (2024, criatura Mediana): STR × 15 lb. */
+export const carryingCapacity = (c: Character) => c.abilities.STR * 15;
 
 /** Peso total: objetos (por cantidad) + monedas (50 monedas = 1 lb). */
 export function totalWeight(inv: Inventory) {

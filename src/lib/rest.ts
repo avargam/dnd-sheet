@@ -18,10 +18,10 @@ function restoredResources(c: Character, kind: RestKind): Character["resources"]
   return out;
 }
 
-/** Descanso corto: recupera recursos de descanso corto. Los PG se recuperan gastando dados de golpe (spendHitDie). */
+/** Descanso corto: recupera recursos de descanso corto. Los HP se recuperan gastando dados de golpe (spendHitDie). */
 export const shortRest = (c: Character): Character => ({ ...c, resources: restoredResources(c, "short"), turn: FRESH_TURN });
 
-/** Descanso largo: PG al máximo, sin PG temporales, todos los recursos y salvaciones contra muerte reiniciadas. */
+/** Descanso largo: HP al máximo, sin HP temporales, todos los recursos y salvaciones contra muerte reiniciadas. */
 export const longRest = (c: Character): Character => ({
   ...c,
   hp: { ...c.hp, current: c.hp.max, temp: 0 },
@@ -30,7 +30,7 @@ export const longRest = (c: Character): Character => ({
   turn: FRESH_TURN,
 });
 
-/** Gasta un dado de golpe (el jugador lo tira y suma los PG a mano: la app no tira dados). */
+/** Gasta un dado de golpe (el jugador lo tira y suma los HP a mano: la app no tira dados). */
 export const spendHitDie = (c: Character): Character => {
   const hd = c.resources.dadosGolpe;
   if (!hd || hd.current <= 0) return c;

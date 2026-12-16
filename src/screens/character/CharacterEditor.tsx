@@ -51,7 +51,7 @@ function Choices({ label, options, value, onChange, columns, wideColumns }: {
 
 /**
  * Editor de personaje (nuevo o existente). Trabaja sobre una copia y solo guarda al tocar «Guardar».
- * Lo que se juega en la mesa (PG actuales, recursos gastados, objetos, conjuros preparados) se maneja
+ * Lo que se juega en la mesa (HP actuales, recursos gastados, objetos, conjuros preparados) se maneja
  * desde las otras pestañas; aquí se define el personaje.
  */
 export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, onDelete, onClassChange }: {
@@ -65,7 +65,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   onClassChange: (id: ClassId) => void;
 }) {
   const [d, setD] = useState(initial);
-  // En un personaje nuevo, los atributos (matriz estándar), los PG y la CA siguen a la clase hasta que se tocan a mano.
+  // En un personaje nuevo, los atributos (matriz estándar), los HP y la AC siguen a la clase hasta que se tocan a mano.
   const [auto, setAuto] = useState({ abilities: isNew, hp: isNew, ac: isNew });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [tried, setTried] = useState(false);
@@ -76,7 +76,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     setD((x) => {
       const n = { ...x, ...patch };
       if (auto.hp) n.hp = { ...n.hp, max: suggestedMaxHp(n), current: suggestedMaxHp(n) };
-      if (auto.ac) n.armorClass = 10 + abilityMod(n.abilities.DES);
+      if (auto.ac) n.armorClass = 10 + abilityMod(n.abilities.DEX);
       return n;
     });
   const setAbility = (a: AbilityKey, v: number) => {
@@ -173,8 +173,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       <Tile>
         <Label>Combate</Label>
         <div className="edit-row">
-          <span>PG máximos</span>
-          <Stepper value={d.hp.max} min={1} max={999} label="PG máximos" onStep={(s) => { setAuto((x) => ({ ...x, hp: false })); setD((x) => ({ ...x, hp: { ...x.hp, max: Math.max(1, x.hp.max + s) } })); }} />
+          <span>HP máximos</span>
+          <Stepper value={d.hp.max} min={1} max={999} label="HP máximos" onStep={(s) => { setAuto((x) => ({ ...x, hp: false })); setD((x) => ({ ...x, hp: { ...x.hp, max: Math.max(1, x.hp.max + s) } })); }} />
         </div>
         {d.hp.max !== hpHint && (
           <button className="text-btn suggest" onClick={() => { setAuto((x) => ({ ...x, hp: true })); setD((x) => ({ ...x, hp: { ...x.hp, max: hpHint } })); }}>

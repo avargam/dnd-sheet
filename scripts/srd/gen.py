@@ -44,7 +44,7 @@ CLASS = {"Wizard": "mago", "Sorcerer": "hechicero", "Bard": "bardo", "Druid": "d
 SCHOOL = {"abjuration": "Abjuración", "conjuration": "Conjuración", "divination": "Adivinación", "enchantment": "Encantamiento",
           "evocation": "Evocación", "illusion": "Ilusión", "necromancy": "Nigromancia", "transmutation": "Transmutación"}
 TIME = {"action": "action", "bonus-action": "bonus", "reaction": "reaction"}
-SAVE = {"strength": "FUE", "dexterity": "DES", "constitution": "CON", "intelligence": "INT", "wisdom": "SAB", "charisma": "CAR"}
+SAVE = {"strength": "STR", "dexterity": "DEX", "constitution": "CON", "intelligence": "INT", "wisdom": "WIS", "charisma": "CHA"}
 DMG = {"acid": "ácido", "bludgeoning": "contundente", "cold": "frío", "fire": "fuego", "force": "fuerza", "lightning": "relámpago",
        "necrotic": "necrótico", "piercing": "perforante", "poison": "veneno", "psychic": "psíquico", "radiant": "radiante",
        "slashing": "cortante", "thunder": "trueno"}

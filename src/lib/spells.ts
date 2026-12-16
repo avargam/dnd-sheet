@@ -15,7 +15,7 @@ const parse = (d: string) => {
   return { n: +m[1], faces: +m[2] };
 };
 
-/** Dados de un conjuro lanzado con un espacio de nivel `slot` (para trucos, `slot` se ignora y escala con el nivel). */
+/** Dados de un conjuro lanzado con un slot de nivel `slot` (para trucos, `slot` se ignora y escala con el nivel). */
 export function diceAt(c: Character, spell: Spell, sd: SpellDice, slot: number): string {
   let { n, faces } = parse(sd.dice);
   if (spell.level === 0 && sd.cantripScales) n *= cantripTier(c.level);
@@ -25,7 +25,7 @@ export function diceAt(c: Character, spell: Spell, sd: SpellDice, slot: number):
   return `${n}d${faces}${bonus ? fmt(bonus).replace("−", "-") : ""}`;
 }
 
-/** Número de dardos/rayos con un espacio de nivel `slot`. */
+/** Número de dardos/rayos con un slot de nivel `slot`. */
 export function countAt(c: Character, spell: Spell, slot: number): number {
   const k = spell.count;
   if (!k) return 1;
@@ -41,14 +41,14 @@ export function damageText(c: Character, spell: Spell, slot: number): string | u
   return `${count > 1 ? `${count} × ` : ""}${dice} ${spell.damage.type}`;
 }
 
-export const healText = (c: Character, spell: Spell, slot: number) => (spell.heal ? `${diceAt(c, spell, spell.heal, slot)} PG` : undefined);
+export const healText = (c: Character, spell: Spell, slot: number) => (spell.heal ? `${diceAt(c, spell, spell.heal, slot)} HP` : undefined);
 
-/** "DES CD 15" o "ATQ +7" según el conjuro. */
+/** "DEX DC 15" o "ATK +7" según el conjuro. */
 export function rollText(c: Character, spell: Spell): string | undefined {
   const a = spellAbility(c);
   if (!a) return undefined;
-  if (spell.save) return `${spell.save} CD ${spellSaveDC(c, a)}`;
-  if (spell.attack) return `ATQ ${fmt(spellAttack(c, a))}`;
+  if (spell.save) return `${spell.save} DC ${spellSaveDC(c, a)}`;
+  if (spell.attack) return `ATK ${fmt(spellAttack(c, a))}`;
   return undefined;
 }
 
@@ -150,7 +150,7 @@ export const preparedCount = (c: Character) => c.spells.prepared.filter((id) => 
 
 /**
  * De dónde se preparan los conjuros: el mago, de su libro (los conocidos); el resto, de toda la lista de su clase
- * hasta el nivel de espacio más alto que tiene. Los conjuros propios conocidos también cuentan.
+ * hasta el nivel de slot más alto que tiene. Los conjuros propios conocidos también cuentan.
  */
 export function preparableSpells(c: Character, maxLevel: number): Spell[] {
   const fromList = c.classId === "mago" ? [] : spellsForClass(c.classId).filter((s) => s.level >= 1 && s.level <= maxLevel);

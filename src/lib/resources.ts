@@ -21,7 +21,7 @@ const byLevel = (c: Character, table: [number, number][]) => {
 };
 const fixed = (r: Recovery) => () => r;
 
-/** Espacios de conjuro de lanzador completo por nivel de personaje (índice 0 = nivel 1 de conjuro). */
+/** Slots de conjuro de lanzador completo por nivel de personaje (índice 0 = nivel 1 de conjuro). */
 const FULL_CASTER_SLOTS: number[][] = [
   [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
   [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1],
@@ -50,9 +50,9 @@ export const HIT_DIE: Record<ClassId, number> = {
   bardo: 8, clerigo: 8, druida: 8, monje: 8, picaro: 8, brujo: 8, hechicero: 6, mago: 6,
 };
 
-/** Atributo de lanzamiento de conjuros por clase (para CD y ataque). */
+/** Atributo de lanzamiento de conjuros por clase (para DC y ataque). */
 export const SPELL_ABILITY: Partial<Record<ClassId, AbilityKey>> = {
-  bardo: "CAR", clerigo: "SAB", druida: "SAB", paladin: "CAR", explorador: "SAB", hechicero: "CAR", brujo: "CAR", mago: "INT",
+  bardo: "CHA", clerigo: "WIS", druida: "WIS", paladin: "CHA", explorador: "WIS", hechicero: "CHA", brujo: "CHA", mago: "INT",
 };
 
 // Valores derivados que aparecen en los textos de los paneles.
@@ -65,7 +65,7 @@ const CLASS_RULES: Record<ClassId, Record<string, Rule>> = {
   barbaro: { furia: { max: (c) => byLevel(c, [[1, 2], [3, 3], [6, 4], [12, 5], [17, 6]]), recovery: fixed("shortOne") } },
   bardo: {
     inspiracion: {
-      max: (c) => Math.max(1, abilityMod(c.abilities.CAR)),
+      max: (c) => Math.max(1, abilityMod(c.abilities.CHA)),
       recovery: (c) => (c.level >= 5 ? "short" : "long"), // Fuente de inspiración (nivel 5)
     },
   },
@@ -87,7 +87,7 @@ const CLASS_RULES: Record<ClassId, Record<string, Rule>> = {
   mago: { recuperacion: { max: () => 1, recovery: fixed("long") } },
 };
 
-/** Todas las reglas de recursos del personaje: las de su clase, sus espacios de conjuro y sus dados de golpe. */
+/** Todas las reglas de recursos del personaje: las de su clase, sus slots de conjuro y sus dados de golpe. */
 export function resourceRules(c: Character): Record<string, Rule> {
   const rules: Record<string, Rule> = { ...CLASS_RULES[c.classId] };
   spellSlots(c).forEach((n, i) => { rules[`slot${i + 1}`] = { max: () => n, recovery: fixed("long") }; });
@@ -117,4 +117,4 @@ const LABELS: Record<string, string> = {
   dadosGolpe: "Dados de golpe",
 };
 export const resourceLabel = (key: string) =>
-  key.startsWith("slot") ? `Espacios de nivel ${key.slice(4)}` : LABELS[key] ?? key;
+  key.startsWith("slot") ? `Slots de nivel ${key.slice(4)}` : LABELS[key] ?? key;

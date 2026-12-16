@@ -139,7 +139,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .save-row, .skill-row { font-size: 12px; }
 .skills-columns { columns: 3; column-gap: 20px; }
 .skills-columns .skill-row { break-inside: avoid; min-height: 24px; }
-/* Tablet vertical: PG | CA·VEL, panel principal | secundario, atributos en fila con las salvaciones alineadas debajo,
+/* Tablet vertical: HP | AC·SPEED, panel principal | secundario, atributos en fila con las salvaciones alineadas debajo,
    y todas las habilidades en tres columnas. */
 @media (min-width: 600px) {
   .screen { padding: 30px 28px 24px; gap: 10px; }

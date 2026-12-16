@@ -18,7 +18,7 @@ const key = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCas
 /**
  * Preparar conjuros (propuesta aprobada, artboard «Conjuros › Preparar»): contador con el tope de la clase,
  * un interruptor por conjuro agrupado por nivel y los siempre preparados con candado, que no cuentan.
- * El mago prepara de su libro; el resto, de toda la lista de su clase hasta su nivel de espacio más alto.
+ * El mago prepara de su libro; el resto, de toda la lista de su clase hasta su nivel de slot más alto.
  */
 export function PrepareSheet({ onClose }: { onClose: () => void }) {
   const { active: c, update } = useStore();
@@ -67,7 +67,7 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
         </div>
       </div>
 
-      {groups.length === 0 && <p className="hint" style={{ textAlign: "center" }}>{all.length ? "Ningún conjuro con este filtro." : c.classId === "mago" ? "Tu libro está vacío: añade conjuros desde el editor o el compendio." : "Aún no tienes espacios de conjuro."}</p>}
+      {groups.length === 0 && <p className="hint" style={{ textAlign: "center" }}>{all.length ? "Ningún conjuro con este filtro." : c.classId === "mago" ? "Tu libro está vacío: añade conjuros desde el editor o el compendio." : "Aún no tienes slots de conjuro."}</p>}
 
       <div className="prep-groups">
         {groups.map((g) => (
