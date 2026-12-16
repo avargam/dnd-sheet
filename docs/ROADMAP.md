@@ -9,6 +9,7 @@
 - [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
 - [ ] Editar el inventario desde la app (agregar y quitar objetos). Hoy un personaje nuevo empieza sin objetos.
 - [x] Catálogo completo de conjuros del SRD 5.2 (339), con listas de clase del SRD.
+- [ ] Nomenclatura fija en inglés en toda la app: atributos (STR, DEX, CON, INT, WIS, CHA), Slots, DC, AC, HP, etc.
 
 ## 1. Hoja
 - [x] Todas las habilidades, con vista expandida (por atributo).
@@ -18,7 +19,7 @@
 - [x] Cálculo de recursos por nivel (CD, usos de furia, dados de furtivo, etc.).
 - [ ] La concentración debería terminar al caer a 0 PG y con el descanso largo.
 - [x] Pestaña Rasgos: trasfondo, rasgos de especie, dotes, idiomas y competencias; sección Origen en el editor.
-- [ ] Rasgos de clase por nivel (hoy solo se ven los de los dos paneles de clase).
+- [ ] Pestaña de rasgos de clase por nivel (hoy solo se ven los de los dos paneles de clase); también en el compendio.
 - [ ] Aviso en Objetos al equipar un arma o armadura sin competencia (los objetos aún no guardan su tipo de arma o armadura).
 
 ## 2. Conjuros
@@ -30,15 +31,21 @@
 - [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
 - [x] Preparar conjuros con el tope 2024 por clase y nivel, siempre preparados que no cuentan y aviso de cuándo cambiar la lista.
 - [ ] Conjuros de subclase siempre preparados de forma automática (hoy se marcan a mano con el candado).
+- [ ] Corregir la escena 3D: el personaje queda en la intersección de 4 casillas y debe ir centrado en una.
 
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).
 - [ ] Recargar las cargas de los objetos al descansar (hoy se ajustan a mano).
+- [ ] Completar el modelo de objetos: armas (daño, propiedades, competencia) y armaduras (CA, tipo). Hoy un objeto solo guarda nombre, texto, peso, cargas y sintonía, y la hoja no tiene ataques.
+- [ ] Agregar, editar y quitar objetos desde la app, incluidos objetos personalizados.
+- [ ] Compendio de objetos (equipo y objetos mágicos del SRD 5.2), desde donde se agregan al inventario.
 
 ## 4. Reglas
 - [x] Categorías, detalle, más reglas (agarrar, empujar, estados…) con cálculo sobre los stats.
 - [x] Compendio de conjuros (buscador y filtros) y de orígenes; conjuros propios.
 - [ ] Revisar los textos generados del SRD contra la traducción oficial que use la mesa (nombres y resúmenes son traducción propia).
+- [ ] Compendio de conjuros: mostrar el diagrama 3D de área y alcance en el detalle.
+- [ ] Compendio de conjuros: cambiar entre inglés y español (el generador ya tiene los textos originales en inglés).
 
 ## 5. Dados
 - [x] Física de cuerpos rígidos: los dados chocan entre sí y con la bandeja, con resultado decidido de antemano.
