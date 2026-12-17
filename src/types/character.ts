@@ -45,6 +45,12 @@ export interface Character {
   subclass: string;
   /** Especie («Orco»). Sus rasgos salen de data/origins.ts (SPECIES_INFO). */
   species: string;
+  /** Opción de la especie: linaje élfico o gnomo, legado infernal, ascendencia dracónica o gigante («Drow», «Rojo»…). */
+  speciesOption?: string;
+  /** Característica de lanzamiento de los conjuros de la especie (elfo, gnomo, tiefling: INT, WIS o CHA). */
+  originAbility?: AbilityKey;
+  /** Opción de clase de nivel 1–2 que cambia conjuros o trucos: Orden divina, Orden primigenia, Guerrero bendecido o druídico. */
+  classOption?: string;
   /** Trasfondo 2024 («Sabio»), o vacío. */
   background: string;
   /** Dotes: la de origen del trasfondo, la del humano, las de nivel 4, 8… («Alerta»). */
@@ -71,7 +77,11 @@ export interface Character {
    * marca como siempre preparados (dotes, otras fuentes…). Ids de data/spells.ts o de `customSpells`. Los de la clase y
    * la subclase se suman solos (lib/spells.ts); `land` es la tierra elegida del Círculo de la Tierra.
    */
-  spells: { known: string[]; prepared: string[]; always?: string[]; land?: Land };
+  spells: {
+    known: string[]; prepared: string[]; always?: string[]; land?: Land;
+    /** Conjuros elegidos para los que dan la especie, las dotes o la clase sin uno fijo (lib/grants.ts): clave de la elección → ids. */
+    picks?: Record<string, string[]>;
+  };
   /** Conjuros propios del jugador (homebrew o de libros que no están en el SRD). */
   customSpells?: Spell[];
   /** Conjuro en el que se concentra (id), si alguno. */

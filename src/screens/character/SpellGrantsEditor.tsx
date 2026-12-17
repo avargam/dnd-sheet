@@ -1,0 +1,53 @@
+import { Label, Tile } from "../../components/ui/Primitives";
+import { SPELLS_BY_ID } from "../../data/spells";
+import { pickOptions, picked, spellGrants, type SpellPick } from "../../lib/grants";
+import type { Character } from "../../types/character";
+
+/**
+ * Conjuros de la especie, las dotes y la opción de clase (lib/grants.ts): los fijos se muestran y los que hay que elegir
+ * se marcan aquí, hasta su número. Quedan siempre preparados (los trucos, siempre sabidos) y no cuentan para la clase.
+ */
+export function SpellGrantsEditor({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
+  const grants = spellGrants(d);
+  if (!grants.length) return null;
+
+  const toggle = (p: SpellPick, id: string) => {
+    const cur = picked(d, p);
+    const next = cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < p.count ? [...cur, id] : p.count === 1 ? [id] : cur;
+    set({ spells: { ...d.spells, picks: { ...d.spells.picks, [p.key]: next } } });
+  };
+
+  return (
+    <Tile>
+      <Label>Conjuros de tu origen</Label>
+      <span className="hint">Por tu especie, tus dotes o tu clase. Quedan siempre preparados y no cuentan para tus trucos ni tus preparados de clase.</span>
+      {grants.map((g) => (
+        <div key={g.source} className="spell-pick-group">
+          <span className="label">
+            {g.source}
+            {g.free && <span className="hint"> · los de nivel 1+, {g.free === "pb" ? "tantas veces como tu PB" : "una vez"} por descanso largo sin espacio</span>}
+          </span>
+          {g.fixed.length > 0 && (
+            <div className="spell-pick">
+              {g.fixed.map((id) => <span key={id} className="chip">{SPELLS_BY_ID[id]?.name ?? id}</span>)}
+            </div>
+          )}
+          {g.picks.map((p) => {
+            const cur = picked(d, p);
+            return (
+              <div key={p.key} className="field-wrap">
+                <span className="hint">{p.label}: <b className="digits">{cur.length}</b> de {p.count}</span>
+                <div className="spell-pick" role="group" aria-label={`${g.source}: ${p.label}`}>
+                  {pickOptions(p).map((s) => (
+                    <button key={s.id} className="chip-filter" aria-pressed={cur.includes(s.id)} disabled={!cur.includes(s.id) && cur.length >= p.count && p.count > 1}
+                      onClick={() => toggle(p, s.id)}>{s.name}</button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </Tile>
+  );
+}

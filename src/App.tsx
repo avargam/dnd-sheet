@@ -6,7 +6,7 @@ import { CLASSES } from "./data/classes";
 import { StoreProvider, useStore } from "./state/store";
 import { SheetScreen } from "./screens/SheetScreen";
 import { SpellsScreen } from "./screens/spells/SpellsScreen";
-import { FocusScreen } from "./screens/spells/FocusScreen";
+import { MonkTab } from "./screens/spells/FocusScreen";
 import { ItemsScreen } from "./screens/ItemsScreen";
 import { RulesScreen } from "./screens/RulesScreen";
 import { DiceScreen } from "./screens/DiceScreen";
@@ -62,7 +62,7 @@ function Shell() {
       <StorageWarning />
       <Parchment key={tab} flourish={CLASSES[active.classId].flourish}>
         {tab === "hoja" && <SheetScreen onCharacters={() => setPicker(true)} />}
-        {tab === "conjuros" && (active.classId === "monje" ? <FocusScreen /> : <SpellsScreen />)}
+        {tab === "conjuros" && (active.classId === "monje" ? <MonkTab /> : <SpellsScreen />)}
         {tab === "objetos" && <ItemsScreen />}
         {tab === "reglas" && <RulesScreen />}
         {tab === "dados" && <DiceScreen />}

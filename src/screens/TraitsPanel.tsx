@@ -1,7 +1,7 @@
 import { RichText } from "../components/RichText";
 import { Label, Tile } from "../components/ui/Primitives";
 import { featKey } from "../data/feats";
-import { SPECIES_INFO, backgroundOf, featText } from "../data/origins";
+import { CLASS_OPTIONS, SPECIES_INFO, backgroundOf, classOptionOf, featText, speciesOptionOf } from "../data/origins";
 import { useFeatsEn } from "../lib/useFeatsEn";
 import type { Character } from "../types/character";
 
@@ -38,8 +38,18 @@ export function TraitsPanel({ c }: { c: Character }) {
       <Tile className="traits-tile">
         <Label>{c.species ? `Rasgos de especie · ${c.species}` : "Rasgos de especie"}</Label>
         {species
-          ? species.traits.map((t) => <div key={t.name} className="trait"><b>{t.name}</b><span>{t.text}</span></div>)
+          ? species.traits.map((t) => <div key={t.name} className="trait"><b>{t.name}</b><RichText text={t.text} className="feature-text" /></div>)
           : <span className="hint">Elige la especie en el editor de personaje.</span>}
+        {species?.options && (() => {
+          const opt = speciesOptionOf(c.species, c.speciesOption);
+          return opt
+            ? <div className="trait"><b>{species.options.label} · {opt.name}{c.originAbility ? ` (${c.originAbility})` : ""}</b><RichText text={opt.text} className="feature-text" /></div>
+            : <span className="hint">Elige tu {species.options.label.toLowerCase()} en el editor de personaje.</span>;
+        })()}
+        {(() => {
+          const co = classOptionOf(c.classId, c.classOption);
+          return co && <div className="trait"><b>{CLASS_OPTIONS[c.classId]!.label} · {co.name}</b><span>{co.text}</span></div>;
+        })()}
       </Tile>
 
       <Tile className="traits-tile">

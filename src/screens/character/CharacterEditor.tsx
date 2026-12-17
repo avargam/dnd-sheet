@@ -2,9 +2,12 @@ import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } 
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
-import { SPECIES, SUBCLASSES, SUBCLASS_LEVEL } from "../../data/origins";
+import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
 import { cantripsMax } from "../../lib/spells";
+import { casting } from "../../lib/resources";
+import { originChoicesMissing } from "../../lib/grants";
+import { SpellGrantsEditor } from "./SpellGrantsEditor";
 import { abilityMod, fmt } from "../../lib/calc";
 import { armorClassFromItems } from "../../lib/attacks";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
@@ -74,7 +77,14 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   // Personaje nuevo: equipo inicial de clase y trasfondo (se agrega al crear).
   const [start, setStart] = useState<StartChoice>(DEFAULT_START);
   const [tried, setTried] = useState(false);
-  const error = editError(d);
+  // Al crear, hay que elegir lo que da conjuros o trucos: opción de especie y de clase, sus conjuros y los trucos de clase.
+  const knownCantrips = d.spells.known.filter((id) => SPELLS_BY_ID[id]?.level === 0).length;
+  const missing = [
+    ...originChoicesMissing(d),
+    ...(canCast(d) && knownCantrips < cantripsMax(d) ? [`${cantripsMax(d) - knownCantrips} truco${cantripsMax(d) - knownCantrips > 1 ? "s" : ""} de clase`] : []),
+  ];
+  const nameError = editError(d);
+  const error = nameError ?? (isNew && missing.length ? `Falta elegir: ${missing.join(", ")}.` : null);
   const nameInput = useRef<HTMLInputElement>(null);
 
   const set = (patch: Partial<Character>) =>
@@ -94,6 +104,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     set({
       classId,
       subclass: "",
+      classOption: undefined,
       saveProficiencies: [...CLASS_SAVES[classId]],
       // Las competencias de armadura y armas pasan a las de la nueva clase; las herramientas se quedan.
       proficiencies: { ...structuredClone(CLASS_PROFICIENCIES[classId]), tools: d.proficiencies.tools },
@@ -123,7 +134,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
   const save = () => {
     setTried(true);
-    if (error) nameInput.current?.focus();
+    if (nameError) nameInput.current?.focus();
     else if (!isNew) onSave(applyEdit(initial, d));
     else {
       const withGear = { ...d, inventory: addStartingGear(d.inventory, d.classId, d.background, start) };
@@ -135,14 +146,22 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
   const caster = canCast(d);
   const spellLevel = caster ? maxSpellLevel(d) : 0;
+  // Caballero y Embaucador arcanos eligen de la lista del mago.
+  const listClass = casting(d)?.list ?? d.classId;
   const spellGroups = useMemo(() => {
-    const list = spellsForClass(d.classId);
+    const list = spellsForClass(listClass);
     const groups: { level: number; spells: typeof list }[] = [];
     for (let l = 0; l <= spellLevel; l++) groups.push({ level: l, spells: list.filter((s) => s.level === l).sort((a, b) => a.name.localeCompare(b.name)) });
     return groups.filter((g) => g.spells.length);
-  }, [spellLevel, d.classId]);
+  }, [spellLevel, listClass]);
   const book = d.classId === "mago";
-  const knownCantrips = d.spells.known.filter((id) => SPELLS_BY_ID[id]?.level === 0).length;
+  const speciesInfo = SPECIES_INFO[d.species];
+  const classOption = CLASS_OPTIONS[d.classId];
+  /** Elegir especie u opción ajusta la velocidad a la suya (elfo silvano 35 ft, goliat 35 ft). */
+  const pickSpecies = (species: string, option?: string) => {
+    const info = SPECIES_INFO[species];
+    set({ species, speciesOption: option, speed: speciesOptionOf(species, option)?.speed ?? info?.speed ?? d.speed });
+  };
   const hpHint = suggestedMaxHp(d);
   const classSaves = CLASS_SAVES[d.classId];
 
@@ -156,9 +175,9 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       <Tile>
         <Field label="Nombre">{(id) => (
           <input id={id} className="field" value={d.name} onChange={(e) => set({ name: e.target.value })} placeholder="Cómo se llama" autoComplete="off"
-            ref={nameInput} aria-invalid={tried && !!error} />
+            ref={nameInput} aria-invalid={tried && !!nameError} />
         )}</Field>
-        {tried && error && <span className="form-error">{error}</span>}
+        {tried && nameError && <span className="form-error">{nameError}</span>}
         <Choices label="Clase" columns={3} wideColumns={6} options={CLASS_IDS.map((k) => ({ value: k, label: CLASSES[k].name }))} value={d.classId} onChange={(v) => setClass(v as ClassId)} />
         <div className="edit-row">
           <span className="label">Nivel</span>
@@ -167,7 +186,20 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
         {d.level >= SUBCLASS_LEVEL
           ? <Choices label="Subclase" columns={2} wideColumns={4} options={SUBCLASSES[d.classId].map((x) => ({ value: x, label: x }))} value={d.subclass} onChange={(v) => set({ subclass: v })} />
           : <div className="field-wrap"><span className="label">Subclase</span><span className="hint">Se elige al llegar a nivel {SUBCLASS_LEVEL}.</span></div>}
-        <Choices label="Especie" columns={3} wideColumns={5} options={SPECIES.map((x) => ({ value: x, label: x }))} value={d.species} onChange={(v) => set({ species: v })} />
+        {d.level >= (classOption?.level ?? 99) && classOption && (
+          <Choices label={classOption.label} columns={2} wideColumns={2} options={classOption.choices.map((x) => ({ value: x.name, label: x.name }))} value={d.classOption ?? ""} onChange={(v) => set({ classOption: v })} />
+        )}
+        {classOption && d.classOption && <span className="hint">{classOption.choices.find((x) => x.name === d.classOption)?.text}</span>}
+        <Choices label="Especie" columns={3} wideColumns={5} options={SPECIES.map((x) => ({ value: x, label: x }))} value={d.species}
+          onChange={(v) => v !== d.species && pickSpecies(v)} />
+        {speciesInfo?.options && (
+          <Choices label={speciesInfo.options.label} columns={speciesInfo.options.choices.length > 4 ? 3 : 2} wideColumns={speciesInfo.options.choices.length > 4 ? 5 : 3}
+            options={speciesInfo.options.choices.map((x) => ({ value: x.name, label: x.name }))} value={d.speciesOption ?? ""} onChange={(v) => pickSpecies(d.species, v)} />
+        )}
+        {speciesInfo?.options?.ability && (
+          <Choices label="Característica de sus conjuros" columns={3} wideColumns={3} options={["INT", "WIS", "CHA"].map((x) => ({ value: x, label: x }))}
+            value={d.originAbility ?? ""} onChange={(v) => set({ originAbility: v as AbilityKey })} />
+        )}
       </Tile>
 
       <OriginEditor d={d} set={set} />
@@ -246,13 +278,17 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
         </div>
       </Tile>
 
+      <SpellGrantsEditor d={d} set={set} />
+
       {caster && (
         <Tile>
           <div className="row between"><Label>{book ? "Trucos y libro de conjuros" : "Trucos"}</Label><span className="hint">{knownCantrips} de {cantripsMax(d) || "–"} trucos</span></div>
           <span className="hint">
             {book
               ? `Lista de mago hasta nivel ${spellLevel}. Los preparas desde Conjuros › Preparar.`
-              : "Los conjuros de nivel 1 o más se eligen en Conjuros › Preparar, de toda la lista de tu clase."}
+              : listClass !== d.classId
+                ? "Trucos de la lista del mago. Los conjuros de nivel 1 o más se eligen en Conjuros › Preparar."
+                : "Los conjuros de nivel 1 o más se eligen en Conjuros › Preparar, de toda la lista de tu clase."}
           </span>
           {spellGroups.filter((g) => book || g.level === 0).map((g) => (
             <div key={g.level} className="spell-pick-group">
@@ -277,6 +313,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
       <button className="btn primary" onClick={save}>{isNew ? "Crear personaje" : "Guardar cambios"}</button>
       {tried && error && <span className="form-error" role="alert">{error}</span>}
+      {!isNew && missing.length > 0 && <span className="hint">Falta elegir: {missing.join(", ")}.</span>}
       {!isNew && (
         <div className="char-io">
           <button className="btn" onClick={() => saveJson(fileName(initial), exportCharacters([initial])).catch(() => {})}>Exportar</button>

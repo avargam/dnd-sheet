@@ -1,12 +1,26 @@
-import { SUBCLASSES, SUBCLASS_LEVEL } from "../data/origins";
+import { SUBCLASSES, SUBCLASS_LEVEL, classOptionOf } from "../data/origins";
 import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
 import { LAND_LABEL, LAND_SPELLS, SUBCLASS_SPELLS, type SubclassSpells } from "../data/subclassSpells";
 import type { AbilityKey, Character, ClassId } from "../types/character";
 import type { CastingTime, Spell, SpellDice } from "../types/spells";
 import { abilityMod, fmt, spellAttack, spellSaveDC } from "./calc";
-import { SPELL_ABILITY, pactMagic } from "./resources";
+import { casting, pactMagic } from "./resources";
+import { grantedSpells, originAbility } from "./grants";
 
-export const spellAbility = (c: Character): AbilityKey | undefined => SPELL_ABILITY[c.classId];
+/** Característica de lanzamiento de la clase (o de la subclase: Caballero y Embaucador arcanos). */
+export const spellAbility = (c: Character): AbilityKey | undefined => casting(c)?.ability;
+/**
+ * La de la clase o, si no lanza conjuros por su clase pero los tiene por otra vía, la que fija su subclase
+ * (WIS para los monjes de la Sombra y de los Elementos) o la de su origen.
+ */
+export function castingAbility(c: Character): AbilityKey | undefined {
+  const granted = grantedSpells(c);
+  return spellAbility(c) ?? granted.find((g) => g.ability)?.ability ?? (granted.length ? originAbility(c) : undefined);
+}
+
+/** La de un conjuro concreto: la que fija quien lo concede o, si no, la general del personaje. */
+export const abilityFor = (c: Character, spell: Spell): AbilityKey | undefined =>
+  grantedSpells(c).find((g) => g.id === spell.id)?.ability ?? castingAbility(c);
 
 /** Multiplicador de trucos: ×1, ×2 a nivel 5, ×3 a 11, ×4 a 17. */
 export const cantripTier = (level: number) => 1 + Number(level >= 5) + Number(level >= 11) + Number(level >= 17);
@@ -22,7 +36,7 @@ export function diceAt(c: Character, spell: Spell, sd: SpellDice, slot: number):
   let { n, faces } = parse(sd.dice);
   if (spell.level === 0 && sd.cantripScales) n *= cantripTier(c.level);
   if (sd.perSlot && slot > spell.level) n += parse(sd.perSlot).n * (slot - spell.level);
-  const ability = spellAbility(c);
+  const ability = abilityFor(c, spell);
   const bonus = (sd.flat ?? 0) + (sd.addMod && ability ? abilityMod(c.abilities[ability]) : 0);
   return `${n}d${faces}${bonus ? fmt(bonus).replace("−", "-") : ""}`;
 }
@@ -47,7 +61,7 @@ export const healText = (c: Character, spell: Spell, slot: number) => (spell.hea
 
 /** "DEX DC 15" o "ATK +7" según el conjuro. */
 export function rollText(c: Character, spell: Spell): string | undefined {
-  const a = spellAbility(c);
+  const a = abilityFor(c, spell);
   if (!a) return undefined;
   if (spell.save) return `${spell.save} DC ${spellSaveDC(c, a)}`;
   if (spell.attack) return `ATK ${fmt(spellAttack(c, a))}`;
@@ -59,15 +73,21 @@ export const TIME_LABEL: Record<CastingTime, string> = { action: "1 acción", bo
 /** Espacios con los que se puede lanzar: los de nivel igual o superior, o la magia de pacto del brujo. */
 export function castOptions(c: Character, spell: Spell): { key: string; level: number; current: number; max: number }[] {
   if (spell.level === 0) return [];
+  // Los de la especie o una dote se pueden lanzar sin espacio (una vez, o tantas como el PB, por descanso largo).
+  const free = c.resources[`libre:${spell.id}`];
+  const freeOption = free ? [{ key: `libre:${spell.id}`, level: spell.level, ...free }] : [];
+  // Artes sombrías: Oscuridad se lanza con 1 punto de enfoque.
+  const focus = c.resources.enfoque;
+  if (focus && grantedSpells(c).some((g) => g.id === spell.id && g.focus)) freeOption.push({ key: "enfoque", level: spell.level, ...focus });
   if (c.classId === "brujo") {
     const pact = c.resources.pacto;
     const level = pactMagic(c).level;
-    return pact && spell.level <= level ? [{ key: "pacto", level, ...pact }] : [];
+    return [...freeOption, ...(pact && spell.level <= level ? [{ key: "pacto", level, ...pact }] : [])];
   }
-  return Object.entries(c.resources)
+  return [...freeOption, ...Object.entries(c.resources)
     .filter(([k]) => k.startsWith("slot"))
     .map(([key, r]) => ({ key, level: +key.slice(4), ...r }))
-    .filter((o) => o.level >= spell.level);
+    .filter((o) => o.level >= spell.level)];
 }
 
 /**
@@ -106,10 +126,18 @@ export const PREPARED_MAX: Partial<Record<ClassId, number[]>> = {
 const CANTRIPS: Partial<Record<ClassId, [number, number, number]>> = {
   bardo: [2, 3, 4], clerigo: [3, 4, 5], druida: [2, 3, 4], hechicero: [4, 5, 6], brujo: [2, 3, 4], mago: [3, 4, 5],
 };
-export const preparedMax = (c: Character) => PREPARED_MAX[c.classId]?.[Math.min(20, Math.max(1, c.level)) - 1] ?? 0;
+/** Caballero y Embaucador arcanos: preparados de nivel 1+ desde el nivel 3 (índice 0 = nivel 3). */
+const THIRD_PREPARED = L(3, 4, 4, 4, 5, 6, 6, 7, 8, 8, 9, 10, 10, 11, 11, 11, 12, 13);
+const isThird = (c: Character) => casting(c)?.kind === "third";
+export const preparedMax = (c: Character) =>
+  isThird(c) ? THIRD_PREPARED[Math.min(20, c.level) - 3] : PREPARED_MAX[c.classId]?.[Math.min(20, Math.max(1, c.level)) - 1] ?? 0;
+/** Trucos de la clase (sin contar los de la especie o las dotes). El Taumaturgo y el Mago de la Orden primigenia suman uno. */
 export const cantripsMax = (c: Character) => {
+  // Caballero y Embaucador arcanos: 2, y 3 desde nivel 10 (al Embaucador se le suma aparte Mano de mago).
+  if (isThird(c)) return c.level >= 10 ? 3 : 2;
   const t = CANTRIPS[c.classId];
-  return t ? t[c.level >= 10 ? 2 : c.level >= 4 ? 1 : 0] : 0;
+  if (!t) return 0;
+  return t[c.level >= 10 ? 2 : c.level >= 4 ? 1 : 0] + (classOptionOf(c.classId, c.classOption)?.extraCantrips ?? 0);
 };
 
 /** Cuándo se puede cambiar la lista (la app no lo impide: solo lo recuerda). */
@@ -122,6 +150,8 @@ export const PREP_RULE: Partial<Record<ClassId, string>> = {
   bardo: "Al subir de nivel puedes cambiar uno de tus conjuros preparados.",
   hechicero: "Al subir de nivel puedes cambiar uno de tus conjuros preparados.",
   brujo: "Al subir de nivel puedes cambiar uno de tus conjuros preparados.",
+  guerrero: "Al subir de nivel puedes cambiar uno de tus conjuros preparados por otro de la lista del mago.",
+  picaro: "Al subir de nivel puedes cambiar uno de tus conjuros preparados por otro de la lista del mago.",
 };
 
 /** Conjuros que la clase da siempre preparados (no cuentan para el tope), con el nivel desde el que se tienen. */
@@ -147,8 +177,8 @@ const upTo = (byLevel: Record<number, string[]> | undefined, level: number) =>
   Object.entries(byLevel ?? {}).filter(([l]) => +l <= level).flatMap(([, ids]) => ids);
 
 /**
- * Siempre preparados: los de la clase, los de la subclase (automáticos según el nivel) y los que el jugador marca
- * (dotes, otras fuentes…), con su origen.
+ * Siempre preparados: los de la clase, los de la subclase (automáticos según el nivel), los de la especie, las dotes
+ * y la opción de clase (lib/grants.ts) y los que el jugador marca (otras fuentes), con su origen.
  */
 export function alwaysPrepared(c: Character): { id: string; source: string }[] {
   const fromClass = (CLASS_ALWAYS[c.classId] ?? []).filter((x) => c.level >= x.level).map(({ id, source }) => ({ id, source }));
@@ -158,6 +188,7 @@ export function alwaysPrepared(c: Character): { id: string; source: string }[] {
       if (!fromClass.some((x) => x.id === id)) fromClass.push({ id, source: sub.source });
     }
   }
+  for (const g of grantedSpells(c)) if (!fromClass.some((x) => x.id === g.id)) fromClass.push({ id: g.id, source: g.source });
   const marked = (c.spells.always ?? []).filter((id) => !fromClass.some((x) => x.id === id)).map((id) => ({ id, source: "Marcado por ti" }));
   return [...fromClass, ...marked];
 }
@@ -180,7 +211,8 @@ export const preparedCount = (c: Character) => c.spells.prepared.filter((id) => 
  * hasta el nivel de slot más alto que tiene. Los conjuros propios conocidos también cuentan.
  */
 export function preparableSpells(c: Character, maxLevel: number): Spell[] {
-  const fromList = c.classId === "mago" ? [] : spellsForClass(c.classId).filter((s) => s.level >= 1 && s.level <= maxLevel);
+  const list = casting(c)?.list;
+  const fromList = c.classId === "mago" || !list ? [] : spellsForClass(list).filter((s) => s.level >= 1 && s.level <= maxLevel);
   const fromKnown = c.spells.known.map((id) => lookupSpell(c, id)).filter((s): s is Spell => !!s && s.level >= 1);
   const always = alwaysPrepared(c).map((x) => lookupSpell(c, x.id)).filter((s): s is Spell => !!s);
   const byId = new Map([...fromList, ...fromKnown, ...always].map((s) => [s.id, s]));

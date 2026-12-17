@@ -1,6 +1,6 @@
 import { txt, type PanelSpec } from "../data/classes";
 import { fmt, spellAttack, spellSaveDC } from "../lib/calc";
-import { SPELL_ABILITY } from "../lib/resources";
+import { spellAbility } from "../lib/spells";
 import type { Character } from "../types/character";
 import { Gems, Label, Pips, Tile } from "../components/ui/Primitives";
 import { useStore } from "../state/store";
@@ -29,7 +29,7 @@ export function ClassPanel({ spec, c }: { spec: PanelSpec; c: Character }) {
   }
   if (spec.kind === "slots") {
     const slots = Object.entries(c.resources).filter(([k]) => k.startsWith("slot"));
-    const ability = SPELL_ABILITY[c.classId];
+    const ability = spellAbility(c);
     return (
       <Tile>
         <div className="row between">

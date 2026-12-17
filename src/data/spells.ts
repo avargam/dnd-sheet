@@ -1,7 +1,7 @@
 import type { Spell } from "../types/spells";
 import type { ClassId } from "../types/character";
 import { SRD_SPELLS, SRD_SPELL_CLASSES } from "./spellsSrd";
-import { PHB_SPELLS, PHB_SPELL_CLASSES } from "./spellsPhb";
+import { PHB_SPELLS, PHB_SPELL_CLASSES, SRD_STAT_BLOCKS } from "./spellsPhb";
 
 /**
  * Conjuros (reglas 2024 / SRD 5.2, CC-BY-4.0). Textos parafraseados y resumidos; la mecánica
@@ -157,7 +157,12 @@ const HAND_SPELLS: Spell[] = [
 ];
 
 /** Catálogo completo: los escritos a mano, los 301 restantes del SRD 5.2 y los del Manual del Jugador 2024 que no están en él. */
-export const SPELLS: Spell[] = [...HAND_SPELLS, ...SRD_SPELLS, ...PHB_SPELLS];
+export const SPELLS: Spell[] = [
+  ...HAND_SPELLS,
+  // Las invocaciones del SRD llevan al final el perfil de su criatura, que el texto generado no trae.
+  ...SRD_SPELLS.map((s) => (SRD_STAT_BLOCKS[s.id] ? { ...s, text: `${s.text}\n\n${SRD_STAT_BLOCKS[s.id]}` } : s)),
+  ...PHB_SPELLS,
+];
 export const SPELLS_BY_ID: Record<string, Spell> = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 
 /** Listas de conjuros de clase (2024): las del SRD 5.2 y las del Manual para los que no están en él (Látigo de espinas incluido). */

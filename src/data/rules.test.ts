@@ -43,4 +43,13 @@ describe("reglas", () => {
     expect(attacksPerAction({ ...base, classId: "paladin", level: 11 })).toBe(2);
     expect(attacksPerAction({ ...base, classId: "mago", level: 20 })).toBe(1);
   });
+  it("reglas generales: entorno, magia y las de daño y muerte", () => {
+    const ids = RULES.map((r) => r.id);
+    for (const id of ["luz", "oscurecido", "sentidos", "terreno-dificil", "trepar-nadar", "tamano", "rituales", "componentes", "areas", "un-conjuro-por-turno",
+      "resistencia", "hp-temporales", "dano-masivo", "dejar-inconsciente", "sorpresa", "inspiracion-heroica", "ataque-sin-armas", "combate-montado", "combate-bajo-el-agua"]) {
+      expect(ids, id).toContain(id);
+    }
+    expect(RULES.filter((r) => r.category === "entorno").length).toBeGreaterThanOrEqual(6);
+    expect(RULES.filter((r) => r.category === "magia").length).toBeGreaterThanOrEqual(4);
+  });
 });

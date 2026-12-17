@@ -1,16 +1,36 @@
+import { useState, type ReactNode } from "react";
 import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
 import { focusDC, techniquesFor, unarmedAttack, unarmedDamage, type FocusTechnique } from "../../data/focus";
 import { fmt } from "../../lib/calc";
 import { canUseFocus, spendFocus } from "../../lib/focus";
 import { martialArtsDie } from "../../lib/resources";
+import { knownSpells } from "../../lib/spells";
 import { useStore } from "../../state/store";
+import { SpellsScreen } from "./SpellsScreen";
+
+/**
+ * Pestaña del monje: Enfoque y, si tiene conjuros (de su especie, una dote, su subclase o añadidos a mano), Conjuros.
+ */
+export function MonkTab() {
+  const { active: c } = useStore();
+  const [view, setView] = useState<"enfoque" | "conjuros">("enfoque");
+  if (knownSpells(c).length === 0) return <FocusScreen />;
+  const tabs = (
+    <div className="seg-tabs" role="tablist" aria-label="Enfoque o conjuros">
+      {(["enfoque", "conjuros"] as const).map((v) => (
+        <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>{v === "enfoque" ? "Enfoque" : "Conjuros"}</button>
+      ))}
+    </div>
+  );
+  return view === "enfoque" ? <FocusScreen tabs={tabs} /> : <SpellsScreen tabs={tabs} />;
+}
 
 /**
  * Enfoque — la pestaña Conjuros del monje. Refs: docs/design-refs/screens/BarajaMonjeRafaga.dc.html, BarajaMonjeViento.dc.html
  * Misma baraja que los conjuros, con las técnicas que gastan puntos de enfoque.
  */
-export function FocusScreen() {
+export function FocusScreen({ tabs }: { tabs?: ReactNode } = {}) {
   const { active: c } = useStore();
   const focus = c.resources.enfoque;
   const list = techniquesFor(c);
@@ -18,6 +38,7 @@ export function FocusScreen() {
   return (
     <div className="screen">
       <header className="screen-header"><h1>Enfoque</h1></header>
+      {tabs}
 
       <Tile className="spell-summary">
         <div className="row between">

@@ -398,3 +398,63 @@ ${abilities("13 (+1)", "16 (+3)", "15 (+2)", "10 (+0)", "10 (+0)", "16 (+3)")}
   "telepatia": { name: "Telepathy", school: "Divination", time: "Action", range: "Unlimited", components: "V, S, M (a pair of linked silver rings)", duration: "24 hours",
     text: "You create a telepathic link between yourself and a willing creature with which you are familiar. The creature can be anywhere on the same plane of existence as you. The spell ends if you or the target are no longer on the same plane.\n\nUntil the spell ends, you and the target can instantly share words, images, sounds, and other sensory messages with each other through the link, and the target recognizes you as the creature it is communicating with. The spell enables a creature to understand the meaning of your words and any sensory messages you send to it." },
 };
+
+/** Perfiles de las invocaciones del SRD que su texto generado (spellsEn.ts) no trae: se añaden al final de su texto. */
+export const SRD_STAT_BLOCKS_EN: Record<string, string> = {
+  "insecto-gigante": `**Giant Insect**
+
+*Large Beast, Unaligned*
+
+- **AC** 11 + the spell's level
+- **HP** 30 + 10 for each spell level
+- **Speed** 40 ft., Climb 40 ft., Fly 40 ft. (Wasp only)
+
+${abilities("17 (+3)", "13 (+1)", "15 (+2)", "4 (−3)", "14 (+2)", "3 (−4)")}
+
+- **Senses** Darkvision 60 ft., Passive Perception 12
+- **Languages** Understands the languages you know
+- **CR** None (XP 0; PB equals your Proficiency Bonus)
+
+**Traits**
+
+**Spider Climb.** The insect can climb difficult surfaces, including along ceilings, without needing to make an ability check.
+
+**Actions**
+
+**Multiattack.** The insect makes a number of attacks equal to half this spell's level (round down).
+
+**Poison Jab.** *Melee Attack Roll:* Bonus equals your spell attack modifier, reach 10 ft. *Hit:* 1d6 + 3 plus the spell's level Piercing damage plus 1d4 Poison damage.
+
+**Web Bolt (Spider Only).** *Ranged Attack Roll:* Bonus equals your spell attack modifier, range 60 ft. *Hit:* 1d10 + 3 plus the spell's level Bludgeoning damage, and the target's Speed is reduced to 0 until the start of the insect's next turn.
+
+**Bonus Actions**
+
+**Venomous Spew (Centipede Only).** *Constitution Saving Throw:* Your spell save DC, one creature the insect can see within 10 feet. *Failure:* The target has the Poisoned condition until the start of the insect's next turn.`,
+  "invocar-dragon": `**Draconic Spirit**
+
+*Large Dragon, Neutral*
+
+- **AC** 14 + the spell's level
+- **HP** 50 + 10 for each spell level above 5
+- **Speed** 30 ft., Fly 60 ft., Swim 30 ft.
+
+${abilities("19 (+4)", "14 (+2)", "17 (+3)", "10 (+0)", "14 (+2)", "14 (+2)")}
+
+- **Resistances** Acid, Cold, Fire, Lightning, Poison
+- **Immunities** Charmed, Frightened, Poisoned
+- **Senses** Blindsight 30 ft., Darkvision 60 ft., Passive Perception 12
+- **Languages** Draconic, understands the languages you know
+- **CR** None (XP 0; PB equals your Proficiency Bonus)
+
+**Traits**
+
+**Shared Resistances.** When you summon the spirit, choose one of its Resistances. You have Resistance to the chosen damage type until the spell ends.
+
+**Actions**
+
+**Multiattack.** The spirit makes a number of Rend attacks equal to half the spell's level (round down), and it uses Breath Weapon.
+
+**Rend.** *Melee Attack Roll:* Bonus equals your spell attack modifier, reach 10 feet. *Hit:* 1d6 + 4 + the spell's level Piercing damage.
+
+**Breath Weapon.** *Dexterity Saving Throw:* DC equals your spell save DC, each creature in a 30-foot Cone. *Failure:* 2d6 damage of a type this spirit has Resistance to (your choice when you cast the spell). *Success:* Half damage.`,
+};

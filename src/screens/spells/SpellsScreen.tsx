@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
 import { fmt, spellAttack, spellSaveDC } from "../../lib/calc";
-import { knownSpells, isPrepared, lookupSpell, ord, preparedCount, preparedMax, spellAbility } from "../../lib/spells";
+import { castingAbility, knownSpells, isPrepared, lookupSpell, ord, preparedCount, preparedMax, spellAbility } from "../../lib/spells";
 import { PrepareSheet } from "./PrepareSheet";
 import { useStore } from "../../state/store";
 import { SpellCard } from "./SpellCard";
@@ -14,9 +14,11 @@ type Filter = "preparados" | "todos" | number;
  * Arriba, DC/ataque y slots; filtros por nivel; tarjetas que se deslizan en horizontal.
  * Lanzar solo gasta el slot y marca la parte del turno: la app no tira dados ni usa datos de rivales.
  */
-export function SpellsScreen() {
+export function SpellsScreen({ tabs }: { tabs?: ReactNode } = {}) {
   const { active: c, update } = useStore();
-  const ability = spellAbility(c);
+  // Sin lanzamiento de clase, la pestaña sigue sirviendo para los conjuros de la especie o de una dote.
+  const ability = castingAbility(c);
+  const classCaster = !!spellAbility(c);
   const [filter, setFilter] = useState<Filter>("preparados");
   const [preparing, setPreparing] = useState(false);
 
@@ -28,7 +30,8 @@ export function SpellsScreen() {
     return (
       <div className="screen">
         <header className="screen-header"><h1>Conjuros</h1></header>
-        <Tile><p className="hint" style={{ margin: 0 }}>Tu clase no lanza conjuros.</p></Tile>
+        {tabs}
+        <Tile><p className="hint" style={{ margin: 0 }}>Tu clase no lanza conjuros. Si tu especie o una dote te dan alguno, aparecerá aquí.</p></Tile>
       </div>
     );
   }
@@ -47,17 +50,18 @@ export function SpellsScreen() {
           </button>
         )}
       </header>
+      {tabs}
 
       <Tile className="spell-summary">
         <div className="row between">
-          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : "Slots"}</span>
+          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : classCaster ? "Slots" : `De tu origen · ${ability}`}</span>
           <span className="row" style={{ gap: 6 }}>
             <span className="chip num">DC {spellSaveDC(c, ability)}</span>
             <span className="chip num">ATK {fmt(spellAttack(c, ability))}</span>
           </span>
         </div>
         <div className="slot-row">
-          {slots.length === 0 && <span className="hint">Sin slots a este nivel.</span>}
+          {slots.length === 0 && <span className="hint">{classCaster ? "Sin slots a este nivel." : c.resources.enfoque ? "Sin slots: los de nivel 1+ se lanzan con sus usos gratis o con enfoque." : "Sin slots: los de nivel 1+ se lanzan con sus usos gratis."}</span>}
           {slots.map(([k, r]) => (
             <span key={k} className="row" style={{ gap: 2 }} aria-label={`${k === "pacto" ? "Pacto" : ord(+k.slice(4))}: ${r.current} de ${r.max}`}>
               <span className="slot-lvl">{k === "pacto" ? "Pacto" : ord(+k.slice(4))}</span>
