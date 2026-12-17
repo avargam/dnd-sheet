@@ -1,4 +1,5 @@
 import type { Character } from "../types/character";
+import { rechargeItems } from "./items";
 import { resourceLabel, resourceRules } from "./resources";
 
 export type RestKind = "short" | "long";
@@ -18,14 +19,23 @@ function restoredResources(c: Character, kind: RestKind): Character["resources"]
   return out;
 }
 
-/** Descanso corto: recupera recursos de descanso corto. Los HP se recuperan gastando dados de golpe (spendHitDie). */
-export const shortRest = (c: Character): Character => ({ ...c, resources: restoredResources(c, "short"), turn: FRESH_TURN });
+/**
+ * Descanso corto: recupera recursos y cargas de descanso corto. Los HP se recuperan gastando dados de golpe (spendHitDie).
+ * `rolled`: cargas que el jugador tiró para los objetos que recuperan con dados (ver rollRecharges).
+ */
+export const shortRest = (c: Character, rolled?: Record<string, number>): Character => ({
+  ...c,
+  resources: restoredResources(c, "short"),
+  inventory: rechargeItems(c.inventory, "short", rolled),
+  turn: FRESH_TURN,
+});
 
-/** Descanso largo: HP al máximo, sin HP temporales, todos los recursos y salvaciones contra muerte reiniciadas. */
-export const longRest = (c: Character): Character => ({
+/** Descanso largo: HP al máximo, sin HP temporales, todos los recursos, cargas de objetos y salvaciones contra muerte reiniciadas. */
+export const longRest = (c: Character, rolled?: Record<string, number>): Character => ({
   ...c,
   hp: { ...c.hp, current: c.hp.max, temp: 0 },
   resources: restoredResources(c, "long"),
+  inventory: rechargeItems(c.inventory, "long", rolled),
   deathSaves: { successes: 0, failures: 0 },
   turn: FRESH_TURN,
 });
@@ -44,5 +54,11 @@ export function restPreview(c: Character, kind: RestKind) {
     .filter(([k, r]) => r.current !== c.resources[k].current)
     .map(([k, r]) => ({ key: k, label: resourceLabel(k), from: c.resources[k].current, to: r.current, max: r.max }));
   if (after.hp.current !== c.hp.current) changes.unshift({ key: "hp", label: "Puntos de golpe", from: c.hp.current, to: after.hp.current, max: c.hp.max });
+  // Cargas de objetos que se recuperan sin tirar (las que van con dados se anotan aparte en el diálogo).
+  for (const it of after.inventory.items) {
+    const before = c.inventory.items.find((x) => x.id === it.id)?.charges;
+    if (it.charges && before && it.charges.current !== before.current)
+      changes.push({ key: `item:${it.id}`, label: it.name, from: before.current, to: it.charges.current, max: it.charges.max });
+  }
   return changes;
 }

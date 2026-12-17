@@ -35,10 +35,11 @@
 
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).
-- [ ] Recargar las cargas de los objetos al descansar (hoy se ajustan a mano).
-- [ ] Completar el modelo de objetos: armas (daño, propiedades, competencia) y armaduras (CA, tipo). Hoy un objeto solo guarda nombre, texto, peso, cargas y sintonía, y la hoja no tiene ataques.
-- [ ] Agregar, editar y quitar objetos desde la app, incluidos objetos personalizados.
-- [ ] Compendio de objetos (equipo y objetos mágicos del SRD 5.2), desde donde se agregan al inventario.
+- [x] Recargar las cargas de los objetos al descansar (con tirada, se anota lo que sale).
+- [x] Completar el modelo de objetos: armas (daño, propiedades, maestría, competencia) y armaduras (AC, tipo), con ataques en la hoja y AC sugerida en el editor.
+- [x] Agregar, editar y quitar objetos desde la app, incluidos objetos personalizados.
+- [x] Compendio de objetos (equipo y objetos mágicos del SRD 5.2), desde donde se agregan al inventario.
+- [ ] Resúmenes en español de los objetos mágicos (hoy llevan nombre y datos en español y la descripción original en inglés).
 
 ## 4. Reglas
 - [x] Categorías, detalle, más reglas (agarrar, empujar, estados…) con cálculo sobre los stats.

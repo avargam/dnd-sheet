@@ -13,6 +13,7 @@ import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp } from "../lib/hp";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
+import { attacks } from "../lib/attacks";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -122,6 +123,8 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         </div>
       </div>
 
+      <AttacksTile />
+
       <div className="row between" style={{ marginTop: 4 }}>
         <Label>Turno</Label>
         <button className="text-btn" disabled={!anyUsed} onClick={newTurn}>Nuevo turno</button>
@@ -141,5 +144,29 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       {showTraits && <TraitsPanel c={c} />}
       {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
     </div>
+  );
+}
+
+/** Ataques con las armas equipadas: bono de ataque y daño ya calculados (la app no tira dados). Se equipan en Objetos. */
+function AttacksTile() {
+  const { active: c } = useStore();
+  const list = attacks(c);
+  if (!list.length) return null;
+  return (
+    <Tile className="attacks">
+      <Label>Ataques</Label>
+      {list.map((a) => (
+        <div key={a.id} className="attack-row">
+          <span className="attack-name">
+            {a.name}
+            <small>
+              {a.ability}{a.proficient ? "" : " · sin competencia"}{a.range ? ` · ${a.range} ft` : ""}{a.mastery ? ` · ${a.mastery}` : ""}
+            </small>
+          </span>
+          <b className="num attack-hit" aria-label={`ataque ${fmt(a.toHit)}`}>{fmt(a.toHit)}</b>
+          <span className="attack-dmg">{a.damage}{a.twoHanded && <small>{a.twoHanded} a dos manos</small>}</span>
+        </div>
+      ))}
+    </Tile>
   );
 }

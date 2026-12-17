@@ -38,7 +38,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
         tags: ["Objeto mágico", "Raro", "Requiere sintonía"], text: "Tienes resistencia a un tipo de daño, determinado por la gema engarzada en el anillo (fuego, en este caso).",
       },
       {
-        id: "varita-proyectiles", name: "Varita de proyectiles mágicos", icon: "wand", category: "equipo", control: "charges", charges: { current: 5, max: 7, recharge: "1d6+1" }, weight: 1, use: "action",
+        id: "varita-proyectiles", name: "Varita de proyectiles mágicos", icon: "wand", category: "equipo", control: "charges", charges: { current: 5, max: 7, recharge: "1d6+1", reset: "dawn" }, weight: 1, use: "action",
         tags: ["Objeto mágico", "Poco común", "Acción"],
         text: "La varita guarda 7 cargas. Como acción, gastas 1 carga o más para lanzar Proyectil mágico: 1 carga equivale a un slot de nivel 1 y cada carga adicional sube el nivel en uno. Al amanecer recupera 1d6 + 1 cargas; si gastas la última, tira 1d20: con un 1 se desmorona.",
       },
@@ -94,7 +94,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
   guerrero: {
     coins: coins(64, 12, 0),
     items: [
-      weapon("espada-larga", "Espada larga", "sword", "1d8 cortante, versátil (1d10). Maestría: Hender.", 3),
+      weapon("espada-larga", "Espada larga", "sword", "1d8 cortante, versátil (1d10). Maestría: Socavar.", 3),
       weapon("arco-largo", "Arco largo", "bow", "1d8 perforante; munición (150/600 ft), pesado, a dos manos. Maestría: Lentificar.", 2),
       armor("cota-mallas", "Cota de mallas", "armor", "Armadura pesada: AC 16. STR 13 mínima. Desventaja en Sigilo.", 55),
       { ...gear("flechas", "Flechas", "bow", "Munición para el arco largo.", 0.05), category: "consumibles", control: "counter", quantity: 20 },
@@ -150,7 +150,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
       gear("cristal", "Cristal arcano", "gem", "Canalizador arcano para tus conjuros de hechicero.", 1),
       healingPotion(1),
       {
-        id: "varita-secretos", name: "Varita de secretos", icon: "wand", category: "equipo", control: "charges", charges: { current: 3, max: 3, recharge: "1d3" }, weight: 1, use: "action",
+        id: "varita-secretos", name: "Varita de secretos", icon: "wand", category: "equipo", control: "charges", charges: { current: 3, max: 3, recharge: "1d3", reset: "dawn" }, weight: 1, use: "action",
         tags: ["Objeto mágico", "Poco común", "Acción"], text: "Tiene 3 cargas. Como acción, gastas 1 para saber si hay puertas secretas o trampas a 30 ft. Recupera 1d3 cargas al amanecer.",
       },
     ],

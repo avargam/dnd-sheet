@@ -211,7 +211,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 
 /* Objetos */
 .chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--gold-border); color: var(--ink); background: var(--container-strong); }
-.chips-scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+.chips-scroll { display: flex; flex: none; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
 .chip-filter { flex: none; min-height: var(--touch); padding: 0 16px; border-radius: 999px; border: 1px solid var(--gold-border); background: var(--container); font-weight: 700; font-size: 13px; }
 .chip-filter[aria-pressed="true"] { background: var(--lapis); color: var(--on-lapis); border-color: var(--accent-border); }
 .item-icon { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gold-border); color: var(--lapis-text); background: var(--container-strong); }
@@ -437,11 +437,15 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 
 /* Reglas › Conjuros y Orígenes (compendio) */
 .seg-tabs.three { grid-template-columns: repeat(3, 1fr); }
+.seg-tabs.four { grid-template-columns: repeat(4, 1fr); }
+.seg-tabs.four button { font-size: 12px; letter-spacing: 0.02em; padding: 0 2px; }
 .compendium-list { gap: 4px; }
 .compendium-row { flex-direction: row; align-items: center; gap: 6px; padding: 0 8px 0 0; }
 .compendium-pick { flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; border: 0; background: none; text-align: left; }
 .compendium-name { font-weight: 700; font-size: 14px; }
 .compendium-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.compendium-row > .item-icon:first-child { margin-left: 8px; flex: none; }
+.compendium-act.add { min-width: 44px; font-size: 18px; }
 .compendium-act { flex: none; min-height: 36px; padding: 0 10px; font-size: 12px; }
 .spell-detail { display: flex; flex-direction: column; gap: 8px; }
 .spell-detail .rule-summary { margin: 0; line-height: 1.5; }
@@ -467,3 +471,19 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .split-pane .rich-table { font-size: 14px; }
 .lang-toggle { flex: none; gap: 4px; }
 .lang-toggle .chip-filter { padding: 0 12px; }
+
+/* Ataques de la hoja: nombre · bono · daño */
+.attacks { gap: 4px; }
+.attack-row { display: grid; grid-template-columns: 1fr auto minmax(96px, auto); align-items: center; gap: 10px; padding: 4px 0; border-top: 1px solid var(--gold-border); font-size: 14px; }
+.attack-row:first-of-type { border-top: 0; }
+.attack-name { font-weight: 700; min-width: 0; }
+.attack-name small, .attack-dmg small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
+.attack-hit { font-size: 18px; color: var(--lapis); }
+.attack-dmg { text-align: right; font-weight: 600; }
+
+/* Formulario de objeto: rejilla de iconos */
+.icon-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.icon-choice { min-height: var(--touch); display: grid; place-items: center; border: 1px solid var(--gold-border); border-radius: var(--radius); background: var(--container); }
+.icon-choice[aria-checked="true"] { background: var(--lapis); border-color: var(--accent-border); color: var(--on-lapis); }
+.icon-choice:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.item-text { margin: 0; font-size: 14px; line-height: 1.5; }

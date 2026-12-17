@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyItemUse, attunedCount, canAttune, carryingCapacity, spendOne, totalWeight } from "./items";
+import { applyItemUse, attunedCount, canAttune, carryingCapacity, rechargeItems, rollRecharges, spendOne, totalWeight } from "./items";
+import type { Item } from "../types/items";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 
 const mago = SAMPLE_CHARACTERS.find((c) => c.id === "mago")!;
@@ -32,5 +33,26 @@ describe("objetos", () => {
     expect(r.turn.bonus).toBe(true);
     const none = { ...mago, inventory: spendOne(spendOne(mago.inventory, "pocion-curacion"), "pocion-curacion") };
     expect(applyItemUse(none, "pocion-curacion")).toBe(none);
+  });
+});
+
+describe("recarga de objetos al descansar", () => {
+  const wand: Item = { id: "v", name: "Varita", icon: "wand", category: "equipo", control: "charges", text: "", charges: { current: 2, max: 7, recharge: "1d6+1", reset: "dawn" } };
+  const ring: Item = { id: "a", name: "Anillo", icon: "ring", category: "equipo", control: "charges", text: "", charges: { current: 0, max: 3, reset: "long" } };
+  const cloak: Item = { id: "c", name: "Capa", icon: "cloak", category: "equipo", control: "charges", text: "", charges: { current: 0, max: 1, reset: "short" } };
+  const inv = { coins: { po: 0, pp: 0, pc: 0 }, items: [wand, ring, cloak] };
+  const cur = (i: typeof inv, id: string) => i.items.find((x) => x.id === id)!.charges!.current;
+
+  it("corto: solo las de descanso corto; largo: todas, y las de tirada suman lo anotado sin pasar del máximo", () => {
+    const short = rechargeItems(inv, "short");
+    expect([cur(short, "v"), cur(short, "a"), cur(short, "c")]).toEqual([2, 0, 1]);
+    const long = rechargeItems(inv, "long", { v: 9 });
+    expect([cur(long, "v"), cur(long, "a"), cur(long, "c")]).toEqual([7, 3, 1]);
+    expect(cur(rechargeItems(inv, "long"), "v")).toBe(2); // sin anotar la tirada, no recupera
+  });
+
+  it("pide la tirada solo de los objetos con dados que no están llenos", () => {
+    expect(rollRecharges(inv, "long").map((x) => x.id)).toEqual(["v"]);
+    expect(rollRecharges(inv, "short")).toEqual([]);
   });
 });

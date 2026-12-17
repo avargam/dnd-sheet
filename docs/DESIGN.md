@@ -82,17 +82,22 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Control según tipo: interruptor (equipable), contador (consumible), gemas de cargas (objetos con cargas).
 - El peso y la sintonía (gema junto al nombre) y las cargas se ven en la lista.
 - Refs: `ObjetosListaV2`, `ObjetosModalCapa`, `ObjetosModalPocion`, `ObjetosModalVarita`.
+- Arriba, **Compendio** (el mismo de Reglas, en una hoja) y **+ Nuevo** (objeto propio). El detalle termina en **Editar o quitar**, que abre el mismo formulario.
+- Armas y armaduras guardan sus datos (daño, propiedades, maestría; AC y tipo). El detalle de un arma muestra tu ataque y daño; el de una armadura, la AC que darías con ella. Los inventarios guardados antes toman esos datos del SRD por nombre.
+- **Ataques** en la hoja: las armas equipadas con su bono de ataque (característica según el arma, competencia según las de la clase, bono mágico) y su daño. La AC de la hoja se sigue editando a mano; el editor ofrece la de la armadura equipada como sugerencia (no cuenta rasgos como Defensa sin armadura).
+- **Cargas**: se recuperan al descansar según el objeto (descanso corto, largo o al amanecer; el largo incluye el amanecer). Si la recarga es una tirada («1d6+1»), el diálogo de descanso pide anotar cuántas recupera: la app no tira dados.
 
 ## Reglas (aprobado: buscador + categorías, opción A)
 Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir una regla se ven CD y bonos calculados con los stats del personaje y el botón para marcar la acción. Ref: `ReglasBuscador`.
 ### Compendios (aprobado: artboard «Reglas › Compendio de conjuros»)
-- La pestaña se divide en **Reglas**, **Conjuros** y **Orígenes**.
+- La pestaña se divide en **Reglas**, **Conjuros**, **Objetos** y **Orígenes**.
 - Conjuros: los 339 del SRD 5.2 más los propios del personaje, con búsqueda (nombre y texto) y filtros por clase (la del personaje por defecto), nivel, ritual y concentración. La ficha permite aprender un truco, añadir al libro del mago o preparar. En tablet, lista y ficha lado a lado.
 - Idioma: botones **ES / EN** junto al buscador (se recuerda). En inglés se ve el texto original del SRD (`src/data/spellsEn.ts`, generado, cargado aparte la primera vez); el buscador encuentra en ambos idiomas. Los conjuros propios y los que no son del SRD se ven en español.
 - La ficha muestra la **escena 3D del área** (la misma de las tarjetas) cuando el conjuro tiene área.
 - **Conjuro propio**: formulario para conjuros caseros o de libros fuera del SRD. Se guardan en el personaje (`customSpells`) y se exportan con él.
+- Objetos: **Equipo** (180 del SRD: armas, armaduras, equipo de aventura, herramientas, paquetes; nombre y resumen en español) y **Objetos mágicos** (240, con sus variantes agrupadas: Arma +1 de cada arma, Cinturón de fuerza de gigante de cada tipo…; nombre, tipo, rareza y sintonía en español y la descripción original en inglés). Desde la ficha se agregan al inventario; si hay variantes, se elige una. Monturas y vehículos no se incluyen.
 - Orígenes: trasfondos, especies con sus rasgos y dotes de origen (solo lectura).
-- Datos: `src/data/spellsSrd.ts` y `src/data/spellsEn.ts` se generan con `scripts/srd/gen.py` (mecánica y texto en inglés desde la API de Open5e, textos en español en `scripts/srd/es-*.json`). Los conjuros escritos a mano en `src/data/spells.ts` tienen prioridad.
+- Datos: `src/data/spellsSrd.ts` y `src/data/spellsEn.ts` se generan con `scripts/srd/gen.py` (mecánica y texto en inglés desde la API de Open5e, textos en español en `scripts/srd/es-*.json`). Los conjuros escritos a mano en `src/data/spells.ts` tienen prioridad. Los objetos, en `src/data/itemsSrd.ts` y `src/data/magicItemsSrd.ts` (este se carga aparte), con `scripts/srd/gen_items.py` (nombres y resúmenes en `scripts/srd/es-items.json` y `es-magic.json`).
 
 ## Dados (aprobado: bandeja con selector, opción A)
 - Selección múltiple de tipos (d4, d6, d8, d10, d12, d20, d100), máximo 12 dados en mesa.
