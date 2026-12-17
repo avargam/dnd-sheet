@@ -1,3 +1,4 @@
+import { RichText } from "../components/RichText";
 import { Label, Tile } from "../components/ui/Primitives";
 import { SPECIES_INFO, backgroundOf, featText } from "../data/origins";
 import type { Character } from "../types/character";
@@ -39,7 +40,7 @@ export function TraitsPanel({ c }: { c: Character }) {
       <Tile className="traits-tile">
         <Label>Dotes</Label>
         {c.feats.length
-          ? c.feats.map((f) => <div key={f} className="trait"><b>{f}{bg?.feat === f ? " · de origen" : ""}</b>{featText(f) && <span>{featText(f)}</span>}</div>)
+          ? c.feats.map((f) => <div key={f} className="trait"><b>{f}{bg?.feat === f ? " · de origen" : ""}</b>{featText(f) && <RichText text={featText(f)!} className="feature-text" />}</div>)
           : <span className="hint">Sin dotes. Se agregan en el editor.</span>}
       </Tile>
 

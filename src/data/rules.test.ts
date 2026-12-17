@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RULES, attacksPerAction } from "./rules";
 import { SAMPLE_CHARACTERS } from "./sampleCharacters";
 import { grappleDC } from "../lib/calc";
+import { SRD_GEAR } from "./itemsSrd";
 
 describe("reglas", () => {
   it("ids únicos", () => {
@@ -24,6 +25,16 @@ describe("reglas", () => {
 
   it("están las 15 condiciones de 2024", () => {
     expect(RULES.filter((r) => r.category === "condiciones")).toHaveLength(15);
+  });
+
+  it("cada maestría y propiedad de las armas del SRD tiene su regla en Armas", () => {
+    const titles = RULES.filter((r) => r.category === "armas").map((r) => r.title);
+    const has = (name: string) => titles.some((t) => t.startsWith(`${name} (`));
+    for (const g of SRD_GEAR) {
+      if (!g.weapon) continue;
+      if (g.weapon.mastery) expect(has(g.weapon.mastery), `${g.key}: ${g.weapon.mastery}`).toBe(true);
+      for (const p of g.weapon.properties) expect(has(p.replace(/\s*\(.*$/, "")), `${g.key}: ${p}`).toBe(true);
+    }
   });
 
   it("Ataque adicional según clase y nivel", () => {

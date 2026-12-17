@@ -1,4 +1,5 @@
 import type { AbilityKey, ClassId, SkillName } from "../types/character";
+import { featOf } from "./feats";
 
 /** Subclases del Manual del Jugador 2024. Se eligen a nivel 3. */
 export const SUBCLASSES: Record<ClassId, string[]> = {
@@ -71,20 +72,8 @@ export const BACKGROUNDS: Background[] = [
 ];
 export const backgroundOf = (name: string) => BACKGROUNDS.find((b) => b.name === name);
 
-/** Dotes de origen y qué hacen, en corto. «Iniciado en la magia (Mago)» usa el texto de «Iniciado en la magia». */
-export const ORIGIN_FEATS: Record<string, string> = {
-  "Alerta": "Sumas tu bonificador de competencia a la iniciativa y puedes intercambiarla con un aliado al tirarla.",
-  "Afortunado": "Tienes tantos puntos de suerte como tu bonificador de competencia: gastas uno para tener ventaja en una tirada d20 o desventaja en un ataque contra ti. Se recuperan con un descanso largo.",
-  "Artesano": "Competencia con tres herramientas de artesano, 20 % de descuento en objetos no mágicos y fabricas rápido.",
-  "Atacante salvaje": "Una vez por turno, al acertar con un arma, tiras dos veces los dados de daño y usas el mejor.",
-  "Bravucón de taberna": "Tu golpe sin armas hace 1d4 + STR, repites los 1 de daño sin armas, mejoras al improvisar y puedes empujar 5 ft una vez por turno.",
-  "Curandero": "Con un equipo de curandero estabilizas y curas (gastando un dado de golpe del herido); repites los 1 al curar.",
-  "Duro": "Tus HP máximos aumentan en 2 por cada nivel de personaje.",
-  "Hábil": "Competencia en tres habilidades o herramientas a elección. Se puede tomar varias veces.",
-  "Iniciado en la magia": "Aprendes dos trucos y un conjuro de nivel 1 de la lista de clérigo, druida o mago. Ese conjuro está siempre preparado y lo lanzas gratis una vez por descanso largo.",
-  "Músico": "Competencia con tres instrumentos. Tras un descanso, das Inspiración heroica a tantos aliados como tu bonificador de competencia.",
-};
-export const featText = (feat: string) => ORIGIN_FEATS[feat] ?? ORIGIN_FEATS[feat.replace(/\s*\(.*\)$/, "")];
+/** Resumen de una dote por nombre (data/feats.ts). «Iniciado en la magia (Mago)» usa el de «Iniciado en la magia». */
+export const featText = (feat: string) => featOf(feat)?.text;
 
 export interface SpeciesInfo { size: string; speed: number; traits: { name: string; text: string }[] }
 const DV = (ft: number) => ({ name: "Visión en la oscuridad", text: `Ves en la penumbra a ${ft} ft como con luz brillante, y en la oscuridad como en penumbra (sin colores).` });

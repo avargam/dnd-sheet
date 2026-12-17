@@ -1,8 +1,9 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
 import {
-  ARMOR_OPTIONS, BACKGROUNDS, ORIGIN_FEATS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf,
+  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf,
 } from "../../data/origins";
+import { FEATS, FEAT_CATEGORIES } from "../../data/feats";
 import type { Character } from "../../types/character";
 
 const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
@@ -33,6 +34,44 @@ function TagPicker({ label, options, value, onChange, placeholder }: {
           <button className="btn" type="submit" disabled={!text.trim()}>Añadir</button>
         </form>
       )}
+    </div>
+  );
+}
+
+/** «Iniciado en la magia» se elige con su lista, como la da el trasfondo. */
+const featChoices = (names: string[]) =>
+  names.flatMap((n) => (n === "Iniciado en la magia" ? ["Clérigo", "Druida", "Mago"].map((l) => `${n} (${l})`) : [n]));
+
+/** Dotes elegidas como fichas (tocar para quitar) y un desplegable por categoría para añadir, más una propia. */
+function FeatPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const id = useId();
+  const [text, setText] = useState("");
+  const add = (name: string) => {
+    const t = name.trim();
+    if (t && !value.some((v) => v.toLowerCase() === t.toLowerCase())) onChange([...value, t]);
+  };
+  return (
+    <div className="field-wrap">
+      <span className="label" id={id}>Dotes</span>
+      {value.length > 0 && (
+        <div className="tag-pick" role="group" aria-labelledby={id}>
+          {value.map((f) => (
+            <button key={f} className="chip-filter" aria-pressed onClick={() => onChange(value.filter((x) => x !== f))} aria-label={`Quitar ${f}`}>{f} ×</button>
+          ))}
+        </div>
+      )}
+      <select className="field" value="" onChange={(e) => add(e.target.value)} aria-label="Añadir una dote">
+        <option value="">Añadir dote…</option>
+        {FEAT_CATEGORIES.map((cat) => (
+          <optgroup key={cat.id} label={cat.label}>
+            {featChoices(FEATS.filter((f) => f.category === cat.id).map((f) => f.name)).filter((n) => !value.includes(n)).map((n) => <option key={n} value={n}>{n}</option>)}
+          </optgroup>
+        ))}
+      </select>
+      <form className="tag-add" onSubmit={(e) => { e.preventDefault(); add(text); setText(""); }}>
+        <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Otra dote (de otro libro)" aria-label="Dotes: añadir otra" />
+        <button className="btn" type="submit" disabled={!text.trim()}>Añadir</button>
+      </form>
     </div>
   );
 }
@@ -81,9 +120,7 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
           <span className="hint">{species.size} · {species.speed} ft · {species.traits.map((t) => t.name).join(", ")}. Los rasgos se ven en la hoja, pestaña Rasgos.</span>
         </div>
       )}
-      <TagPicker label="Dotes" options={Object.keys(ORIGIN_FEATS).filter((f) => f !== "Iniciado en la magia").concat(
-        ["Iniciado en la magia (Clérigo)", "Iniciado en la magia (Druida)", "Iniciado en la magia (Mago)"])}
-        value={d.feats} onChange={(feats) => set({ feats })} placeholder="Otra dote (nivel 4, 8…)" />
+      <FeatPicker value={d.feats} onChange={(feats) => set({ feats })} />
       <TagPicker label="Idiomas" options={[...STANDARD_LANGUAGES, ...RARE_LANGUAGES]} value={d.languages} onChange={(languages) => set({ languages })} placeholder="Otro idioma" />
       <TagPicker label="Armaduras" options={ARMOR_OPTIONS} value={d.proficiencies.armor} onChange={(v) => setProf("armor", v)} />
       <TagPicker label="Armas" options={WEAPON_OPTIONS} value={d.proficiencies.weapons} onChange={(v) => setProf("weapons", v)} placeholder="Un arma concreta" />
