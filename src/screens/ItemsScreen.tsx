@@ -4,6 +4,7 @@ import { Glyph } from "../components/ui/Glyph";
 import { Gems, Label, Tile } from "../components/ui/Primitives";
 import { MAX_ATTUNED, attunedCount, carryingCapacity, patchItem, totalWeight } from "../lib/items";
 import { useStore } from "../state/store";
+import { untrainedNote } from "../lib/attacks";
 import type { Coins, Item, ItemCategory } from "../types/items";
 import { ItemDetail, ItemDetailBody } from "./ItemDetail";
 import { ItemForm } from "./ItemForm";
@@ -106,12 +107,16 @@ type Patch = (id: string, f: (it: Item) => Item) => void;
 
 /** Fila de una línea: icono, nombre (abre el detalle) y el control según el tipo de objeto. */
 function ItemRow({ it, onOpen, patch, current }: { it: Item; onOpen: () => void; patch: Patch; current?: boolean }) {
+  const { active: c } = useStore();
+  // Aviso al equipar un arma o armadura sin competencia (el detalle explica qué implica).
+  const untrained = it.equipped && untrainedNote(c, it);
   return (
     <Tile className={`item-row ${current ? "picked-tile" : ""}`}>
       <Glyph name={it.icon} active={it.equipped} />
       <button className="item-name" onClick={onOpen} aria-current={current ? "true" : undefined} aria-label={`${it.name}: ver detalle`}>
         <span>{it.name}</span>
         {it.control !== "counter" && (it.quantity ?? 1) > 1 && <span className="item-count digits">×{it.quantity}</span>}
+        {untrained && <span className="untrained-tag" title={untrained}>Sin competencia</span>}
         {it.attunement && <span className={`attune-gem ${it.attuned ? "on" : ""}`} title={it.attuned ? "Sintonizado" : "Requiere sintonía"} />}
       </button>
       {it.control === "toggle" && <Switch on={!!it.equipped} label={`Equipar ${it.name}`} onChange={(on) => patch(it.id, (x) => ({ ...x, equipped: on }))} />}

@@ -444,6 +444,8 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .seg-tabs.three { grid-template-columns: repeat(3, 1fr); }
 .seg-tabs.four { grid-template-columns: repeat(4, 1fr); }
 .seg-tabs.four button { font-size: 12px; letter-spacing: 0.02em; padding: 0 2px; }
+.seg-tabs.five { grid-template-columns: repeat(5, 1fr); }
+.seg-tabs.five button { font-size: 11.5px; letter-spacing: 0; padding: 0 1px; }
 .compendium-list { gap: 4px; }
 .compendium-row { flex-direction: row; align-items: center; gap: 6px; padding: 0 8px 0 0; }
 .compendium-pick { flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; border: 0; background: none; text-align: left; }
@@ -495,3 +497,18 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 
 /* Aviso de guardado (App.tsx › StorageWarning) */
 .storage-warning { position: absolute; z-index: 30; top: calc(var(--safe-top) + 8px); left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 8px 12px; border-radius: 10px; background: #F6E3D6; color: #8A2A1A; border: 1px solid #D9A58C; font-size: 13px; font-weight: 600; }
+
+/* Sin competencia (Objetos) y concentración (hoja) */
+.untrained-tag { flex: none; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8A2A1A; border: 1px solid #D9A58C; background: #F6E3D6; border-radius: 6px; padding: 1px 5px; }
+.untrained-note { color: #8A2A1A; font-style: normal; }
+.conc-hint { display: block; margin-top: 6px; }
+
+/* Rasgos de clase (Hoja › Clase y Reglas › Clases) */
+.class-features { gap: 8px; }
+.feature-level { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--gold-border); }
+.feature-meta { font-weight: 500; color: var(--muted); font-size: 12px; }
+.class-feature .feature-text { margin: 0; }
+.class-feature .rich-list { margin: 2px 0; padding-left: 18px; }
+.feature-upcoming { opacity: .8; display: flex; flex-direction: column; gap: 8px; }
+.class-feature .feature-text { font-size: 13px; line-height: 1.45; }
+.feature-level .label + .trait { border-top: 0; padding-top: 0; }

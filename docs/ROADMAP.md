@@ -18,10 +18,11 @@
 - [x] Inspiración, descansos corto/largo (restauran recursos).
 - [x] Reiniciar el turno (acción/adicional/reacción).
 - [x] Cálculo de recursos por nivel (CD, usos de furia, dados de furtivo, etc.).
-- [ ] La concentración debería terminar al caer a 0 PG y con el descanso largo.
+- [x] La concentración termina al caer a 0 PG y con el descanso largo; la hoja recuerda la salvación de CON.
 - [x] Pestaña Rasgos: trasfondo, rasgos de especie, dotes, idiomas y competencias; sección Origen en el editor.
-- [ ] Pestaña de rasgos de clase por nivel (hoy solo se ven los de los dos paneles de clase); también en el compendio.
-- [ ] Aviso en Objetos al equipar un arma o armadura sin competencia (los objetos aún no guardan su tipo de arma o armadura).
+- [x] Pestaña de rasgos de clase por nivel (SRD 5.2, resumen en español y original en inglés); también en el compendio.
+- [ ] Revisar los resúmenes en español de los rasgos de clase (traducción propia) y sumar los de las subclases que no están en el SRD.
+- [x] Aviso en Objetos al equipar un arma o armadura sin competencia (y el escudo sin entrenamiento no suma a la AC).
 
 ## 2. Conjuros
 - [x] Baraja de tarjetas con filtros (nivel, preparados).

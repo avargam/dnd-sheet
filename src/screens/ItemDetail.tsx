@@ -4,7 +4,7 @@ import { Glyph } from "../components/ui/Glyph";
 import { Gems } from "../components/ui/Primitives";
 import { RichText } from "../components/RichText";
 import { MAX_ATTUNED, applyItemUse, attunedCount, canAttune, patchItem } from "../lib/items";
-import { armorClassFromItems, attacks } from "../lib/attacks";
+import { armorClassFromItems, attacks, untrainedNote } from "../lib/attacks";
 import { fmt } from "../lib/calc";
 import type { Item } from "../types/items";
 import { useStore } from "../state/store";
@@ -42,6 +42,7 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
   if (atk) stats.unshift(["Ataque", fmt(atk.toHit)], ["Daño", atk.damage]);
   const ac = it.armor && armorClassFromItems({ ...c, inventory: { ...c.inventory, items: c.inventory.items.map((x) => (x.id === it.id ? { ...x, equipped: true } : x)) } });
   if (ac != null) stats.unshift(["AC equipada", String(ac)]);
+  const untrained = untrainedNote(c, it);
 
   return (
     <>
@@ -51,7 +52,7 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
           {stats.map(([k, v]) => <div key={k}><span className="label">{k}</span><b>{v}</b></div>)}
         </div>
       )}
-      {atk && !atk.proficient && <span className="hint">No tienes competencia con esta arma: el ataque no suma tu bonificador.</span>}
+      {untrained && <span className="hint untrained-note">{untrained}</span>}
       {it.text && <div lang={it.textLang}><RichText text={it.text} className="item-text" /></div>}
 
       {it.control === "charges" && it.charges && (

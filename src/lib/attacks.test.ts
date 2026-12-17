@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armorClassFromItems, attacks } from "./attacks";
+import { armorClassFromItems, attacks, untrainedNote } from "./attacks";
 import { migrateCharacter } from "../state/migrate";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { GEAR_BY_KEY, itemFromGear } from "./itemCompendium";
@@ -53,11 +53,25 @@ describe("AC según el equipo", () => {
     expect(armorClassFromItems(only(r, [equipped("leather-armor")]))).toBe(15);
     expect(armorClassFromItems(only(r, [equipped("breastplate")]))).toBe(16);
     expect(armorClassFromItems(only(r, [equipped("plate-armor", { bonus: 1 })]))).toBe(19);
-    expect(armorClassFromItems(only(r, [equipped("shield")]))).toBe(16); // 10 + 4 + 2
+    // El pícaro no tiene entrenamiento con escudos: no le da su bono (2024). Con él, 10 + 4 + 2.
+    expect(armorClassFromItems(only(r, [equipped("shield")]))).toBe(14);
+    const trained = { ...r, proficiencies: { ...r.proficiencies, armor: [...r.proficiencies.armor, "Escudos"] } };
+    expect(armorClassFromItems(only(trained, [equipped("shield")]))).toBe(16);
     expect(armorClassFromItems(only(r, [{ ...equipped("leather-armor"), equipped: false }]))).toBeNull();
   });
 
   it("el clérigo de ejemplo: cota de escamas + escudo", () => {
     expect(armorClassFromItems(get("clerigo"))).toBe(16);
+  });
+});
+
+describe("competencia con lo equipado", () => {
+  it("aviso con armas, armaduras y escudos sin competencia", () => {
+    const wiz = get("mago"), ftr = get("guerrero");
+    expect(untrainedNote(wiz, equipped("longsword"))).toMatch(/no suma tu bonificador/);
+    expect(untrainedNote(wiz, equipped("chain-mail"))).toMatch(/no puedes lanzar conjuros/);
+    expect(untrainedNote(wiz, equipped("shield"))).toMatch(/no te da su bono/);
+    expect(untrainedNote(wiz, equipped("dagger"))).toBeNull();
+    for (const k of ["longsword", "chain-mail", "shield"]) expect(untrainedNote(ftr, equipped(k))).toBeNull();
   });
 });
