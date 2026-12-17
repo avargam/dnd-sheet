@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { SPELLS, SPELLS_BY_ID, SPELL_CLASSES } from "../data/spells";
 import { migrateCharacter } from "../state/migrate";
-import { alwaysPrepared, castOptions, castSpell, damageText, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
+import { alwaysPrepared, missingSubclassSpells, castOptions, castSpell, damageText, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
 import { spellSaveDC } from "./calc";
+import { SUBCLASSES } from "../data/origins";
+import { LAND_SPELLS, SUBCLASS_SPELLS } from "../data/subclassSpells";
 
 const char = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
 const spell = (id: string) => SPELLS_BY_ID[id];
@@ -135,6 +137,41 @@ describe("preparación 2024", () => {
     const mago = toggleAlways(char("mago"), "caida-de-pluma");
     expect(isPrepared(mago, spell("caida-de-pluma"))).toBe(true);
     expect(preparedCount(mago)).toBe(8);
+  });
+
+  it("conjuros de subclase: existen en el catálogo y sus subclases en la lista", () => {
+    const subclasses = Object.values(SUBCLASSES).flat();
+    for (const [sub, list] of Object.entries(SUBCLASS_SPELLS)) {
+      expect(subclasses, sub).toContain(sub);
+      for (const id of Object.values(list.levels).flat()) expect(SPELLS_BY_ID[id], `${sub}: ${id}`).toBeDefined();
+    }
+    for (const list of Object.values(LAND_SPELLS)) for (const id of Object.values(list.levels).flat()) expect(SPELLS_BY_ID[id], id).toBeDefined();
+  });
+
+  it("los de la subclase quedan siempre preparados según el nivel, sin contar para el tope", () => {
+    const clerigo = char("clerigo"); // Dominio de la Vida, nivel 5
+    const ids = alwaysPrepared(clerigo).filter((x) => x.source === "Dominio de la Vida").map((x) => x.id);
+    expect(ids).toEqual(expect.arrayContaining(["bendecir", "revivir"]));
+    expect(ids).not.toContain("aura-de-vida"); // nivel 7
+    expect(isPrepared({ ...clerigo, spells: { ...clerigo.spells, prepared: [] } }, spell("bendecir"))).toBe(true);
+    expect(alwaysPrepared({ ...clerigo, level: 2 }).some((x) => x.id === "bendecir")).toBe(false);
+    // Otra subclase o una que no es de la clase: nada.
+    expect(alwaysPrepared({ ...clerigo, subclass: "Juramento de Devoción" }).some((x) => x.id === "escudo-fe")).toBe(false);
+    expect(alwaysPrepared(char("paladin")).map((x) => x.id)).toEqual(expect.arrayContaining(["escudo-fe", "ayuda", "encontrar-montura"]));
+  });
+
+  it("Círculo de la Tierra: según la tierra elegida; los de fuera del SRD se avisan o entran como propios", () => {
+    const druida = { ...char("druida"), subclass: "Círculo de la Tierra" };
+    expect(alwaysPrepared(druida).map((x) => x.id)).toEqual(["hablar-con-los-animales"]);
+    const polar = { ...druida, spells: { ...druida.spells, land: "polar" as const } };
+    expect(alwaysPrepared(polar).filter((x) => x.source === "Tierra polar").map((x) => x.id))
+      .toEqual(["nube-niebla", "inmovilizar-persona", "rayo-de-escarcha", "tormenta-de-aguanieve"]);
+    const brujo = { ...char("brujo"), subclass: "Patrón Primigenio", level: 5 };
+    expect(missingSubclassSpells(brujo)).toEqual(["Hambre de Hadar"]);
+    const hambre = { ...spell("nube-apestosa"), id: "propio-hambre", name: "Hambre de Hadar" };
+    const conPropio = { ...brujo, customSpells: [hambre] };
+    expect(missingSubclassSpells(conPropio)).toEqual([]);
+    expect(alwaysPrepared(conPropio).find((x) => x.id === "propio-hambre")?.source).toBe("Patrón Primigenio");
   });
 
   it("el mago prepara de su libro; el resto, de toda su lista", () => {

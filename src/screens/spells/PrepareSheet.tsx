@@ -2,7 +2,9 @@ import { useMemo, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { Switch } from "../../components/ui/Controls";
 import { maxSpellLevel } from "../../lib/character";
-import { PREP_RULE, alwaysPrepared, cantripsMax, isPrepared, lookupSpell, preparableSpells, preparedCount, preparedMax, toggleAlways, togglePrepared } from "../../lib/spells";
+import { SUBCLASS_LEVEL } from "../../data/origins";
+import { LANDS, LAND_LABEL } from "../../data/subclassSpells";
+import { PREP_RULE, alwaysPrepared, cantripsMax, isPrepared, lookupSpell, missingSubclassSpells, preparableSpells, preparedCount, preparedMax, toggleAlways, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell } from "../../types/spells";
 
@@ -17,7 +19,8 @@ const key = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCas
 
 /**
  * Preparar conjuros (propuesta aprobada, artboard «Conjuros › Preparar»): contador con el tope de la clase,
- * un interruptor por conjuro agrupado por nivel y los siempre preparados con candado, que no cuentan.
+ * un interruptor por conjuro agrupado por nivel y los siempre preparados con candado, que no cuentan. Los de la clase y la
+ * subclase entran solos (el Círculo de la Tierra elige aquí su tierra); el resto se marca a mano con el candado.
  * El mago prepara de su libro; el resto, de toda la lista de su clase hasta su nivel de slot más alto.
  */
 export function PrepareSheet({ onClose }: { onClose: () => void }) {
@@ -32,6 +35,8 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
   const source = (id: string) => always.find((x) => x.id === id)?.source;
   const all = useMemo(() => preparableSpells(c, maxSpellLevel(c)), [c]);
   const cantrips = c.spells.known.filter((id) => lookupSpell(c, id)?.level === 0).length;
+  const missing = missingSubclassSpells(c);
+  const landCircle = c.classId === "druida" && c.subclass === "Círculo de la Tierra" && c.level >= SUBCLASS_LEVEL;
 
   const q = key(query.trim());
   const list = all.filter((s) => {
@@ -56,7 +61,25 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
         <div className="prep-bar" aria-hidden><div style={{ width: `${Math.min(100, (100 * count) / Math.max(1, max))}%` }} /></div>
         <span className="hint" role="status">{status} {PREP_RULE[c.classId]}</span>
         {cantripsMax(c) > 0 && <span className="hint">Trucos: {cantrips} de {cantripsMax(c)}, se eligen en el editor y siempre están listos.</span>}
+        {missing.length > 0 && (
+          <span className="hint">
+            De tu subclase, fuera del SRD: {missing.join(", ")}. Créalos como conjuro propio desde el compendio, con ese nombre, y quedarán siempre preparados.
+          </span>
+        )}
       </div>
+
+      {landCircle && (
+        <div className="tile prep-summary">
+          <span className="label">Tierra del Círculo</span>
+          <div className="row" role="group" aria-label="Tierra del Círculo" style={{ gap: 6, flexWrap: "wrap" }}>
+            {LANDS.map((l) => (
+              <button key={l} className="chip-filter" aria-pressed={c.spells.land === l}
+                onClick={() => update((x) => ({ ...x, spells: { ...x.spells, land: l } }))}>{LAND_LABEL[l]}</button>
+            ))}
+          </div>
+          <span className="hint">{c.spells.land ? "Sus conjuros quedan siempre preparados. " : "Elige una para tener sus conjuros siempre preparados. "}Puedes cambiarla al terminar un descanso largo.</span>
+        </div>
+      )}
 
       <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
         <input className="field prep-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar conjuros" />

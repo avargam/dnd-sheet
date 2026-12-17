@@ -1,5 +1,6 @@
 import type { Inventory } from "./items";
 import type { Spell } from "./spells";
+import type { Land } from "../data/subclassSpells";
 
 export type ClassId =
   | "barbaro" | "bardo" | "clerigo" | "druida" | "guerrero" | "monje"
@@ -67,9 +68,10 @@ export interface Character {
   inventory: Inventory;
   /**
    * Conjuros conocidos (incluye trucos; para el mago, su libro), los preparados de entre ellos y los que el jugador
-   * marca como siempre preparados (subclase, dotes…). Ids de data/spells.ts o de `customSpells`.
+   * marca como siempre preparados (dotes, otras fuentes…). Ids de data/spells.ts o de `customSpells`. Los de la clase y
+   * la subclase se suman solos (lib/spells.ts); `land` es la tierra elegida del Círculo de la Tierra.
    */
-  spells: { known: string[]; prepared: string[]; always?: string[] };
+  spells: { known: string[]; prepared: string[]; always?: string[]; land?: Land };
   /** Conjuros propios del jugador (homebrew o de libros que no están en el SRD). */
   customSpells?: Spell[];
   /** Conjuro en el que se concentra (id), si alguno. */

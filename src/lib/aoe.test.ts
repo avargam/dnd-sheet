@@ -16,16 +16,33 @@ describe("área de efecto", () => {
       [{ kind: "circle", radius: 100 }, "point"],
     ] as const) {
       const { bounds: b, center } = aoeLayout(shape, from);
-      for (const v of [b.minX, b.maxX, b.minZ, b.maxZ]) expect(Math.abs(v % 5)).toBe(0);
-      expect(b.minX).toBeLessThan(0); // el lanzador queda dentro
+      // Cuadrícula en 2,5 + 5k: el lanzador (en el origen) queda en el centro de una casilla, no en un cruce.
+      for (const v of [b.minX, b.maxX, b.minZ, b.maxZ]) expect(Math.abs(v % 5)).toBe(2.5);
+      expect(b.minX).toBeLessThan(-2.5); // la casilla del lanzador queda dentro
+      expect(b.minZ).toBeLessThan(-2.5);
+      expect(b.maxZ).toBeGreaterThan(2.5);
       expect(b.maxX).toBeGreaterThan(center[0]);
     }
   });
 
   it("los conos y líneas nacen en el lanzador; la esfera queda delante", () => {
-    expect(aoeLayout({ kind: "cone", length: 15 }, "self").center).toEqual([7.5, 0]);
+    // Nacen en el borde delantero de la casilla del lanzador (x = 2,5).
+    expect(aoeLayout({ kind: "cone", length: 15 }, "self").center).toEqual([10, 0]);
+    expect(aoeLayout({ kind: "line", length: 100, width: 5 }, "self").center).toEqual([52.5, 0]);
     expect(aoeLayout({ kind: "sphere", radius: 20 }).center[0]).toBeGreaterThan(20);
     expect(aoeLayout({ kind: "emanation", radius: 30 }, "self").center).toEqual([0, 0]);
+  });
+
+  it("los lados de cubos, líneas y muros caen en la cuadrícula", () => {
+    const onGrid = (n: number) => expect(Math.abs((n - 2.5) % 5)).toBe(0);
+    for (const side of [5, 10, 15, 20]) {
+      const { center: [x, z] } = aoeLayout({ kind: "cube", side }, "self");
+      for (const v of [x - side / 2, x + side / 2]) onGrid(v);
+      for (const v of [z - side / 2, z + side / 2]) onGrid(v);
+    }
+    const line = aoeLayout({ kind: "line", length: 30, width: 10 }, "self").center;
+    onGrid(line[1] - 5);
+    onGrid(line[1] + 5);
   });
 
   it("etiquetas", () => {

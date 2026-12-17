@@ -101,8 +101,8 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
       }
       case "line":
         addArea(new THREE.BoxGeometry(shape.length, 5, shape.width), (g) => g.position.set(cx, 2.5, cz));
-        dimFrom = new THREE.Vector3(0, 0.3, shape.width / 2 + 1.5);
-        dimTo = new THREE.Vector3(shape.length, 0.3, shape.width / 2 + 1.5);
+        dimFrom = new THREE.Vector3(cx - shape.length / 2, 0.3, cz + shape.width / 2 + 1.5);
+        dimTo = new THREE.Vector3(cx + shape.length / 2, 0.3, cz + shape.width / 2 + 1.5);
         break;
       case "square": {
         // Plano sobre el suelo: una losa fina para que se lea como área y no como volumen.
@@ -138,13 +138,13 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
       }
       case "cone": {
         const L = shape.length;
-        // Cono 2024: el ancho a distancia d es d → radio de la base L/2. Vértice en el lanzador, apuntando a +X.
+        // Cono 2024: el ancho a distancia d es d → radio de la base L/2. Vértice en el borde de la casilla del lanzador, apuntando a +X.
         addArea(new THREE.ConeGeometry(L / 2, L, 32, 1, true), (g) => {
           g.rotation.z = Math.PI / 2;
-          g.position.set(L / 2, 3, 0);
+          g.position.set(cx, 3, cz);
         });
-        dimFrom = new THREE.Vector3(0, 0.3, 0);
-        dimTo = new THREE.Vector3(L, 0.3, 0);
+        dimFrom = new THREE.Vector3(cx - L / 2, 0.3, cz);
+        dimTo = new THREE.Vector3(cx + L / 2, 0.3, cz);
         break;
       }
     }

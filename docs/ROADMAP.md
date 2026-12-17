@@ -32,8 +32,8 @@
 - [x] Pestaña "Enfoque" para el monje en lugar de Conjuros.
 - [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
 - [x] Preparar conjuros con el tope 2024 por clase y nivel, siempre preparados que no cuentan y aviso de cuándo cambiar la lista.
-- [ ] Conjuros de subclase siempre preparados de forma automática (hoy se marcan a mano con el candado).
-- [ ] Corregir la escena 3D: el personaje queda en la intersección de 4 casillas y debe ir centrado en una.
+- [x] Conjuros de subclase siempre preparados de forma automática (las 4 subclases de cada clase del Manual 2024; el Círculo de la Tierra elige su tierra) y los de la clase (Druídico, Montura fiel, Palabras de creación). Los que no están en el SRD se avisan para crearlos como conjuro propio.
+- [x] Corregir la escena 3D: el personaje queda centrado en su casilla y las áreas se alinean con la cuadrícula.
 
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).

@@ -1,10 +1,12 @@
 import { withGearStats } from "../lib/itemCompendium";
 import { syncResources } from "../lib/resources";
+import { alwaysPrepared } from "../lib/spells";
 import { CLASS_PROFICIENCIES, backgroundOf, normalizeSpecies, normalizeSubclass } from "../data/origins";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
 import { SAMPLE_ORIGINS } from "../data/sampleOrigins";
 import { SPELLS_BY_ID } from "../data/spells";
+import { LANDS, type Land } from "../data/subclassSpells";
 import { SKILLS, type AbilityKey, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
 
 /** Nombres antiguos de habilidades → nombre del Manual del Jugador 2024. */
@@ -55,8 +57,8 @@ export function migrateCharacter(raw: Character): Character {
   const exists = (id: string) => id in SPELLS_BY_ID || customSpells.some((s) => s.id === id);
   const known = savedSpells.known.filter(exists);
   const always = (savedSpells.always ?? []).filter(exists);
-  const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)), ...(always.length ? { always } : {}) };
-  const concentration = raw.concentration && (known.includes(raw.concentration) || always.includes(raw.concentration)) ? raw.concentration : undefined;
+  const land = LANDS.includes(savedSpells.land as Land) ? savedSpells.land : undefined;
+  const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)), ...(always.length ? { always } : {}), ...(land ? { land } : {}) };
   // Personajes anteriores a la pestaña Rasgos: los de ejemplo reciben su origen; el resto, el de su clase y Común.
   const sample = raw.background === undefined ? SAMPLE_ORIGINS[raw.id as ClassId] : undefined;
   const bg = backgroundOf(sample?.background ?? raw.background ?? "");
@@ -69,8 +71,11 @@ export function migrateCharacter(raw: Character): Character {
     weapons: profs?.weapons ?? [...CLASS_PROFICIENCIES[raw.classId].weapons],
     tools: profs?.tools ?? (bg ? [bg.tool] : []),
   };
-  return syncResources({
-    ...rest, abilities, saveProficiencies, subclass, species, background, feats, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration,
+  const c = syncResources({
+    ...rest, abilities, saveProficiencies, subclass, species, background, feats, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
     ...(customSpells.length ? { customSpells } : {}),
   });
+  // Concentración: en un conjuro conocido o siempre preparado (los de clase y subclase no se guardan en la lista).
+  const conc = raw.concentration;
+  return { ...c, concentration: conc && (known.includes(conc) || alwaysPrepared(c).some((x) => x.id === conc)) ? conc : undefined };
 }
