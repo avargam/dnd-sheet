@@ -44,4 +44,14 @@ describe("descansos", () => {
     expect(prev).toEqual([{ key: "furia", label: "Furia", from: 1, to: 2, max: 3 }]);
     expect(restPreview(get("barbaro"), "long").map((x) => x.key)).toEqual(["hp"]);
   });
+
+  it("largo: la varita del mago recupera las cargas que se anotaron de la tirada (sin pasar del máximo)", () => {
+    const c = get("mago");
+    const wand = c.inventory.items.find((x) => x.id === "varita-proyectiles")!;
+    const spent = { ...c, inventory: { ...c.inventory, items: c.inventory.items.map((x) => (x === wand ? { ...x, charges: { ...x.charges!, current: 1 } } : x)) } };
+    const after = (rolled?: Record<string, number>) => longRest(spent, rolled).inventory.items.find((x) => x.id === wand.id)!.charges!.current;
+    expect(after({ [wand.id]: 4 })).toBe(5);
+    expect(after({ [wand.id]: 99 })).toBe(7);
+    expect(restPreview(spent, "long").some((ch) => ch.key.startsWith("item:"))).toBe(false); // la de tirada se anota aparte
+  });
 });

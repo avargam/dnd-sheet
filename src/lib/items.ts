@@ -42,3 +42,35 @@ export function applyItemUse(c: Character, id: string): Character {
   if (inventory === c.inventory && it.control !== "none" && it.control !== "toggle") return c; // no quedaba nada
   return { ...c, inventory, turn: it.use ? { ...c.turn, [it.use]: true } : c.turn };
 }
+
+const ROLL = /\d*d\d+/;
+
+/**
+ * ¿Recupera cargas con este descanso? Corto: solo las de descanso corto. Largo: todas las que se recargan
+ * (las «al amanecer» también: se da por hecho que el descanso largo pasa por un amanecer).
+ */
+const rechargesOn = (it: Item, kind: "short" | "long") =>
+  !!it.charges && (kind === "long" ? !!(it.charges.reset || it.charges.recharge) : it.charges.reset === "short");
+
+/** Objetos que recuperan cargas tirando dados («1d6+1»): el jugador tira y anota cuántas recupera (la app no tira dados). */
+export const rollRecharges = (inv: Inventory, kind: "short" | "long") =>
+  inv.items.filter((it) => rechargesOn(it, kind) && it.charges!.current < it.charges!.max && ROLL.test(it.charges!.recharge ?? ""));
+
+/**
+ * Recarga los objetos al descansar. Sin tirada se recuperan todas (o el número fijo de `recharge`);
+ * con tirada, lo que el jugador anotó en `rolled` (por id). Nunca pasa del máximo.
+ */
+export function rechargeItems(inv: Inventory, kind: "short" | "long", rolled: Record<string, number> = {}): Inventory {
+  let changed = false;
+  const items = inv.items.map((it) => {
+    if (!rechargesOn(it, kind)) return it;
+    const ch = it.charges!;
+    const r = ch.recharge ?? "";
+    const gain = ROLL.test(r) ? rolled[it.id] ?? 0 : /^\d+$/.test(r) ? Number(r) : ch.max;
+    const current = Math.min(ch.max, ch.current + Math.max(0, gain));
+    if (current === ch.current) return it;
+    changed = true;
+    return { ...it, charges: { ...ch, current } };
+  });
+  return changed ? { ...inv, items } : inv;
+}

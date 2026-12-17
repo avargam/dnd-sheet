@@ -1,0 +1,182 @@
+import { useEffect, useMemo, useState } from "react";
+import { RichText } from "../../components/RichText";
+import { BottomSheet } from "../../components/ui/BottomSheet";
+import { Glyph } from "../../components/ui/Glyph";
+import { Tile } from "../../components/ui/Primitives";
+import { SRD_GEAR } from "../../data/itemsSrd";
+import { GEAR_KIND_LABEL, itemFromGear, itemFromMagic, magicBase, magicIcon, magicItemName } from "../../lib/itemCompendium";
+import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
+import { useStore } from "../../state/store";
+import type { Item, SrdGear, SrdMagicItem } from "../../types/items";
+
+const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+type Section = "equipo" | "magicos";
+const GEAR_FILTERS: { id: SrdGear["kind"] | "todo"; label: string }[] = [
+  { id: "todo", label: "Todo" }, { id: "arma", label: "Armas" }, { id: "armadura", label: "Armaduras" }, { id: "escudo", label: "Escudos" },
+  { id: "equipo", label: "Equipo" }, { id: "consumible", label: "Consumibles" }, { id: "municion", label: "Munición" },
+  { id: "herramienta", label: "Herramientas" }, { id: "canalizador", label: "Canalizadores" }, { id: "paquete", label: "Paquetes" },
+];
+const MAGIC_TYPES = ["Todo", "Arma", "Armadura", "Anillo", "Varita", "Vara", "Bastón", "Poción", "Objeto maravilloso"];
+
+// Los objetos mágicos (~260 kB, descripción en inglés) se cargan aparte la primera vez y quedan en memoria.
+let magicCache: SrdMagicItem[] | null = null;
+function useMagicItems(load: boolean) {
+  const [items, setItems] = useState(magicCache);
+  useEffect(() => {
+    if (load && !items) import("../../data/magicItemsSrd").then((m) => setItems((magicCache = m.SRD_MAGIC_ITEMS)), () => setItems(null));
+  }, [load, items]);
+  return items;
+}
+
+/**
+ * Compendio de objetos del SRD 5.2: equipo común (en español) y objetos mágicos (datos en español, descripción en inglés),
+ * con buscador y filtros. Desde la ficha se agregan al inventario del personaje activo; los objetos mágicos con variantes
+ * (Arma +1 de cada arma, Cinturón de fuerza de gigante de cada tipo…) piden elegir una.
+ */
+export function ItemCompendium() {
+  const { active: c, update } = useStore();
+  const wide = useMediaQuery(WIDE);
+  const [section, setSection] = useState<Section>("equipo");
+  const [q, setQ] = useState("");
+  const [gearKind, setGearKind] = useState<SrdGear["kind"] | "todo">("todo");
+  const [magicType, setMagicType] = useState("Todo");
+  const [picked, setPicked] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
+  const magic = useMagicItems(section === "magicos");
+  const query = norm(q.trim());
+
+  const gear = useMemo(
+    () => SRD_GEAR.filter((g) => (gearKind === "todo" || g.kind === gearKind) && (!query || [g.name, g.nameEn, g.text].some((t) => norm(t).includes(query)))),
+    [gearKind, query],
+  );
+  const magicList = useMemo(
+    () => (magic ?? []).filter((m) => (magicType === "Todo" || m.type === magicType) && (!query || [m.name, m.nameEn, ...(m.variants ?? []).map((v) => v.label)].some((t) => norm(t).includes(query)))),
+    [magic, magicType, query],
+  );
+  const list: (SrdGear | SrdMagicItem)[] = section === "equipo" ? gear : magicList;
+  const shown = list.find((x) => x.key === picked) ?? (wide ? list[0] : undefined);
+  const owned = (x: SrdGear | SrdMagicItem) =>
+    c.inventory.items.filter((it) => it.srd === x.key || ("variants" in x && x.variants?.some((v) => v.key === it.srd))).length;
+
+  const add = (it: Item) => {
+    update((x) => ({ ...x, inventory: { ...x.inventory, items: [...x.inventory.items, it] } }));
+    setAdded(it.name);
+  };
+
+  const detail = shown && ("kind" in shown
+    ? <GearDetail g={shown} added={added} onAdd={() => add(itemFromGear(shown))} />
+    : <MagicDetail m={shown} added={added} onAdd={add} />);
+
+  return (
+    <>
+      <div className="seg-tabs" role="tablist" aria-label="Tipo de objeto">
+        {(["equipo", "magicos"] as const).map((s) => (
+          <button key={s} role="tab" aria-selected={section === s} onClick={() => { setSection(s); setPicked(null); }}>{s === "equipo" ? "Equipo" : "Objetos mágicos"}</button>
+        ))}
+      </div>
+      <label className="tile search">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={section === "equipo" ? "Buscar: «espada», «cuerda», «rope»…" : "Buscar: «capa», «varita», «bag of holding»…"} aria-label="Buscar objetos" />
+      </label>
+      <div className="chips-scroll" role="group" aria-label="Filtrar por tipo">
+        {section === "equipo"
+          ? GEAR_FILTERS.map((f) => <button key={f.id} className="chip-filter" aria-pressed={gearKind === f.id} onClick={() => setGearKind(f.id)}>{f.label}</button>)
+          : MAGIC_TYPES.map((t) => <button key={t} className="chip-filter" aria-pressed={magicType === t} onClick={() => setMagicType(t)}>{t === "Objeto maravilloso" ? "Maravillosos" : t}</button>)}
+      </div>
+      <span className="label" role="status">
+        {section === "magicos" && !magic ? "Cargando objetos mágicos…" : `${list.length} objetos`}
+        {added && ` · Agregado a tu inventario: ${added}`}
+      </span>
+
+      {list.length === 0 && (section === "equipo" || magic) && <p className="hint" style={{ textAlign: "center" }}>Ningún objeto con estos filtros.</p>}
+      <div className={wide ? "split list-first" : undefined}>
+        <div className="split-list compendium-list" role="list">
+          {list.map((x) => {
+            const n = owned(x);
+            const isGear = "kind" in x;
+            return (
+              <div key={x.key} role="listitem" className={`tile compendium-row ${wide && x.key === shown?.key ? "picked-tile" : ""}`}>
+                <Glyph name={isGear ? x.icon : magicIcon(x, magicBase(x))} />
+                <button className="compendium-pick" aria-current={x.key === shown?.key ? "true" : undefined} onClick={() => { setPicked(x.key); setAdded(null); }}>
+                  <span className="compendium-name">{x.name}</span>
+                  <span className="compendium-meta">
+                    {isGear
+                      ? [GEAR_KIND_LABEL[x.kind], x.cost, x.weight ? `${x.weight} lb` : ""].filter(Boolean).join(" · ")
+                      : [x.type, x.rarity, x.attunement ? "Sintonía" : "", x.variants ? `${x.variants.length} variantes` : ""].filter(Boolean).join(" · ")}
+                    {n > 0 && <span className="prep-badge">En tu inventario{n > 1 ? ` ×${n}` : ""}</span>}
+                  </span>
+                </button>
+                {isGear && !wide && <button className="btn compendium-act add" onClick={() => add(itemFromGear(x))} aria-label={`Agregar ${x.name} al inventario`}>+</button>}
+              </div>
+            );
+          })}
+        </div>
+        {wide && shown && (
+          <Tile className="split-pane" aria-live="polite">
+            <header className="screen-header pane-header"><h2>{shown.name}</h2></header>
+            {detail}
+          </Tile>
+        )}
+      </div>
+      <p className="hint">
+        Objetos del SRD 5.2 (Wizards of the Coast, CC-BY-4.0). El equipo tiene resumen en español; los objetos mágicos, su
+        descripción original en inglés. Lo que no está en el SRD se crea como objeto propio desde Objetos.
+      </p>
+      {!wide && shown && <BottomSheet title={shown.name} onClose={() => setPicked(null)}>{detail}</BottomSheet>}
+    </>
+  );
+}
+
+/** Confirmación tras agregar: el detalle puede tapar la lista (en teléfono va en una hoja aparte). */
+const Added = ({ name }: { name: string | null }) => (name ? <span className="hint" role="status">Agregado a tu inventario: {name}.</span> : null);
+
+function GearDetail({ g, onAdd, added }: { g: SrdGear; onAdd: () => void; added: string | null }) {
+  const rows: [string, string][] = [];
+  if (g.weapon) {
+    rows.push(["Daño", `${g.weapon.dice} ${g.weapon.damageType}${g.weapon.versatile ? ` (${g.weapon.versatile} a dos manos)` : ""}`]);
+    rows.push(["Tipo", `${g.weapon.martial ? "Marcial" : "Sencilla"}, ${g.weapon.ranged ? "a distancia" : "cuerpo a cuerpo"}`]);
+    if (g.weapon.properties.length) rows.push(["Propiedades", g.weapon.properties.join(", ")]);
+    if (g.weapon.mastery) rows.push(["Maestría", g.weapon.mastery]);
+  }
+  if (g.cost) rows.push(["Coste", g.cost]);
+  if (g.weight) rows.push(["Peso", `${g.weight} lb`]);
+  return (
+    <div className="spell-detail">
+      <div className="spell-sub">{GEAR_KIND_LABEL[g.kind]} · <span lang="en">{g.nameEn}</span></div>
+      {rows.length > 0 && <dl className="prof-list">{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>}
+      <p className="rule-summary">{g.text}</p>
+      <button className="btn primary" onClick={onAdd}>Agregar al inventario</button>
+      <Added name={added} />
+    </div>
+  );
+}
+
+function MagicDetail({ m, onAdd, added }: { m: SrdMagicItem; onAdd: (it: Item) => void; added: string | null }) {
+  const [vKey, setVKey] = useState(m.variants?.[0]?.key);
+  const v = m.variants?.find((x) => x.key === vKey) ?? m.variants?.[0];
+  const base = magicBase(m, v);
+  const rows: [string, string][] = [["Tipo", m.type], ["Rareza", v?.rarity ?? m.rarity]];
+  if (m.attunement) rows.push(["Sintonía", m.attunement === true ? "Requiere sintonía" : `Requiere sintonía ${m.attunement}`]);
+  if (m.charges) rows.push(["Cargas", `${m.charges.max}${m.charges.recharge ? ` · recupera ${m.charges.recharge} ${m.charges.reset === "dawn" ? "al amanecer" : "al descansar"}` : ""}`]);
+  if (base?.weapon) rows.push(["Arma", `${base.name}: ${base.weapon.dice}${v?.bonus ? `+${v.bonus}` : ""} ${base.weapon.damageType}`]);
+  if (base?.armor) rows.push(["Armadura", base.text.replace(/^Armadura \w+: /, `${base.name}: `)]);
+  const weight = v?.weight ?? m.weight ?? base?.weight;
+  if (weight) rows.push(["Peso", `${weight} lb`]);
+  return (
+    <div className="spell-detail">
+      <div className="spell-sub" lang="en">{m.nameEn}</div>
+      {m.variants && (
+        <label className="field-wrap">
+          <span className="label">Variante</span>
+          <select className="field" value={v?.key} onChange={(e) => setVKey(e.target.value)}>
+            {m.variants.map((x) => <option key={x.key} value={x.key}>{x.label}{x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` · ${x.rarity}` : ""}</option>)}
+          </select>
+        </label>
+      )}
+      <dl className="prof-list">{rows.map(([k, val]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>
+      <div lang="en"><RichText text={m.text} className="rule-summary" /></div>
+      <button className="btn primary" onClick={() => onAdd(itemFromMagic(m, v))}>Agregar {v ? `«${magicItemName(m, v)}»` : "al inventario"}</button>
+      <Added name={added} />
+    </div>
+  );
+}

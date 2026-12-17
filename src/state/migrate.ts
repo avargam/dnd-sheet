@@ -1,3 +1,4 @@
+import { withGearStats } from "../lib/itemCompendium";
 import { syncResources } from "../lib/resources";
 import { CLASS_PROFICIENCIES, backgroundOf, normalizeSpecies, normalizeSubclass } from "../data/origins";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
@@ -45,7 +46,9 @@ export function migrateCharacter(raw: Character): Character {
   const saveProficiencies = raw.saveProficiencies.map(abilityKey);
   const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
   // Personajes guardados antes de existir el inventario: los de ejemplo reciben el suyo; el resto, uno vacío.
-  const inventory = raw.inventory ?? structuredClone(SAMPLE_INVENTORIES[raw.id as ClassId] ?? emptyInventory());
+  const savedInventory = raw.inventory ?? structuredClone(SAMPLE_INVENTORIES[raw.id as ClassId] ?? emptyInventory());
+  // Armas y armaduras guardadas antes de tener datos de combate: los toman del SRD (para los ataques y la AC).
+  const inventory = { ...savedInventory, items: savedInventory.items.map(withGearStats) };
   // Igual con los conjuros. Se descartan ids que ya no existan y los preparados que no estén entre los conocidos.
   const savedSpells = raw.spells ?? structuredClone(SAMPLE_SPELLS[raw.id as ClassId] ?? emptySpells());
   const customSpells = (Array.isArray(raw.customSpells) ? raw.customSpells : []).map((s) => (s.save ? { ...s, save: abilityKey(s.save) } : s));

@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { BottomSheet } from "../components/ui/BottomSheet";
+import { Stepper } from "../components/ui/Controls";
 import { Label, Tile } from "../components/ui/Primitives";
 import { abilityMod, fmt } from "../lib/calc";
 import { changeHp } from "../lib/hp";
+import { rollRecharges } from "../lib/items";
 import { HIT_DIE } from "../lib/resources";
 import { longRest, restPreview, shortRest, spendHitDie, type RestKind } from "../lib/rest";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
@@ -22,8 +25,12 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
   const hpDown = useHoldRepeat(() => update((x) => changeHp(x, -1)));
   const hpUp = useHoldRepeat(() => update((x) => changeHp(x, 1)));
 
+  // Objetos que recuperan cargas tirando dados: el jugador tira y anota cuántas recupera.
+  const rolls = rollRecharges(c.inventory, kind);
+  const [rolled, setRolled] = useState<Record<string, number>>({});
+
   const rest = () => {
-    update(kind === "short" ? shortRest : longRest);
+    update((x) => (kind === "short" ? shortRest(x, rolled) : longRest(x, rolled)));
     onClose();
   };
 
@@ -59,6 +66,24 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
           </div>
         ))}
       </Tile>
+
+      {rolls.length > 0 && (
+        <Tile>
+          <Label>Cargas de objetos</Label>
+          <span className="hint">Tira lo que indica cada objeto y anota cuántas cargas recupera.</span>
+          {rolls.map((it) => {
+            const ch = it.charges!;
+            const gain = rolled[it.id] ?? 0;
+            const room = ch.max - ch.current;
+            return (
+              <div key={it.id} className="row between" style={{ fontSize: 13, gap: 8 }}>
+                <span style={{ minWidth: 0 }}>{it.name}<br /><span style={{ color: "var(--muted)" }}>{ch.current} → <b style={{ color: "var(--ink)" }}>{ch.current + gain}</b> / {ch.max} · tira {ch.recharge}</span></span>
+                <Stepper value={gain} max={room} label={`cargas que recupera ${it.name}`} onStep={(d) => setRolled((r) => ({ ...r, [it.id]: Math.max(0, Math.min(room, (r[it.id] ?? 0) + d)) }))} />
+              </div>
+            );
+          })}
+        </Tile>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 8 }}>
         <button className="btn" onClick={onClose}>Cancelar</button>

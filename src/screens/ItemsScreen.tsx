@@ -6,6 +6,9 @@ import { MAX_ATTUNED, attunedCount, carryingCapacity, patchItem, totalWeight } f
 import { useStore } from "../state/store";
 import type { Coins, Item, ItemCategory } from "../types/items";
 import { ItemDetail, ItemDetailBody } from "./ItemDetail";
+import { ItemForm } from "./ItemForm";
+import { ItemCompendium } from "./compendium/ItemCompendium";
+import { BottomSheet } from "../components/ui/BottomSheet";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 
 const COINS: { key: keyof Coins; name: string }[] = [
@@ -29,6 +32,9 @@ export function ItemsScreen() {
   const { active: c, update } = useStore();
   const [filter, setFilter] = useState<ItemCategory | "todo">("todo");
   const [open, setOpen] = useState<string | null>(null);
+  // Formulario de objeto: nuevo («new») o el objeto a editar.
+  const [editing, setEditing] = useState<Item | "new" | null>(null);
+  const [browsing, setBrowsing] = useState(false);
   const wide = useMediaQuery(WIDE);
   const inv = c.inventory;
   const patch = (id: string, f: (it: Item) => Item) => update((x) => ({ ...x, inventory: patchItem(x.inventory, id, f) }));
@@ -41,7 +47,13 @@ export function ItemsScreen() {
 
   return (
     <div className="screen">
-      <header className="screen-header"><h1>Objetos</h1></header>
+      <header className="screen-header">
+        <h1>Objetos</h1>
+        <span className="row" style={{ gap: 6 }}>
+          <button className="btn" onClick={() => setBrowsing(true)}>Compendio</button>
+          <button className="btn primary" onClick={() => setEditing("new")} aria-label="Nuevo objeto propio">+ Nuevo</button>
+        </span>
+      </header>
 
       <Tile>
         <Label>Monedas</Label>
@@ -66,14 +78,20 @@ export function ItemsScreen() {
         ))}
       </div>
 
-      {items.length === 0 && <p className="hint" style={{ textAlign: "center" }}>No hay objetos en esta categoría.</p>}
+      {items.length === 0 && (
+        <p className="hint" style={{ textAlign: "center" }}>
+          {inv.items.length ? "No hay objetos en esta categoría." : "Aún no tienes objetos. Agrégalos desde el compendio o crea uno propio."}
+        </p>
+      )}
       {wide ? (
-        <WideItems items={items} openId={open} onPick={setOpen} patch={patch} />
+        <WideItems items={items} openId={open} onPick={setOpen} patch={patch} onEdit={setEditing} />
       ) : (
         items.map((it) => <ItemRow key={it.id} it={it} onOpen={() => setOpen(it.id)} patch={patch} />)
       )}
 
-      {open && !wide && <ItemDetail id={open} onClose={() => setOpen(null)} />}
+      {open && !wide && <ItemDetail id={open} onClose={() => setOpen(null)} onEdit={(it) => { setOpen(null); setEditing(it); }} />}
+      {editing && <ItemForm initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {browsing && <BottomSheet title="Compendio de objetos" onClose={() => setBrowsing(false)} wide><ItemCompendium /></BottomSheet>}
     </div>
   );
 }
@@ -97,7 +115,7 @@ function ItemRow({ it, onOpen, patch, current }: { it: Item; onOpen: () => void;
 }
 
 /** Tablet: lista a la izquierda y el detalle del objeto elegido (o el primero de la lista) a la derecha. */
-function WideItems({ items, openId, onPick, patch }: { items: Item[]; openId: string | null; onPick: (id: string) => void; patch: Patch }) {
+function WideItems({ items, openId, onPick, patch, onEdit }: { items: Item[]; openId: string | null; onPick: (id: string) => void; patch: Patch; onEdit: (it: Item) => void }) {
   const shown = items.find((it) => it.id === openId) ?? items[0];
   if (!shown) return null;
   return (
@@ -110,7 +128,7 @@ function WideItems({ items, openId, onPick, patch }: { items: Item[]; openId: st
           <Glyph name={shown.icon} active />
           <h2>{shown.name}</h2>
         </header>
-        <ItemDetailBody id={shown.id} />
+        <ItemDetailBody id={shown.id} onEdit={onEdit} />
       </Tile>
     </div>
   );

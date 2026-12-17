@@ -2,25 +2,29 @@ import { BottomSheet } from "../components/ui/BottomSheet";
 import { Stepper, Switch } from "../components/ui/Controls";
 import { Glyph } from "../components/ui/Glyph";
 import { Gems } from "../components/ui/Primitives";
+import { RichText } from "../components/RichText";
 import { MAX_ATTUNED, applyItemUse, attunedCount, canAttune, patchItem } from "../lib/items";
+import { armorClassFromItems, attacks } from "../lib/attacks";
+import { fmt } from "../lib/calc";
+import type { Item } from "../types/items";
 import { useStore } from "../state/store";
 
 const USE_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 
 /** Modal con el texto completo de un objeto y sus controles (ref: ObjetosModalCapa/Pocion/Varita). */
-export function ItemDetail({ id, onClose }: { id: string; onClose: () => void }) {
+export function ItemDetail({ id, onClose, onEdit }: { id: string; onClose: () => void; onEdit: (it: Item) => void }) {
   const { active: c } = useStore();
   const it = c.inventory.items.find((x) => x.id === id);
   if (!it) return null;
   return (
     <BottomSheet title={it.name} onClose={onClose} variant="card" icon={<Glyph name={it.icon} active />}>
-      <ItemDetailBody id={id} />
+      <ItemDetailBody id={id} onEdit={onEdit} />
     </BottomSheet>
   );
 }
 
 /** Contenido del detalle: etiquetas, datos, texto, controles y el botón de usar. En tablet va en el panel derecho. */
-export function ItemDetailBody({ id }: { id: string }) {
+export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) => void }) {
   const { active: c, update } = useStore();
   const it = c.inventory.items.find((x) => x.id === id);
   if (!it) return null;
@@ -32,6 +36,11 @@ export function ItemDetailBody({ id }: { id: string }) {
   if (it.charges?.recharge) stats.push(["Recupera", it.charges.recharge]);
   if (it.control === "counter") stats.push(["Cantidad", String(it.quantity ?? 0)]);
   if (it.weight) stats.push(["Peso", `${it.weight} lb`]);
+  // Arma: el ataque con tus números; armadura: la AC que darían si la equipas.
+  const atk = it.weapon && attacks({ ...c, inventory: { ...c.inventory, items: [{ ...it, equipped: true }] } })[0];
+  if (atk) stats.unshift(["Ataque", fmt(atk.toHit)], ["Daño", atk.damage]);
+  const ac = it.armor && armorClassFromItems({ ...c, inventory: { ...c.inventory, items: c.inventory.items.map((x) => (x.id === it.id ? { ...x, equipped: true } : x)) } });
+  if (ac != null) stats.unshift(["AC equipada", String(ac)]);
 
   return (
     <>
@@ -41,7 +50,8 @@ export function ItemDetailBody({ id }: { id: string }) {
           {stats.map(([k, v]) => <div key={k}><span className="label">{k}</span><b>{v}</b></div>)}
         </div>
       )}
-      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5 }}>{it.text}</p>
+      {atk && !atk.proficient && <span className="hint">No tienes competencia con esta arma: el ataque no suma tu bonificador.</span>}
+      {it.text && <div lang={it.textLang}><RichText text={it.text} className="item-text" /></div>}
 
       {it.control === "charges" && it.charges && (
         <div className="row between">
@@ -71,6 +81,7 @@ export function ItemDetailBody({ id }: { id: string }) {
           {c.turn[it.use] ? `Ya usaste tu ${USE_LABEL[it.use]}` : `Usar · ${it.control === "charges" ? "gasta una carga" : "gasta una"} y marca ${USE_LABEL[it.use]}`}
         </button>
       )}
+      <button className="btn" onClick={() => onEdit(it)}>Editar o quitar</button>
     </>
   );
 }

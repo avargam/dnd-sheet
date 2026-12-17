@@ -6,6 +6,7 @@ import { SPECIES, SUBCLASSES, SUBCLASS_LEVEL } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
 import { cantripsMax } from "../../lib/spells";
 import { abilityMod, fmt } from "../../lib/calc";
+import { armorClassFromItems } from "../../lib/attacks";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
 import { fileName } from "./CharactersSheet";
@@ -185,6 +186,15 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
           <span>AC</span>
           <Stepper value={d.armorClass} min={0} max={40} label="clase de armadura" onStep={(s) => { setAuto((x) => ({ ...x, ac: false })); setD((x) => ({ ...x, armorClass: x.armorClass + s })); }} />
         </div>
+        {(() => {
+          // Sugerencia según la armadura y el escudo equipados en Objetos (no cuenta rasgos como Defensa sin armadura).
+          const gearAc = armorClassFromItems(d);
+          return gearAc != null && gearAc !== d.armorClass && (
+            <button className="text-btn suggest" onClick={() => { setAuto((x) => ({ ...x, ac: false })); setD((x) => ({ ...x, armorClass: gearAc })); }}>
+              Usar la de tu armadura equipada: <span className="digits">{gearAc}</span>
+            </button>
+          );
+        })()}
         <div className="edit-row">
           <span>Speed <small className="hint">(ft)</small></span>
           <Stepper value={d.speed} min={0} max={200} label="velocidad" onStep={(s) => set({ speed: Math.max(0, d.speed + 5 * s) })} />

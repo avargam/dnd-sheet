@@ -7,10 +7,11 @@ import { useStore } from "../state/store";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { SpellCompendium } from "./compendium/SpellCompendium";
 import { OriginCompendium } from "./compendium/OriginCompendium";
+import { ItemCompendium } from "./compendium/ItemCompendium";
 
-type Section = "reglas" | "conjuros" | "origenes";
+type Section = "reglas" | "conjuros" | "objetos" | "origenes";
 const SECTIONS: { id: Section; label: string }[] = [
-  { id: "reglas", label: "Reglas" }, { id: "conjuros", label: "Conjuros" }, { id: "origenes", label: "Orígenes" },
+  { id: "reglas", label: "Reglas" }, { id: "conjuros", label: "Conjuros" }, { id: "objetos", label: "Objetos" }, { id: "origenes", label: "Orígenes" },
 ];
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
@@ -28,11 +29,12 @@ export function RulesScreen() {
   return (
     <div className="screen">
       <header className="screen-header"><h1>Reglas</h1></header>
-      <div className="seg-tabs three" role="tablist" aria-label="Compendios">
+      <div className="seg-tabs four" role="tablist" aria-label="Compendios">
         {SECTIONS.map((x) => <button key={x.id} role="tab" aria-selected={section === x.id} onClick={() => setSection(x.id)}>{x.label}</button>)}
       </div>
       {section === "reglas" && <RulesList />}
       {section === "conjuros" && <SpellCompendium />}
+      {section === "objetos" && <ItemCompendium />}
       {section === "origenes" && <OriginCompendium />}
     </div>
   );
