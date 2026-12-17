@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RichText } from "../../components/RichText";
 import { areaWithAlt } from "../../lib/aoe";
 import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
@@ -76,7 +77,8 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
       </div>
 
       <div className={`spell-text ${expanded ? "open" : ""}`}>
-        <p>{s.text}</p>
+        {/* Cerrado, solo el primer párrafo (las invocaciones traen después el perfil del espíritu). */}
+        <RichText text={expanded ? s.text : s.text.split(/\n{2,}/)[0]} />
         {expanded && s.higher && <p><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
         {(s.higher || s.text.length > 150) && (
           <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>

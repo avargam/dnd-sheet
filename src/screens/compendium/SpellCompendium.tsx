@@ -38,9 +38,9 @@ function relation(c: Character, s: Spell) {
 }
 
 /**
- * Compendio de conjuros (propuesta aprobada, artboard «Reglas › Compendio de conjuros»): los 339 del SRD 5.2 y los
- * propios del personaje, con buscador y filtros. Desde aquí se añaden al libro del mago, se preparan o se aprenden trucos.
- * En tablet, lista a la izquierda y el conjuro elegido a la derecha. Los conjuros del SRD se pueden leer en español
+ * Compendio de conjuros (propuesta aprobada, artboard «Reglas › Compendio de conjuros»): los 339 del SRD 5.2, los 49
+ * del Manual del Jugador 2024 que no están en él y los propios del personaje, con buscador y filtros. Desde aquí se añaden al libro del mago, se preparan o se aprenden trucos.
+ * En tablet, lista a la izquierda y el conjuro elegido a la derecha. Los del catálogo se pueden leer en español
  * (resumen propio) o en inglés (texto original); la ficha muestra la escena 3D del área si tiene.
  */
 export function SpellCompendium() {
@@ -140,9 +140,9 @@ export function SpellCompendium() {
       </div>
       <p className="hint">
         {lang === "en"
-          ? "Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0) con su texto original en inglés. Los conjuros propios se ven como los escribiste."
-          : "Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0), con textos resumidos en español."}
-        {" "}Lo que no está en el SRD se crea como conjuro propio.
+          ? "Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0) y del Manual del Jugador 2024, con su texto original en inglés. Los conjuros propios se ven como los escribiste."
+          : "Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0) y del Manual del Jugador 2024, con textos resumidos en español."}
+        {" "}Lo que no está aquí se crea como conjuro propio.
       </p>
 
       {!wide && shown && <BottomSheet title={nameOf(shown)} onClose={() => setPicked(null)}>{detail}</BottomSheet>}
@@ -199,7 +199,7 @@ function SpellDetail({ spell: s, en, onAct, onEdit }: { spell: Spell; en?: Spell
         </div>
       ) : (
         <>
-          <p className="rule-summary">{s.text}</p>
+          <RichText text={s.text} className="rule-summary" />
           {s.higher && <p className="rule-summary"><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
         </>
       )}
