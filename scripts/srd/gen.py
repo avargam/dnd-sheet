@@ -55,18 +55,48 @@ DUR = {"instantaneous": "Instantánea", "1 minute": "1 minuto", "1 hour": "1 hor
        "2 hours": "2 horas", "6 rounds": "6 asaltos"}
 # Áreas corregidas a mano: la API no trae algunas (cilindros, emanaciones, líneas) y marca como área cosas que no lo son.
 AREA = {
+    # Medidas que solo limitan el tamaño de una ilusión, un objeto o una protección: no son un área de efecto.
     **{k: None for k in ["freedom-of-movement", "fabricate", "heroes-feast", "magnificent-mansion", "creation", "teleportation-circle",
-                          "private-sanctum", "hallucinatory-terrain", "alarm", "create-or-destroy-water", "fire-storm", "symbol",
-                          "silent-image", "major-image", "programmed-illusion", "phantasmal-force", "purify-food-and-drink"]},
+                          "alarm", "silent-image", "major-image", "programmed-illusion", "phantasmal-force"]},
     "ice-storm": '{ kind: "cylinder", radius: 20, height: 40 }', "flame-strike": '{ kind: "cylinder", radius: 10, height: 40 }',
     "sleet-storm": '{ kind: "cylinder", radius: 20, height: 40 }', "conjure-celestial": '{ kind: "cylinder", radius: 10, height: 40 }',
     "reverse-gravity": '{ kind: "cylinder", radius: 50, height: 100 }', "call-lightning": '{ kind: "sphere", radius: 5 }',
     "sunbeam": '{ kind: "line", length: 60, width: 5 }', "gust-of-wind": '{ kind: "line", length: 60, width: 10 }',
-    "black-tentacles": '{ kind: "cube", side: 20 }', "grease": '{ kind: "cube", side: 10 }',
+    # «Cuadrado» o «círculo» en el suelo: área plana, no un volumen.
+    "black-tentacles": '{ kind: "square", side: 20 }', "grease": '{ kind: "square", side: 10 }',
+    "earthquake": '{ kind: "circle", radius: 100 }', "plant-growth": '{ kind: "circle", radius: 100 }',
+    "storm-of-vengeance": '{ kind: "circle", radius: 300 }', "move-earth": '{ kind: "square", side: 40 }',
+    "guards-and-wards": '{ kind: "square", side: 50 }',
+    # Varias áreas iguales que se reparten a gusto.
+    "meteor-swarm": '{ kind: "sphere", radius: 40, count: 4 }', "fire-storm": '{ kind: "cube", side: 10, count: 10 }',
+    # Áreas que la API no trae.
+    "ice-knife": '{ kind: "sphere", radius: 5 }', "glyph-of-warding": '{ kind: "sphere", radius: 20 }',
+    "guardian-of-faith": '{ kind: "sphere", radius: 10 }', "magic-circle": '{ kind: "cylinder", radius: 10, height: 20 }',
+    "speak-with-plants": '{ kind: "emanation", radius: 30 }', "tiny-hut": '{ kind: "emanation", radius: 10 }',
+    "globe-of-invulnerability": '{ kind: "emanation", radius: 10 }', "forcecage": '{ kind: "cube", side: 20 }',
+    "control-water": '{ kind: "cube", side: 100 }',
+    # Muros: largo × alto × grosor (los de paneles de 10 ft, por su largo total). La variante va en AREA_ALT.
+    "wind-wall": '{ kind: "wall", length: 50, height: 15, thickness: 1 }',
+    "wall-of-fire": '{ kind: "wall", length: 60, height: 20, thickness: 1 }',
+    "wall-of-force": '{ kind: "wall", length: 100, height: 10, thickness: 0.25 }',
+    "wall-of-stone": '{ kind: "wall", length: 100, height: 10, thickness: 0.5 }',
+    "wall-of-ice": '{ kind: "wall", length: 100, height: 10, thickness: 1 }',
+    "blade-barrier": '{ kind: "wall", length: 100, height: 20, thickness: 5 }',
+    "wall-of-thorns": '{ kind: "wall", length: 60, height: 10, thickness: 5 }',
+    "prismatic-wall": '{ kind: "wall", length: 90, height: 30, thickness: 0.1 }',
+    "tsunami": '{ kind: "wall", length: 300, height: 300, thickness: 50 }',
     "aura-of-life": '{ kind: "emanation", radius: 30 }', "antilife-shell": '{ kind: "emanation", radius: 10 }',
     "holy-aura": '{ kind: "emanation", radius: 30 }', "antimagic-field": '{ kind: "emanation", radius: 10 }',
     "pass-without-trace": '{ kind: "emanation", radius: 30 }', "conjure-minor-elementals": '{ kind: "emanation", radius: 15 }',
     "conjure-woodland-beings": '{ kind: "emanation", radius: 10 }',
+}
+# Segunda forma que permite el conjuro: muro en anillo, o cúpula/globo en vez de muro recto.
+AREA_ALT = {
+    "wall-of-fire": '{ kind: "ring", diameter: 20, height: 20, thickness: 1 }',
+    "blade-barrier": '{ kind: "ring", diameter: 60, height: 20, thickness: 5 }',
+    "wall-of-thorns": '{ kind: "ring", diameter: 20, height: 20, thickness: 5 }',
+    "wall-of-force": '{ kind: "sphere", radius: 10 }', "wall-of-ice": '{ kind: "sphere", radius: 10 }',
+    "prismatic-wall": '{ kind: "sphere", radius: 15 }',
 }
 CAST_TEXT = {"1minute": "1 minuto", "10minutes": "10 minutos", "1hour": "1 hora"}
 
@@ -192,6 +222,7 @@ for s in sorted(src, key=lambda s: (s["level"], s["name"])):
     if area:
         self_origin = any(k in area for k in ('"cone"', '"line"', '"emanation"')) or s["range_text"] == "Self"
         parts.append(f"area: {area}")
+        if key in AREA_ALT: parts.append(f"areaAlt: {AREA_ALT[key]}")
         parts.append(f"areaFrom: {js('self' if self_origin else 'point')}")
     parts.append(f"text: {js(text)}")
     if higher: parts.append(f"higher: {js(higher[0])}")

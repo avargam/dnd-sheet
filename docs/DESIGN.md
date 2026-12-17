@@ -68,6 +68,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Sin porcentajes de acierto.
 - Resumen de recursos arriba: espacios de conjuro, o puntos de enfoque en el monje (pestaña "Enfoque" en lugar de "Conjuros").
 - **Visualización 3D del área de efecto** es la prioridad. En los prototipos la escena es una vista isométrica estática (`ConjurosEscena3D.dc.html`); la versión real debe usar three.js con `src/lib/aoe.ts`.
+- Formas: cono, esfera, cubo, cilindro, línea, emanación, muro (largo × alto × grosor, de frente al lanzador), anillo (por diámetro), y cuadrado o círculo planos cuando el texto dice «en el suelo». Si el conjuro admite otra forma (muro recto o en anillo, o cúpula), unos chips sobre la escena cambian entre ambas. Varias áreas iguales (Lluvia de meteoritos) se dibujan una vez y se marcan «×n». Las medidas que solo limitan el tamaño de una ilusión u objeto no se muestran como área.
 - Refs: `ConjurosBaraja`, `BarajaMagaCompacta`, `BarajaMagaTexto`, `BarajaMonjeRafaga`, `BarajaMonjeViento`.
 ### Preparar conjuros (aprobado: artboard «Conjuros › Preparar»)
 - Botón **Preparar n/m** junto al título. Abre un panel con contador y barra (tope de la tabla 2024 de la clase y nivel), búsqueda, filtros y un interruptor por conjuro agrupado por nivel (dos columnas en tablet).

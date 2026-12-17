@@ -4,7 +4,7 @@ import { BottomSheet } from "../../components/ui/BottomSheet";
 import { Tile } from "../../components/ui/Primitives";
 import { CLASSES } from "../../data/classes";
 import { SPELLS, SPELL_CLASSES } from "../../data/spells";
-import { areaLabel } from "../../lib/aoe";
+import { areaWithAlt } from "../../lib/aoe";
 import { canCast } from "../../lib/character";
 import { TIME_LABEL, isPrepared, preparedCount, preparedMax, togglePrepared } from "../../lib/spells";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
@@ -165,7 +165,7 @@ function detailRows(s: Spell, en?: SpellEn): [string, string][] {
     ];
     if (s.save) rows.push(["Saving Throw", s.save]);
     if (s.attack) rows.push(["Attack", "Spell attack"]);
-    if (s.area) rows.push(["Area", areaLabel(s.area, "en")]);
+    if (s.area) rows.push(["Area", areaWithAlt(s.area, s.areaAlt, "en")]);
     return rows;
   }
   const comps = [s.components.v && "V", s.components.s && "S", s.components.m && "M"].filter(Boolean).join(", ");
@@ -177,7 +177,7 @@ function detailRows(s: Spell, en?: SpellEn): [string, string][] {
   ];
   if (s.save) rows.push(["Salvación", s.save]);
   if (s.attack) rows.push(["Ataque", "Ataque de conjuro"]);
-  if (s.area) rows.push(["Área", areaLabel(s.area)]);
+  if (s.area) rows.push(["Área", areaWithAlt(s.area, s.areaAlt)]);
   return rows;
 }
 
@@ -194,7 +194,7 @@ function SpellDetail({ spell: s, en, onAct, onEdit }: { spell: Spell; en?: Spell
     <div className="spell-detail">
       <div className="spell-sub">{sub}{classes ? ` · ${classes}` : " · Propio"}</div>
       <dl className="prof-list">{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
-      {s.area && <LazyAoeScene shape={s.area} from={s.areaFrom} />}
+      {s.area && <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} lang={en ? "en" : "es"} />}
       {en ? (
         <div className="spell-detail" lang="en">
           <RichText text={en.text} className="rule-summary" />

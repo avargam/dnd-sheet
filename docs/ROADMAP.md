@@ -25,7 +25,7 @@
 ## 2. Conjuros
 - [x] Baraja de tarjetas con filtros (nivel, preparados).
 - [x] Datos de hechizos 2024 (SRD 5.2) con componentes V/S/M.
-- [x] Escena 3D de área de efecto con three.js usando `lib/aoe.ts` (cono, esfera, cubo, cilindro, línea, emanación).
+- [x] Escena 3D de área de efecto con three.js usando `lib/aoe.ts` (cono, esfera, cubo, cilindro, línea, emanación, muro recto o en anillo, y cuadrado o círculo planos en el suelo).
 - [x] Usar un hechizo = gastar espacio y marcar la acción. Sin tirar dados, sin datos de rivales.
 - [x] Pestaña "Enfoque" para el monje en lugar de Conjuros.
 - [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
@@ -46,6 +46,7 @@
 - [ ] Revisar los textos generados del SRD contra la traducción oficial que use la mesa (nombres y resúmenes son traducción propia).
 - [x] Compendio de conjuros: mostrar el diagrama 3D de área y alcance en el detalle.
 - [x] Compendio de conjuros: cambiar entre inglés y español (el generador ya tiene los textos originales en inglés).
+- [x] Revisar las áreas de todos los conjuros: muros con su diagrama (y su variante en anillo o cúpula), áreas planas en el suelo y áreas que faltaban.
 
 ## 5. Dados
 - [x] Física de cuerpos rígidos: los dados chocan entre sí y con la bandeja, con resultado decidido de antemano.
