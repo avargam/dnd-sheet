@@ -1,6 +1,7 @@
 import type { Spell } from "../types/spells";
 import type { ClassId } from "../types/character";
 import { SRD_SPELLS, SRD_SPELL_CLASSES } from "./spellsSrd";
+import { PHB_SPELLS, PHB_SPELL_CLASSES } from "./spellsPhb";
 
 /**
  * Conjuros (reglas 2024 / SRD 5.2, CC-BY-4.0). Textos parafraseados y resumidos; la mecánica
@@ -155,10 +156,10 @@ const HAND_SPELLS: Spell[] = [
     text: "Un patrón de colores se retuerce en un cubo de 30 ft. Cada criatura que lo vea hace una salvación de WIS: si falla, queda encantada, incapacitada y con velocidad 0. El efecto termina para ella si recibe daño o alguien usa una acción para sacudirla." },
 ];
 
-/** Catálogo completo: los escritos a mano y los 301 restantes del SRD 5.2. */
-export const SPELLS: Spell[] = [...HAND_SPELLS, ...SRD_SPELLS];
+/** Catálogo completo: los escritos a mano, los 301 restantes del SRD 5.2 y los del Manual del Jugador 2024 que no están en él. */
+export const SPELLS: Spell[] = [...HAND_SPELLS, ...SRD_SPELLS, ...PHB_SPELLS];
 export const SPELLS_BY_ID: Record<string, Spell> = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 
-/** Listas de conjuros de clase (2024): las del SRD 5.2, más Látigo de espinas, que no está en él. */
-export const SPELL_CLASSES: Record<string, ClassId[]> = { ...SRD_SPELL_CLASSES, "latigo-espinas": ["druida"] };
+/** Listas de conjuros de clase (2024): las del SRD 5.2 y las del Manual para los que no están en él (Látigo de espinas incluido). */
+export const SPELL_CLASSES: Record<string, ClassId[]> = { ...SRD_SPELL_CLASSES, ...PHB_SPELL_CLASSES };
 export const spellsForClass = (classId: ClassId) => SPELLS.filter((s) => SPELL_CLASSES[s.id]?.includes(classId));

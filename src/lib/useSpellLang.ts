@@ -17,12 +17,13 @@ export function useLangPref() {
   return { lang, setLang };
 }
 
-// El texto en inglés (~300 kB) se carga aparte la primera vez que se elige y queda en memoria.
+// El texto en inglés (~330 kB) se carga aparte la primera vez que se elige y queda en memoria: el del SRD y el del Manual.
 let cache: Record<string, SpellEn> | null = null;
-const loadEn = () => import("../data/spellsEn").then((m) => (cache = m.SPELLS_EN));
+const loadEn = () =>
+  Promise.all([import("../data/spellsEn"), import("../data/spellsPhbEn")]).then(([srd, phb]) => (cache = { ...srd.SPELLS_EN, ...phb.PHB_SPELLS_EN }));
 
 /**
- * Idioma de los conjuros del compendio (se recuerda entre visitas). En inglés se muestra el texto original del SRD;
+ * Idioma de los conjuros del compendio (se recuerda entre visitas). En inglés se muestra el texto original (SRD o Manual);
  * `en` es undefined mientras carga o en español, y los conjuros propios no lo tienen: se ven en español.
  */
 export function useSpellLang() {

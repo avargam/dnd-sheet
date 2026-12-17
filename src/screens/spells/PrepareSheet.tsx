@@ -4,7 +4,7 @@ import { Switch } from "../../components/ui/Controls";
 import { maxSpellLevel } from "../../lib/character";
 import { SUBCLASS_LEVEL } from "../../data/origins";
 import { LANDS, LAND_LABEL } from "../../data/subclassSpells";
-import { PREP_RULE, alwaysPrepared, cantripsMax, isPrepared, lookupSpell, missingSubclassSpells, preparableSpells, preparedCount, preparedMax, toggleAlways, togglePrepared } from "../../lib/spells";
+import { PREP_RULE, alwaysPrepared, cantripsMax, isPrepared, lookupSpell, preparableSpells, preparedCount, preparedMax, toggleAlways, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell } from "../../types/spells";
 
@@ -35,7 +35,6 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
   const source = (id: string) => always.find((x) => x.id === id)?.source;
   const all = useMemo(() => preparableSpells(c, maxSpellLevel(c)), [c]);
   const cantrips = c.spells.known.filter((id) => lookupSpell(c, id)?.level === 0).length;
-  const missing = missingSubclassSpells(c);
   const landCircle = c.classId === "druida" && c.subclass === "Círculo de la Tierra" && c.level >= SUBCLASS_LEVEL;
 
   const q = key(query.trim());
@@ -61,11 +60,6 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
         <div className="prep-bar" aria-hidden><div style={{ width: `${Math.min(100, (100 * count) / Math.max(1, max))}%` }} /></div>
         <span className="hint" role="status">{status} {PREP_RULE[c.classId]}</span>
         {cantripsMax(c) > 0 && <span className="hint">Trucos: {cantrips} de {cantripsMax(c)}, se eligen en el editor y siempre están listos.</span>}
-        {missing.length > 0 && (
-          <span className="hint">
-            De tu subclase, fuera del SRD: {missing.join(", ")}. Créalos como conjuro propio desde el compendio, con ese nombre, y quedarán siempre preparados.
-          </span>
-        )}
       </div>
 
       {landCircle && (

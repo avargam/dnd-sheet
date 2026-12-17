@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { SPELLS, SPELLS_BY_ID, SPELL_CLASSES } from "../data/spells";
 import { migrateCharacter } from "../state/migrate";
-import { alwaysPrepared, missingSubclassSpells, castOptions, castSpell, damageText, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
+import { alwaysPrepared, castOptions, castSpell, damageText, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
 import { spellSaveDC } from "./calc";
 import { SUBCLASSES } from "../data/origins";
 import { LAND_SPELLS, SUBCLASS_SPELLS } from "../data/subclassSpells";
@@ -160,18 +160,15 @@ describe("preparación 2024", () => {
     expect(alwaysPrepared(char("paladin")).map((x) => x.id)).toEqual(expect.arrayContaining(["escudo-fe", "ayuda", "encontrar-montura"]));
   });
 
-  it("Círculo de la Tierra: según la tierra elegida; los de fuera del SRD se avisan o entran como propios", () => {
+  it("Círculo de la Tierra según la tierra elegida, y los de subclase que no están en el SRD", () => {
     const druida = { ...char("druida"), subclass: "Círculo de la Tierra" };
     expect(alwaysPrepared(druida).map((x) => x.id)).toEqual(["hablar-con-los-animales"]);
     const polar = { ...druida, spells: { ...druida.spells, land: "polar" as const } };
     expect(alwaysPrepared(polar).filter((x) => x.source === "Tierra polar").map((x) => x.id))
       .toEqual(["nube-niebla", "inmovilizar-persona", "rayo-de-escarcha", "tormenta-de-aguanieve"]);
     const brujo = { ...char("brujo"), subclass: "Patrón Primigenio", level: 5 };
-    expect(missingSubclassSpells(brujo)).toEqual(["Hambre de Hadar"]);
-    const hambre = { ...spell("nube-apestosa"), id: "propio-hambre", name: "Hambre de Hadar" };
-    const conPropio = { ...brujo, customSpells: [hambre] };
-    expect(missingSubclassSpells(conPropio)).toEqual([]);
-    expect(alwaysPrepared(conPropio).find((x) => x.id === "propio-hambre")?.source).toBe("Patrón Primigenio");
+    expect(alwaysPrepared(brujo).find((x) => x.id === "hambre-de-hadar")?.source).toBe("Patrón Primigenio");
+    expect(alwaysPrepared(brujo).some((x) => x.id === "invocar-aberracion")).toBe(false); // nivel 7
   });
 
   it("el mago prepara de su libro; el resto, de toda su lista", () => {

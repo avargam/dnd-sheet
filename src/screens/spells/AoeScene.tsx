@@ -10,7 +10,10 @@ const COLORS = {
 };
 /** Alto con que se dibujan las áreas planas (cuadrado, círculo), en pies. */
 const FLAT = 0.6;
-/** Las áreas planas flotan apenas sobre el tablero para no parpadear contra él (z-fighting). */
+/**
+ * Todas las áreas flotan apenas sobre el tablero: sus caras y aristas inferiores, a la misma altura que la superficie,
+ * parpadeaban contra ella (z-fighting). Queda por encima de las líneas de la cuadrícula (0,05).
+ */
 const LIFT = 0.15;
 
 /**
@@ -52,7 +55,9 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
     const thick = Math.max(2, Math.max(w, d) * 0.05);
     const board = new THREE.Mesh(
       track(new THREE.BoxGeometry(w, thick, d)),
-      [COLORS.boardSide, COLORS.boardSide, COLORS.board, COLORS.boardSide, COLORS.boardSide, COLORS.boardSide].map((c) => track(new THREE.MeshLambertMaterial({ color: c }))),
+      // polygonOffset empuja el tablero hacia atrás en profundidad: lo que se apoya en él siempre gana.
+      [COLORS.boardSide, COLORS.boardSide, COLORS.board, COLORS.boardSide, COLORS.boardSide, COLORS.boardSide].map((c) =>
+        track(new THREE.MeshLambertMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }))),
     );
     board.position.set(mid.x, -thick / 2, mid.z);
     scene.add(board);
@@ -76,6 +81,7 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
       g.add(new THREE.Mesh(track(geo), fill));
       g.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(geo, 20)), edge));
       place(g);
+      g.position.y += LIFT;
       scene.add(g);
     };
     const [cx, cz] = center;
@@ -107,15 +113,15 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
       case "square": {
         // Plano sobre el suelo: una losa fina para que se lea como área y no como volumen.
         const s = shape.side;
-        addArea(new THREE.BoxGeometry(s, FLAT, s), (g) => g.position.set(cx, LIFT + FLAT / 2, cz));
+        addArea(new THREE.BoxGeometry(s, FLAT, s), (g) => g.position.set(cx, FLAT / 2, cz));
         dimFrom = new THREE.Vector3(cx - s / 2, 0.3, cz + s / 2 + 1.5);
         dimTo = new THREE.Vector3(cx + s / 2, 0.3, cz + s / 2 + 1.5);
         break;
       }
       case "circle":
-        addArea(new THREE.CylinderGeometry(shape.radius, shape.radius, FLAT, 48, 1, true), (g) => g.position.set(cx, LIFT + FLAT / 2, cz));
+        addArea(new THREE.CylinderGeometry(shape.radius, shape.radius, FLAT, 48, 1, true), (g) => g.position.set(cx, FLAT / 2, cz));
         // Tapa superior aparte (sin la de abajo): con las dos, la transparencia se cruza en franjas.
-        addArea(new THREE.CircleGeometry(shape.radius, 48), (g) => { g.rotation.x = -Math.PI / 2; g.position.set(cx, LIFT + FLAT, cz); });
+        addArea(new THREE.CircleGeometry(shape.radius, 48), (g) => { g.rotation.x = -Math.PI / 2; g.position.set(cx, FLAT, cz); });
         dimTo = new THREE.Vector3(cx + shape.radius, LIFT + FLAT + 0.3, cz);
         dimFrom.y = LIFT + FLAT + 0.3;
         break;
@@ -169,25 +175,27 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
     sprite.position.copy(dimFrom).lerp(dimTo, 0.5).add(new THREE.Vector3(0, labelH * 0.7, 0));
     scene.add(sprite);
 
-    // Cámara ortográfica isométrica, ajustada al tablero
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 2000);
+    // Cámara ortográfica isométrica, ajustada al tablero. Gira alrededor del centro de lo dibujado.
+    const content = new THREE.Box3().setFromObject(scene);
+    const pivot = content.getCenter(new THREE.Vector3());
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
     const radius = Math.hypot(w, d) / 2;
-    camera.position.copy(mid).add(new THREE.Vector3(radius * 0.7, radius * 1.3, radius * 1.5));
-    camera.lookAt(mid);
+    camera.position.copy(pivot).add(new THREE.Vector3(radius * 0.7, radius * 1.3, radius * 1.5));
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.copy(mid);
+    // El constructor ya apuntó la cámara al origen (tu casilla): fijar el centro y actualizar, o el primer arrastre
+    // la reorienta de golpe y la escena salta hacia un lado.
+    controls.target.copy(pivot);
     controls.enableZoom = false;
     controls.enablePan = false;
     controls.minPolarAngle = 0.25;
     controls.maxPolarAngle = 1.3;
     controls.rotateSpeed = 0.7;
+    controls.update();
 
     const render = () => renderer.render(scene, camera);
-    const resize = () => {
-      const { clientWidth: cw, clientHeight: ch } = el;
-      if (!cw || !ch) return;
-      renderer.setSize(cw, ch, false);
-      // Encaja la escena: proyecta las esquinas de lo dibujado en el espacio de la cámara y ajusta el encuadre.
+    let aspect = 1;
+    /** Encaja la escena: proyecta las esquinas de lo dibujado en el espacio de la cámara y ajusta el encuadre. Se repite al girar. */
+    const frame = () => {
       camera.updateMatrixWorld();
       const box = new THREE.Box3().setFromObject(scene);
       const lo = new THREE.Vector2(Infinity, Infinity), hi = new THREE.Vector2(-Infinity, -Infinity);
@@ -195,7 +203,7 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
         const p = new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(camera.matrixWorldInverse);
         lo.min(new THREE.Vector2(p.x, p.y)); hi.max(new THREE.Vector2(p.x, p.y));
       }
-      const pad = 1.06, aspect = cw / ch;
+      const pad = 1.06;
       let hw = ((hi.x - lo.x) / 2) * pad, hh = ((hi.y - lo.y) / 2) * pad;
       if (hw / hh > aspect) hh = hw / aspect; else hw = hh * aspect;
       const mx = (hi.x + lo.x) / 2, my = (hi.y + lo.y) / 2;
@@ -203,14 +211,21 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
       camera.updateProjectionMatrix();
       render();
     };
-    controls.addEventListener("change", render);
+    const resize = () => {
+      const { clientWidth: cw, clientHeight: ch } = el;
+      if (!cw || !ch) return;
+      renderer.setSize(cw, ch, false);
+      aspect = cw / ch;
+      frame();
+    };
+    controls.addEventListener("change", frame);
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     resize();
 
     return () => {
       ro.disconnect();
-      controls.removeEventListener("change", render);
+      controls.removeEventListener("change", frame);
       controls.dispose();
       disposables.forEach((x) => x.dispose());
       renderer.dispose();

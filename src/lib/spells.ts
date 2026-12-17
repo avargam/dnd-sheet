@@ -147,27 +147,14 @@ const upTo = (byLevel: Record<number, string[]> | undefined, level: number) =>
   Object.entries(byLevel ?? {}).filter(([l]) => +l <= level).flatMap(([, ids]) => ids);
 
 /**
- * Conjuros de subclase que no están en el SRD (no hay en el catálogo) y que el personaje ya tendría por su nivel.
- * Se avisan para crearlos como conjuro propio; si ya existe uno propio con ese nombre, no se avisa.
- */
-export function missingSubclassSpells(c: Character): string[] {
-  const sub = subclassList(c);
-  const custom = new Set((c.customSpells ?? []).map((s) => s.name.toLowerCase()));
-  return [...new Set(upTo(sub?.list.fuera, c.level))].filter((n) => !custom.has(n.toLowerCase()));
-}
-
-/**
  * Siempre preparados: los de la clase, los de la subclase (automáticos según el nivel) y los que el jugador marca
- * (dotes, otras fuentes…), con su origen. Los conjuros propios con el nombre de uno de subclase fuera del SRD
- * también entran como de la subclase.
+ * (dotes, otras fuentes…), con su origen.
  */
 export function alwaysPrepared(c: Character): { id: string; source: string }[] {
   const fromClass = (CLASS_ALWAYS[c.classId] ?? []).filter((x) => c.level >= x.level).map(({ id, source }) => ({ id, source }));
   const sub = subclassList(c);
   if (sub) {
-    const outside = new Set(upTo(sub.list.fuera, c.level).map((n) => n.toLowerCase()));
-    const custom = (c.customSpells ?? []).filter((s) => outside.has(s.name.toLowerCase())).map((s) => s.id);
-    for (const id of [...upTo(sub.list.levels, c.level), ...custom]) {
+    for (const id of upTo(sub.list.levels, c.level)) {
       if (!fromClass.some((x) => x.id === id)) fromClass.push({ id, source: sub.source });
     }
   }
