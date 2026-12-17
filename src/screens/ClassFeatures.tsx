@@ -1,24 +1,14 @@
 import { useState } from "react";
 import { RichText } from "../components/RichText";
+import { LangToggle } from "../components/ui/LangToggle";
 import { Label, Tile } from "../components/ui/Primitives";
 import { CLASSES } from "../data/classes";
 import { SRD_SUBCLASS, byLevel, characterFeatures, classFeatureList, levelsLabel, useClassFeatures } from "../lib/classFeatures";
-import type { SpellLang } from "../lib/useSpellLang";
 import { useStore } from "../state/store";
 import type { Character, ClassId } from "../types/character";
 import type { ClassFeature, ClassFeatureEn } from "../types/features";
 
 const CLASS_IDS = Object.keys(CLASSES) as ClassId[];
-
-function LangToggle({ lang, setLang }: { lang: SpellLang; setLang: (l: SpellLang) => void }) {
-  return (
-    <div className="row lang-toggle" role="group" aria-label="Idioma de los rasgos">
-      {(["es", "en"] as const).map((l) => (
-        <button key={l} className="chip-filter" aria-pressed={lang === l} lang={l} aria-label={l === "es" ? "Español" : "English"} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
-      ))}
-    </div>
-  );
-}
 
 /** Un rasgo: nombre, niveles si se repite, subclase y texto (resumen en español o el original en inglés). */
 function Feature({ f, en, showSub }: { f: ClassFeature; en?: Record<string, ClassFeatureEn>; showSub?: boolean }) {
@@ -61,7 +51,7 @@ export function ClassFeaturesPanel({ c }: { c: Character }) {
     <Tile className="traits-tile class-features">
       <div className="row between">
         <Label>Rasgos de {CLASSES[c.classId].name.toLowerCase()} · nivel {c.level}</Label>
-        <LangToggle lang={lang} setLang={setLang} />
+        <LangToggle lang={lang} setLang={setLang} label="Idioma de los rasgos" />
       </div>
       {missingSubclass && (
         <span className="hint">Los rasgos de {missingSubclass} no están en el SRD 5.2: consúltalos en el Manual del Jugador. Aquí ves los de la clase.</span>
@@ -93,7 +83,7 @@ export function ClassCompendium() {
         <div className="chips-scroll" role="group" aria-label="Clases" style={{ flex: 1, minWidth: 0 }}>
           {CLASS_IDS.map((id) => <button key={id} className="chip-filter" aria-pressed={classId === id} onClick={() => setClassId(id)}>{CLASSES[id].name}</button>)}
         </div>
-        <LangToggle lang={lang} setLang={setLang} />
+        <LangToggle lang={lang} setLang={setLang} label="Idioma de los rasgos" />
       </div>
       {!features ? <span className="hint">Cargando rasgos…</span> : (
         <>

@@ -1,4 +1,6 @@
+import { SUBCLASSES, SUBCLASS_LEVEL } from "../data/origins";
 import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
+import { LAND_LABEL, LAND_SPELLS, SUBCLASS_SPELLS, type SubclassSpells } from "../data/subclassSpells";
 import type { AbilityKey, Character, ClassId } from "../types/character";
 import type { CastingTime, Spell, SpellDice } from "../types/spells";
 import { abilityMod, fmt, spellAttack, spellSaveDC } from "./calc";
@@ -124,13 +126,51 @@ export const PREP_RULE: Partial<Record<ClassId, string>> = {
 
 /** Conjuros que la clase da siempre preparados (no cuentan para el tope), con el nivel desde el que se tienen. */
 const CLASS_ALWAYS: Partial<Record<ClassId, { id: string; level: number; source: string }[]>> = {
-  paladin: [{ id: "castigo-divino", level: 2, source: "Castigo del paladín" }],
+  paladin: [{ id: "castigo-divino", level: 2, source: "Castigo del paladín" }, { id: "encontrar-montura", level: 5, source: "Montura fiel" }],
   explorador: [{ id: "marca-cazador", level: 1, source: "Enemigo predilecto" }],
+  druida: [{ id: "hablar-con-los-animales", level: 1, source: "Druídico" }],
+  bardo: [{ id: "palabra-de-poder-curar", level: 20, source: "Palabras de creación" }, { id: "palabra-de-poder-matar", level: 20, source: "Palabras de creación" }],
 };
 
-/** Siempre preparados: los de la clase y los que el jugador marca (subclase, dotes…), con su origen. */
+/** Lista de conjuros de la subclase del personaje (la del Círculo de la Tierra, según la tierra elegida) y su origen. */
+function subclassList(c: Character): { list: SubclassSpells; source: string } | undefined {
+  if (c.level < SUBCLASS_LEVEL || !SUBCLASSES[c.classId].includes(c.subclass)) return undefined;
+  if (c.subclass === "Círculo de la Tierra") {
+    const land = c.spells.land;
+    return land ? { list: LAND_SPELLS[land], source: LAND_LABEL[land] } : undefined;
+  }
+  const list = SUBCLASS_SPELLS[c.subclass];
+  return list && { list, source: c.subclass };
+}
+
+const upTo = (byLevel: Record<number, string[]> | undefined, level: number) =>
+  Object.entries(byLevel ?? {}).filter(([l]) => +l <= level).flatMap(([, ids]) => ids);
+
+/**
+ * Conjuros de subclase que no están en el SRD (no hay en el catálogo) y que el personaje ya tendría por su nivel.
+ * Se avisan para crearlos como conjuro propio; si ya existe uno propio con ese nombre, no se avisa.
+ */
+export function missingSubclassSpells(c: Character): string[] {
+  const sub = subclassList(c);
+  const custom = new Set((c.customSpells ?? []).map((s) => s.name.toLowerCase()));
+  return [...new Set(upTo(sub?.list.fuera, c.level))].filter((n) => !custom.has(n.toLowerCase()));
+}
+
+/**
+ * Siempre preparados: los de la clase, los de la subclase (automáticos según el nivel) y los que el jugador marca
+ * (dotes, otras fuentes…), con su origen. Los conjuros propios con el nombre de uno de subclase fuera del SRD
+ * también entran como de la subclase.
+ */
 export function alwaysPrepared(c: Character): { id: string; source: string }[] {
-  const fromClass = (CLASS_ALWAYS[c.classId] ?? []).filter((x) => c.level >= x.level);
+  const fromClass = (CLASS_ALWAYS[c.classId] ?? []).filter((x) => c.level >= x.level).map(({ id, source }) => ({ id, source }));
+  const sub = subclassList(c);
+  if (sub) {
+    const outside = new Set(upTo(sub.list.fuera, c.level).map((n) => n.toLowerCase()));
+    const custom = (c.customSpells ?? []).filter((s) => outside.has(s.name.toLowerCase())).map((s) => s.id);
+    for (const id of [...upTo(sub.list.levels, c.level), ...custom]) {
+      if (!fromClass.some((x) => x.id === id)) fromClass.push({ id, source: sub.source });
+    }
+  }
   const marked = (c.spells.always ?? []).filter((id) => !fromClass.some((x) => x.id === id)).map((id) => ({ id, source: "Marcado por ti" }));
   return [...fromClass, ...marked];
 }

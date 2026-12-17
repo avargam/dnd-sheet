@@ -32,8 +32,8 @@
 - [x] Pestaña "Enfoque" para el monje en lugar de Conjuros.
 - [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
 - [x] Preparar conjuros con el tope 2024 por clase y nivel, siempre preparados que no cuentan y aviso de cuándo cambiar la lista.
-- [ ] Conjuros de subclase siempre preparados de forma automática (hoy se marcan a mano con el candado).
-- [ ] Corregir la escena 3D: el personaje queda en la intersección de 4 casillas y debe ir centrado en una.
+- [x] Conjuros de subclase siempre preparados de forma automática (las 4 subclases de cada clase del Manual 2024; el Círculo de la Tierra elige su tierra) y los de la clase (Druídico, Montura fiel, Palabras de creación). Los que no están en el SRD se avisan para crearlos como conjuro propio.
+- [x] Corregir la escena 3D: el personaje queda centrado en su casilla y las áreas se alinean con la cuadrícula.
 
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).
@@ -41,7 +41,7 @@
 - [x] Completar el modelo de objetos: armas (daño, propiedades, maestría, competencia) y armaduras (AC, tipo), con ataques en la hoja y AC sugerida en el editor.
 - [x] Agregar, editar y quitar objetos desde la app, incluidos objetos personalizados.
 - [x] Compendio de objetos (equipo y objetos mágicos del SRD 5.2), desde donde se agregan al inventario.
-- [ ] Resúmenes en español de los objetos mágicos (hoy llevan nombre y datos en español y la descripción original en inglés).
+- [x] Resúmenes en español de los 240 objetos mágicos (traducción propia), con el original en inglés en el compendio (ES/EN). Los que se agregan al inventario llevan el resumen en español.
 
 ## 4. Reglas
 - [x] Categorías, detalle, más reglas (agarrar, empujar, estados…) con cálculo sobre los stats.

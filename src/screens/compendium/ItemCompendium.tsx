@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { RichText } from "../../components/RichText";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { Glyph } from "../../components/ui/Glyph";
+import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { SRD_GEAR } from "../../data/itemsSrd";
 import { GEAR_KIND_LABEL, itemFromGear, itemFromMagic, magicBase, magicIcon, magicItemName } from "../../lib/itemCompendium";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
+import { useLangPref } from "../../lib/useSpellLang";
 import { useStore } from "../../state/store";
 import type { Item, SrdGear, SrdMagicItem } from "../../types/items";
 
@@ -18,7 +20,8 @@ const GEAR_FILTERS: { id: SrdGear["kind"] | "todo"; label: string }[] = [
 ];
 const MAGIC_TYPES = ["Todo", "Arma", "Armadura", "Anillo", "Varita", "Vara", "Bastón", "Poción", "Objeto maravilloso"];
 
-// Los objetos mágicos (~260 kB, descripción en inglés) se cargan aparte la primera vez y quedan en memoria.
+// Los objetos mágicos (~170 kB) se cargan aparte la primera vez y quedan en memoria; su original en inglés
+// (~165 kB), solo al cambiar el compendio a inglés.
 let magicCache: SrdMagicItem[] | null = null;
 function useMagicItems(load: boolean) {
   const [items, setItems] = useState(magicCache);
@@ -27,9 +30,17 @@ function useMagicItems(load: boolean) {
   }, [load, items]);
   return items;
 }
+let enCache: Record<string, string> | null = null;
+function useMagicItemsEn(load: boolean) {
+  const [en, setEn] = useState(enCache);
+  useEffect(() => {
+    if (load && !en) import("../../data/magicItemsEn").then((m) => setEn((enCache = m.MAGIC_ITEMS_EN)), () => setEn(null));
+  }, [load, en]);
+  return load ? en ?? undefined : undefined;
+}
 
 /**
- * Compendio de objetos del SRD 5.2: equipo común (en español) y objetos mágicos (datos en español, descripción en inglés),
+ * Compendio de objetos del SRD 5.2: equipo común y objetos mágicos (resumen en español u original en inglés),
  * con buscador y filtros. Desde la ficha se agregan al inventario del personaje activo; los objetos mágicos con variantes
  * (Arma +1 de cada arma, Cinturón de fuerza de gigante de cada tipo…) piden elegir una.
  */
@@ -43,6 +54,8 @@ export function ItemCompendium() {
   const [picked, setPicked] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const magic = useMagicItems(section === "magicos");
+  const { lang, setLang } = useLangPref();
+  const en = useMagicItemsEn(section === "magicos" && lang === "en");
   const query = norm(q.trim());
 
   const gear = useMemo(
@@ -50,7 +63,7 @@ export function ItemCompendium() {
     [gearKind, query],
   );
   const magicList = useMemo(
-    () => (magic ?? []).filter((m) => (magicType === "Todo" || m.type === magicType) && (!query || [m.name, m.nameEn, ...(m.variants ?? []).map((v) => v.label)].some((t) => norm(t).includes(query)))),
+    () => (magic ?? []).filter((m) => (magicType === "Todo" || m.type === magicType) && (!query || [m.name, m.nameEn, m.text, ...(m.variants ?? []).map((v) => v.label)].some((t) => norm(t).includes(query)))),
     [magic, magicType, query],
   );
   const list: (SrdGear | SrdMagicItem)[] = section === "equipo" ? gear : magicList;
@@ -65,7 +78,7 @@ export function ItemCompendium() {
 
   const detail = shown && ("kind" in shown
     ? <GearDetail g={shown} added={added} onAdd={() => add(itemFromGear(shown))} />
-    : <MagicDetail m={shown} added={added} onAdd={add} />);
+    : <MagicDetail m={shown} en={en?.[shown.key]} loadingEn={lang === "en" && !en} added={added} onAdd={add} />);
 
   return (
     <>
@@ -74,10 +87,13 @@ export function ItemCompendium() {
           <button key={s} role="tab" aria-selected={section === s} onClick={() => { setSection(s); setPicked(null); }}>{s === "equipo" ? "Equipo" : "Objetos mágicos"}</button>
         ))}
       </div>
-      <label className="tile search">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={section === "equipo" ? "Buscar: «espada», «cuerda», «rope»…" : "Buscar: «capa», «varita», «bag of holding»…"} aria-label="Buscar objetos" />
-      </label>
+      <div className="row" style={{ gap: 6 }}>
+        <label className="tile search" style={{ flex: 1, minWidth: 0 }}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={section === "equipo" ? "Buscar: «espada», «cuerda», «rope»…" : "Buscar: «capa», «invisible», «bag of holding»…"} aria-label="Buscar objetos" />
+        </label>
+        {section === "magicos" && <LangToggle lang={lang} setLang={setLang} label="Idioma de los objetos mágicos" />}
+      </div>
       <div className="chips-scroll" role="group" aria-label="Filtrar por tipo">
         {section === "equipo"
           ? GEAR_FILTERS.map((f) => <button key={f.id} className="chip-filter" aria-pressed={gearKind === f.id} onClick={() => setGearKind(f.id)}>{f.label}</button>)
@@ -119,8 +135,8 @@ export function ItemCompendium() {
         )}
       </div>
       <p className="hint">
-        Objetos del SRD 5.2 (Wizards of the Coast, CC-BY-4.0). El equipo tiene resumen en español; los objetos mágicos, su
-        descripción original en inglés. Lo que no está en el SRD se crea como objeto propio desde Objetos.
+        Objetos del SRD 5.2 (Wizards of the Coast, CC-BY-4.0), con resumen en español (traducción propia); los objetos mágicos
+        también con su descripción original en inglés (EN). Lo que no está en el SRD se crea como objeto propio desde Objetos.
       </p>
       {!wide && shown && <BottomSheet title={shown.name} onClose={() => setPicked(null)}>{detail}</BottomSheet>}
     </>
@@ -151,7 +167,10 @@ function GearDetail({ g, onAdd, added }: { g: SrdGear; onAdd: () => void; added:
   );
 }
 
-function MagicDetail({ m, onAdd, added }: { m: SrdMagicItem; onAdd: (it: Item) => void; added: string | null }) {
+/** `en`: descripción original en inglés, si el compendio está en inglés (`loadingEn` mientras se carga). */
+function MagicDetail({ m, en, loadingEn, onAdd, added }: {
+  m: SrdMagicItem; en?: string; loadingEn: boolean; onAdd: (it: Item) => void; added: string | null;
+}) {
   const [vKey, setVKey] = useState(m.variants?.[0]?.key);
   const v = m.variants?.find((x) => x.key === vKey) ?? m.variants?.[0];
   const base = magicBase(m, v);
@@ -174,7 +193,8 @@ function MagicDetail({ m, onAdd, added }: { m: SrdMagicItem; onAdd: (it: Item) =
         </label>
       )}
       <dl className="prof-list">{rows.map(([k, val]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>
-      <div lang="en"><RichText text={m.text} className="rule-summary" /></div>
+      {loadingEn && <span className="hint">Cargando el texto en inglés…</span>}
+      <div lang={en ? "en" : undefined}><RichText text={en ?? m.text} className="rule-summary" /></div>
       <button className="btn primary" onClick={() => onAdd(itemFromMagic(m, v))}>Agregar {v ? `«${magicItemName(m, v)}»` : "al inventario"}</button>
       <Added name={added} />
     </div>

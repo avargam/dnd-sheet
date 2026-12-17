@@ -64,7 +64,7 @@ export function magicItemName(m: SrdMagicItem, v?: SrdMagicVariant): string {
 
 /**
  * Objeto del inventario a partir de un objeto mágico del SRD (y la variante elegida, si tiene).
- * El texto queda en inglés (lang «en»); los datos de arma o armadura salen de su base, con el bono mágico.
+ * El texto es el resumen en español; los datos de arma o armadura salen de su base, con el bono mágico.
  */
 export function itemFromMagic(m: SrdMagicItem, v?: SrdMagicVariant): Item {
   const gear = magicBase(m, v);
@@ -77,7 +77,6 @@ export function itemFromMagic(m: SrdMagicItem, v?: SrdMagicVariant): Item {
     category: "equipo",
     control: "none",
     text: m.text,
-    textLang: "en",
     srd: v?.key ?? m.key,
     tags: [m.type, rarity, ...(m.attunement ? [m.attunement === true ? "Requiere sintonía" : `Sintonía ${m.attunement}`] : [])],
     weight: v?.weight ?? m.weight ?? gear?.weight,

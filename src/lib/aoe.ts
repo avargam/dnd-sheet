@@ -69,9 +69,11 @@ export const areaDimension = (s: AoeShape): string => {
 
 /**
  * Colocación del área en el tablero (en pies, plano XZ; el lanzador mira hacia +X).
- * - Desde ti (cono, línea, cubo, emanación): nace en el lanzador.
+ * El lanzador ocupa la casilla centrada en el origen ([-2,5, 2,5] en X y Z): las líneas de la cuadrícula caen en
+ * 2,5 + 5k, y las áreas se alinean con ellas.
+ * - Desde ti (cono, línea, cubo): nace en el borde delantero de tu casilla. La emanación, en tu casilla.
  * - En un punto: el centro queda a cierta distancia delante del lanzador (no a escala con el alcance).
- * `bounds` es el rectángulo que debe abarcar el tablero, ya con margen y ajustado a casillas de 5 ft.
+ * `bounds` es el rectángulo que debe abarcar el tablero, ya con margen y ajustado a la cuadrícula.
  */
 export interface AoeLayout {
   caster: [number, number];
@@ -79,25 +81,33 @@ export interface AoeLayout {
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
 }
 
+const HALF = FT_PER_SQUARE / 2;
+/** Desplazamiento a lo ancho para que un lado de `size` pies caiga en la cuadrícula: con un número par de casillas, media. */
+const across = (size: number) => (Math.round(size / FT_PER_SQUARE) % 2 === 0 ? HALF : 0);
+
 export function aoeLayout(s: AoeShape, from: "self" | "point" = "point"): AoeLayout {
-  const snap = (n: number, dir: 1 | -1) => (dir > 0 ? Math.ceil(n / FT_PER_SQUARE) : Math.floor(n / FT_PER_SQUARE)) * FT_PER_SQUARE + 0;
+  // Ajusta a una línea de la cuadrícula (2,5 + 5k) hacia afuera.
+  const snap = (n: number, dir: 1 | -1) => (dir > 0 ? Math.ceil((n - HALF) / FT_PER_SQUARE) : Math.floor((n - HALF) / FT_PER_SQUARE)) * FT_PER_SQUARE + HALF;
+  const front = HALF; // borde delantero de la casilla del lanzador
+  const gap = 15; // distancia de las áreas «en un punto» al lanzador
   let center: [number, number] = [0, 0];
   let half: [number, number]; // semiejes del área alrededor de `center`
   switch (s.kind) {
-    case "cone": center = [s.length / 2, 0]; half = [s.length / 2, s.length / 2]; break;
-    case "line": center = [s.length / 2, 0]; half = [s.length / 2, s.width / 2]; break;
-    case "cube": case "square": center = from === "self" ? [s.side / 2 + 2.5, 0] : [s.side / 2 + 15, 0]; half = [s.side / 2, s.side / 2]; break;
-    case "emanation": half = [s.radius, s.radius]; break;
-    case "sphere": case "cylinder": case "circle": center = [s.radius + 15, 0]; half = [s.radius, s.radius]; break;
+    case "cone": center = [front + s.length / 2, 0]; half = [s.length / 2, s.length / 2]; break;
+    case "line": center = [front + s.length / 2, across(s.width)]; half = [s.length / 2, s.width / 2]; break;
+    case "cube": case "square":
+      center = [front + (from === "self" ? 0 : gap) + s.side / 2, across(s.side)]; half = [s.side / 2, s.side / 2]; break;
+    case "emanation": half = [s.radius + HALF, s.radius + HALF]; break;
+    case "sphere": case "cylinder": case "circle": center = [front + gap + s.radius, 0]; half = [s.radius, s.radius]; break;
     // El muro recto queda de frente al lanzador, a lo ancho (eje Z).
-    case "wall": center = [15 + s.thickness / 2, 0]; half = [s.thickness / 2, s.length / 2]; break;
-    case "ring": center = [s.diameter / 2 + 15, 0]; half = [s.diameter / 2, s.diameter / 2]; break;
+    case "wall": center = [front + gap + s.thickness / 2, across(s.length)]; half = [s.thickness / 2, s.length / 2]; break;
+    case "ring": center = [front + gap + s.diameter / 2, 0]; half = [s.diameter / 2, s.diameter / 2]; break;
   }
   const margin = 7.5;
-  const minX = snap(Math.min(-2.5, center[0] - half[0]) - margin, -1);
-  const maxX = snap(Math.max(2.5, center[0] + half[0]) + margin, 1);
-  const minZ = snap(center[1] - half[1] - margin, -1);
-  const maxZ = snap(center[1] + half[1] + margin, 1);
+  const minX = snap(Math.min(-HALF, center[0] - half[0]) - margin, -1);
+  const maxX = snap(Math.max(HALF, center[0] + half[0]) + margin, 1);
+  const minZ = snap(Math.min(-HALF, center[1] - half[1]) - margin, -1);
+  const maxZ = snap(Math.max(HALF, center[1] + half[1]) + margin, 1);
   return { caster: [0, 0], center, bounds: { minX, maxX, minZ, maxZ } };
 }
 

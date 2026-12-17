@@ -1,12 +1,14 @@
 """Genera src/data/itemsSrd.ts (equipo común, en español) y src/data/magicItemsSrd.ts (objetos mágicos) a partir del SRD 5.2.
 
-Uso: python3 scripts/srd/gen_items.py src/data/itemsSrd.ts src/data/magicItemsSrd.ts
+Uso: python3 scripts/srd/gen_items.py src/data/itemsSrd.ts src/data/magicItemsSrd.ts src/data/magicItemsEn.ts
 Los datos salen de la API de Open5e (srd-2024). Los nombres y resúmenes del equipo en español, de es-items.json
 (clave = id del SRD sin «srd-2024_»); armas y armaduras arman su resumen con sus datos. Los objetos mágicos llevan
-nombre, tipo, rareza y sintonía en español (es-magic.json) y la descripción original en inglés. Sus variantes
-(Arma +1, +2 o +3 de cada arma, Armadura de mithral de cada armadura…) se agrupan en una sola entrada.
+nombre, tipo, rareza y sintonía en español (es-magic.json) y un resumen en español (es-magic-text-*.json, clave =
+nombre en inglés del grupo); la descripción original en inglés va aparte, en magicItemsEn.ts. Un objeto sin resumen
+detiene el script. Sus variantes (Arma +1, +2 o +3 de cada arma, Armadura de mithral de cada armadura…) se agrupan en
+una sola entrada.
 """
-import json, os, re, sys, urllib.request
+import glob, json, os, re, sys, urllib.request
 
 from srdtext import md
 
@@ -244,7 +246,7 @@ def attunement_es(detail):
     return "por un " + (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " o " + names[-1])
 
 
-def magic(items, es_magic, gear_names, weapon_keys, armor_keys):
+def magic(items, es_magic, es_text, gear_names, weapon_keys, armor_keys):
     variants_es = es_magic["_variants"]
     norm = lambda s: re.sub(r"\s+", " ", s).strip()
     groups = {}
@@ -293,8 +295,13 @@ def magic(items, es_magic, gear_names, weapon_keys, armor_keys):
             if first.get("armor"): d["armor"] = key_of(first["armor"])
             w = num(first["weight"])
             if w: d["weight"] = w
-        d["text"] = md_item(first["desc"])
+        d["text"] = es_text.get(en)
+        d["textEn"] = md_item(first["desc"])
         rows.append(d)
+    missing = sorted(d["nameEn"] for d in rows if not d["text"])
+    extra = sorted(set(es_text) - {d["nameEn"] for d in rows})
+    if missing or extra:
+        sys.exit(f"Objetos mágicos sin resumen: {missing}\nResúmenes sin objeto: {extra}")
     return sorted(rows, key=lambda d: d["name"])
 
 
@@ -318,17 +325,32 @@ if __name__ == "__main__":
     ]
     open(sys.argv[1], "w").write("\n".join(out))
     print(len(rows), "objetos de equipo")
-    mrows = magic(magic_items, es_magic, names, set(stats_w), set(stats_a))
+    es_text = {}
+    for f in sorted(glob.glob(os.path.join(HERE, "es-magic-text-*.json"))):
+        es_text.update(json.load(open(f, encoding="utf-8")))
+    es_text.pop("_nota", None)
+    mrows = magic(magic_items, es_magic, es_text, names, set(stats_w), set(stats_a))
     out = [
         "// Generado a partir del SRD 5.2 (Wizards of the Coast, CC-BY-4.0, vía Open5e). No editar a mano: ver scripts/srd/gen_items.py.",
         "// Se carga aparte, solo al abrir los objetos mágicos del compendio.",
         "import type { SrdMagicItem } from \"../types/items\";",
         "",
-        f"/** {len(mrows)} objetos mágicos del SRD 5.2 (sus variantes agrupadas): datos en español y descripción original en inglés. */",
+        f"/** {len(mrows)} objetos mágicos del SRD 5.2 (sus variantes agrupadas), con datos y resumen en español (traducción propia). */",
         "export const SRD_MAGIC_ITEMS: SrdMagicItem[] = [",
-        *[f"  {js(r)}," for r in mrows],
+        *[f"  {js({k: v for k, v in r.items() if k != 'textEn'})}," for r in mrows],
         "];",
         "",
     ]
     open(sys.argv[2], "w").write("\n".join(out))
+    out = [
+        "// Generado a partir del SRD 5.2 (Wizards of the Coast, CC-BY-4.0, vía Open5e): texto original en inglés.",
+        "// No editar a mano: ver scripts/srd/gen_items.py. Se carga aparte, solo al cambiar el compendio a inglés.",
+        "",
+        f"/** Descripción original en inglés de los {len(mrows)} objetos mágicos del SRD 5.2, por clave. */",
+        "export const MAGIC_ITEMS_EN: Record<string, string> = {",
+        *[f"  {js(r['key'])}: {js(r['textEn'])}," for r in mrows],
+        "};",
+        "",
+    ]
+    open(sys.argv[3], "w").write("\n".join(out))
     print(len(mrows), "objetos mágicos;", sum(len(r.get("variants", [])) or 1 for r in mrows), "con variantes")
