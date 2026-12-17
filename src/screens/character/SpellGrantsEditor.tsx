@@ -7,7 +7,11 @@ import type { Character } from "../../types/character";
  * Conjuros de la especie, las dotes y la opción de clase (lib/grants.ts): los fijos se muestran y los que hay que elegir
  * se marcan aquí, hasta su número. Quedan siempre preparados (los trucos, siempre sabidos) y no cuentan para la clase.
  */
-export function SpellGrantsEditor({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
+export function SpellGrantsEditor({ d, set, embedded }: {
+  d: Character; set: (patch: Partial<Character>) => void;
+  /** Dentro de otra tarjeta que ya lleva el título (Subir de nivel). */
+  embedded?: boolean;
+}) {
   const grants = spellGrants(d);
   if (!grants.length) return null;
 
@@ -19,7 +23,7 @@ export function SpellGrantsEditor({ d, set }: { d: Character; set: (patch: Parti
 
   return (
     <Tile>
-      <Label>Conjuros de tu origen</Label>
+      {!embedded && <Label>Conjuros de tu origen</Label>}
       <span className="hint">Por tu especie, tus dotes o tu clase. Quedan siempre preparados y no cuentan para tus trucos ni tus preparados de clase.</span>
       {grants.map((g) => (
         <div key={g.source} className="spell-pick-group">

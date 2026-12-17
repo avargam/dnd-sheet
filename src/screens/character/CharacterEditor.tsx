@@ -135,7 +135,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const save = () => {
     setTried(true);
     if (nameError) nameInput.current?.focus();
-    else if (!isNew) onSave(applyEdit(initial, d));
+    // Tras editar a mano ya no se ofrece deshacer la última subida de nivel (podría pisar lo editado).
+    else if (!isNew) onSave(applyEdit(initial, { ...d, levelUndo: undefined }));
     else {
       const withGear = { ...d, inventory: addStartingGear(d.inventory, d.classId, d.background, start) };
       // Si la AC sigue la automática, pasa a la de la armadura y el escudo del equipo inicial.
