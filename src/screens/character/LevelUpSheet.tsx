@@ -262,7 +262,7 @@ function ImprovementPicker({ before, s, setS }: { before: Character; s: LevelUpS
   const max = imp.mode === "two" ? 1 : 2;
   const feats = improvementFeats(before, kind);
   const chosen = feats.find((f) => f.name === imp.feat);
-  const boost = imp.feat ? featAbilityBoost(imp.feat) : undefined;
+  const boost = imp.feat ? featAbilityBoost(imp.feat, before) : undefined;
   const toggleAbility = (a: AbilityKey) => {
     const cur = imp.abilities;
     set({ ...imp, abilities: cur.includes(a) ? cur.filter((x) => x !== a) : max === 1 ? [a] : cur.length < max ? [...cur, a] : cur });

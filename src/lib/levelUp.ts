@@ -64,12 +64,17 @@ export const startLevelUp = (c: Character): LevelUpState => ({ draft: { ...c, le
 // ——— Mejora de característica y dotes ———
 
 const ABILITY_RE = /\*\*\+1\*\* a ([^(]+?) \(máximo (\d+)\)/;
-/** El +1 de una dote: entre qué características y hasta qué máximo («+1 a INT, WIS o CHA (máximo 20)»). */
-export function featAbilityBoost(feat: string): { options: AbilityKey[]; max: number } | undefined {
+/**
+ * El +1 de una dote: entre qué características y hasta qué máximo («+1 a INT, WIS o CHA (máximo 20)»).
+ * «una característica» es cualquiera; «cuya salvación no tengas» (Resiliente) descarta las salvaciones de `c`.
+ */
+export function featAbilityBoost(feat: string, c?: Character): { options: AbilityKey[]; max: number } | undefined {
   const m = ABILITY_RE.exec(featOf(feat)?.text ?? "");
   if (!m) return undefined;
-  const options = m[1].split(/,\s*|\s+o\s+/).map((x) => x.trim()) as AbilityKey[];
-  return { options: options.filter((a) => ABILITIES.includes(a)), max: +m[2] };
+  const any = /^una característica/.exec(m[1]);
+  const options = any ? ABILITIES : m[1].split(/,\s*|\s+o\s+/).map((x) => x.trim()).filter((a): a is AbilityKey => ABILITIES.includes(a as AbilityKey));
+  const unsaved = /cuya salvación no tengas/.test(m[1]);
+  return { options: unsaved && c ? options.filter((a) => !c.saveProficiencies.includes(a)) : options, max: +m[2] };
 }
 
 const ARMOR_PREREQ: Record<string, string> = { ligera: "Ligeras", media: "Medias", pesada: "Pesadas", escudos: "Escudos" };
@@ -84,11 +89,16 @@ export function meetsPrereq(c: Character, prereq?: string): boolean {
   return true;
 }
 
+const INITIATE = "Iniciado en la magia";
+const INITIATE_LISTS = ["Clérigo", "Druida", "Mago"];
+
 /** Dotes que se pueden tomar en esta mejora: generales y de origen (y de estilo con Estilo de combate); en el 19, también las épicas. */
 export function improvementFeats(c: Character, kind: Improvement): (Feat & { available: boolean })[] {
   return FEATS.filter((f) => f.name !== "Mejora de característica"
     && (f.category === "general" || f.category === "origen" || (f.category === "estilo" && FIGHTING_STYLE.includes(c.classId)) || (f.category === "epica" && kind === "epic")))
-    .map((f) => ({ ...f, available: meetsPrereq(c, f.prereq) && (f.repeatable || !c.feats.includes(f.name)) }));
+    // Iniciado en la magia se repite con otra lista: una opción por lista, cada una con sus propios conjuros.
+    .flatMap((f) => (f.name === INITIATE ? INITIATE_LISTS.map((l) => ({ ...f, name: `${INITIATE} (${l})` })) : [f]))
+    .map((f) => ({ ...f, available: meetsPrereq(c, f.prereq) && (f.name.startsWith(INITIATE) ? !c.feats.includes(f.name) : f.repeatable || !c.feats.includes(f.name)) }));
 }
 
 /** Aplica la mejora o la dote a las características y las dotes. */
@@ -99,7 +109,10 @@ function withImprovement(c: Character, imp: ImprovementChoice | null, kind: Impr
   if (imp.mode === "two" && imp.abilities[0]) abilities[imp.abilities[0]] = Math.min(20, abilities[imp.abilities[0]] + 2);
   if (imp.mode === "split") for (const a of imp.abilities.slice(0, 2)) abilities[a] = Math.min(20, abilities[a] + 1);
   if (imp.mode === "feat" && imp.feat && imp.featAbility) abilities[imp.featAbility] = Math.min(cap, abilities[imp.featAbility] + 1);
-  return { ...c, abilities, feats: imp.mode === "feat" && imp.feat ? [...c.feats, imp.feat] : c.feats };
+  // Resiliente: también da competencia en la salvación de la característica elegida.
+  const saves = imp.mode === "feat" && imp.feat === "Resiliente" && imp.featAbility && !c.saveProficiencies.includes(imp.featAbility)
+    ? [...c.saveProficiencies, imp.featAbility] : c.saveProficiencies;
+  return { ...c, abilities, saveProficiencies: saves, feats: imp.mode === "feat" && imp.feat ? [...c.feats, imp.feat] : c.feats };
 }
 
 // ——— Puntos de golpe ———
@@ -164,7 +177,7 @@ export function decisions(before: Character, s: LevelUpState): Decision[] {
   const kind = improvementAt(after.classId, level);
   if (kind) {
     const imp = s.improvement;
-    const boost = imp?.feat ? featAbilityBoost(imp.feat) : undefined;
+    const boost = imp?.feat ? featAbilityBoost(imp.feat, before) : undefined;
     const done = !!imp && (imp.mode === "two" ? imp.abilities.length === 1 : imp.mode === "split" ? imp.abilities.length === 2 : !!imp.feat && (!boost || !!imp.featAbility));
     out.push({ id: "mejora", label: kind === "epic" ? "Don épico" : "Mejora de característica o dote", required: true, done });
   }
@@ -273,7 +286,7 @@ export function autoChanges(before: Character, s: LevelUpState, features: ClassF
 export function applyLevelUp(before: Character, s: LevelUpState): Character {
   const after = compose(before, s);
   const levelUndo: LevelSnapshot = {
-    level: before.level, abilities: before.abilities, subclass: before.subclass, classOption: before.classOption,
+    level: before.level, abilities: before.abilities, saveProficiencies: before.saveProficiencies, subclass: before.subclass, classOption: before.classOption,
     feats: before.feats, skills: before.skills, spells: before.spells, hpMax: before.hp.max,
   };
   return applyEdit(before, { ...after, levelUndo });

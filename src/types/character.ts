@@ -93,4 +93,4 @@ export interface Character {
 }
 
 /** Lo que cambia el asistente de subir de nivel, para deshacerlo. */
-export type LevelSnapshot = Pick<Character, "level" | "abilities" | "subclass" | "classOption" | "feats" | "skills" | "spells"> & { hpMax: number };
+export type LevelSnapshot = Pick<Character, "level" | "abilities" | "saveProficiencies" | "subclass" | "classOption" | "feats" | "skills" | "spells"> & { hpMax: number };
