@@ -1,5 +1,8 @@
+import { RichText } from "../components/RichText";
 import { Label, Tile } from "../components/ui/Primitives";
+import { featKey } from "../data/feats";
 import { SPECIES_INFO, backgroundOf, featText } from "../data/origins";
+import { useFeatsEn } from "../lib/useFeatsEn";
 import type { Character } from "../types/character";
 
 /**
@@ -11,6 +14,9 @@ export function TraitsPanel({ c }: { c: Character }) {
   const bg = backgroundOf(c.background);
   const species = SPECIES_INFO[c.species];
   const { armor, weapons, tools } = c.proficiencies;
+  // Las dotes siguen el idioma de los compendios (se cambia en Reglas o en los rasgos de clase).
+  const { en } = useFeatsEn();
+  const featEn = (f: string) => en?.[featKey(f) ?? ""];
 
   return (
     <div className="traits-grid">
@@ -39,7 +45,16 @@ export function TraitsPanel({ c }: { c: Character }) {
       <Tile className="traits-tile">
         <Label>Dotes</Label>
         {c.feats.length
-          ? c.feats.map((f) => <div key={f} className="trait"><b>{f}{bg?.feat === f ? " · de origen" : ""}</b>{featText(f) && <span>{featText(f)}</span>}</div>)
+          ? c.feats.map((f) => {
+              const orig = featEn(f);
+              const text = orig?.text ?? featText(f);
+              return (
+                <div key={f} className="trait" lang={orig ? "en" : undefined}>
+                  <b>{orig?.name ?? f}{bg?.feat === f ? " · de origen" : ""}</b>
+                  {text && <RichText text={text} className="feature-text" />}
+                </div>
+              );
+            })
           : <span className="hint">Sin dotes. Se agregan en el editor.</span>}
       </Tile>
 

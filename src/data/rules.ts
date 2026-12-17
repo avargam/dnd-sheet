@@ -6,7 +6,7 @@ import { abilityMod, fmt, grappleDC, proficiencyBonus, saveBonus, skillBonus } f
  * TEXTO DE EJEMPLO: paráfrasis propia de las reglas 2024. Sustituir por el texto del SRD 5.2 (CC-BY-4.0) si se quiere literal.
  * Cada regla puede mostrar los números del personaje: `badge` (junto al título) y `stats` (al desplegarla).
  */
-export type RuleCategory = "acciones" | "combate" | "condiciones" | "descanso";
+export type RuleCategory = "acciones" | "combate" | "armas" | "condiciones" | "descanso";
 export type RuleIcon =
   | "hand" | "push" | "prone" | "eye" | "shield" | "bolt" | "run" | "dodge" | "help" | "search" | "book" | "speech" | "clock"
   | "swords" | "magic" | "jump" | "fall" | "breath" | "chain" | "fear" | "stun" | "blind" | "heart" | "ear" | "poison"
@@ -31,6 +31,7 @@ export interface Rule {
 export const CATEGORIES: { id: RuleCategory; label: string }[] = [
   { id: "acciones", label: "Acciones" },
   { id: "combate", label: "Combate" },
+  { id: "armas", label: "Armas" },
   { id: "condiciones", label: "Condiciones" },
   { id: "descanso", label: "Descanso" },
 ];
@@ -171,6 +172,49 @@ export const RULES: Rule[] = [
     id: "salvaciones-muerte", title: "Salvaciones contra muerte", category: "combate", icon: "heart",
     summary: "Con 0 HP, al inicio de tu turno tira 1d20: con 10 o más es un éxito; si no, un fracaso. Con 3 éxitos te estabilizas; con 3 fracasos mueres. Un 20 natural te devuelve 1 HP; un 1 natural cuenta como dos fracasos. Recibir daño suma un fracaso (dos si es crítico). En la hoja aparecen al llegar a 0 HP.",
   },
+
+  // — Armas: propiedades y maestrías —
+  { id: "prop-municion", title: "Munición (propiedad)", category: "armas", icon: "swords",
+    summary: "Solo atacas a distancia si tienes munición; cada ataque gasta una. Sacarla es parte del ataque (cargar un arma a una mano requiere la otra mano libre). Tras el combate, en 1 minuto recuperas la mitad (redondeando abajo) de la que usaste." },
+  { id: "prop-sutil", title: "Sutil (propiedad)", category: "armas", icon: "swords",
+    summary: "Para el ataque y el daño usas STR o DEX, a tu elección, pero la misma para ambos." },
+  { id: "prop-pesada", title: "Pesada (propiedad)", category: "armas", icon: "swords",
+    summary: "Desventaja en los ataques si es cuerpo a cuerpo y tu STR es menor de 13, o si es a distancia y tu DEX es menor de 13." },
+  { id: "prop-ligera", title: "Ligera (propiedad)", category: "armas", icon: "swords", turn: "bonus",
+    summary: "Al usar la acción de Atacar con un arma ligera, puedes hacer un ataque extra como acción adicional ese turno con otra arma ligera distinta. A ese ataque no le sumas tu modificador de característica al daño, salvo que sea negativo (el estilo Combate con dos armas sí lo suma). Ejemplo: espada corta en una mano y daga en la otra." },
+  { id: "prop-recarga", title: "Recarga (propiedad)", category: "armas", icon: "swords",
+    summary: "Solo disparas una pieza de munición por acción, acción adicional o reacción, aunque tengas varios ataques. (El Experto en ballestas lo ignora.)" },
+  { id: "prop-distancia", title: "Distancia (propiedad)", category: "armas", icon: "swords",
+    summary: "Las armas de munición o arrojadizas indican dos distancias, p. ej. 80/320: la normal y la larga. Más allá de la normal atacas con desventaja; más allá de la larga no puedes atacar." },
+  { id: "prop-alcance", title: "Alcance (propiedad)", category: "armas", icon: "swords",
+    summary: "Suma 5 ft a tu alcance al atacar con ella, también para los ataques de oportunidad." },
+  { id: "prop-arrojadiza", title: "Arrojadiza (propiedad)", category: "armas", icon: "swords",
+    summary: "Puedes lanzarla para atacar a distancia, y sacarla es parte del ataque. Si es cuerpo a cuerpo, usas la misma característica que al atacar cuerpo a cuerpo con ella." },
+  { id: "prop-dos-manos", title: "A dos manos (propiedad)", category: "armas", icon: "swords",
+    summary: "Necesitas las dos manos para atacar con ella." },
+  { id: "prop-versatil", title: "Versátil (propiedad)", category: "armas", icon: "swords",
+    summary: "Se usa con una o dos manos. El daño entre paréntesis, p. ej. 1d8 (1d10), es el que hace cuerpo a cuerpo empuñada a dos manos." },
+  { id: "armas-improvisadas", title: "Armas improvisadas", category: "armas", icon: "swords",
+    summary: "Un objeto usado como arma (pata de mesa, sartén, botella) hace 1d4 del tipo que decida el DM y no sumas tu competencia, salvo que se parezca a un arma con la que eres competente (entonces se usa como ella). Lanzado, tiene distancia 20/60. Atacar cuerpo a cuerpo con un arma a distancia, o lanzar una que no es arrojadiza, también es improvisar." },
+  { id: "maestria", title: "Maestría con armas", category: "armas", icon: "bolt",
+    summary: "Cada arma tiene una propiedad de maestría, pero solo la usas si un rasgo te la desbloquea para ese tipo de arma (Maestría con armas del bárbaro, guerrero, paladín, explorador y pícaro, o la dote Maestro de armas). Las maestrías son: Hender, Rozar, Mellar, Empujar, Socavar, Lentificar, Derribar y Vejar." },
+  { id: "maestria-hender", title: "Hender (maestría)", category: "armas", icon: "bolt",
+    summary: "Al impactar cuerpo a cuerpo, haces otro ataque cuerpo a cuerpo con esa arma contra una segunda criatura a 5 ft de la primera y a tu alcance. Si impacta, recibe el daño del arma sin tu modificador (salvo que sea negativo). Una vez por turno." },
+  { id: "maestria-rozar", title: "Rozar (maestría)", category: "armas", icon: "bolt",
+    summary: "Si fallas el ataque, la criatura recibe igualmente daño igual al modificador de característica que usaste, del tipo del arma. Solo aumenta si aumenta ese modificador." },
+  { id: "maestria-mellar", title: "Mellar (maestría)", category: "armas", icon: "bolt",
+    summary: "El ataque extra de la propiedad Ligera lo haces como parte de la acción de Atacar en vez de con acción adicional (que te queda libre). Una vez por turno." },
+  { id: "maestria-empujar", title: "Empujar (maestría)", category: "armas", icon: "bolt",
+    summary: "Al impactar, puedes empujar a la criatura hasta 10 ft en línea recta alejándola de ti, si es Grande o menor." },
+  { id: "maestria-socavar", title: "Socavar (maestría)", category: "armas", icon: "bolt",
+    summary: "Al impactar, la criatura tiene desventaja en su siguiente tirada de ataque antes del inicio de tu siguiente turno." },
+  { id: "maestria-lentificar", title: "Lentificar (maestría)", category: "armas", icon: "bolt",
+    summary: "Al impactar y hacer daño, reduces su velocidad en 10 ft hasta el inicio de tu siguiente turno. Varios impactos con esta maestría no suman más de 10 ft." },
+  { id: "maestria-derribar", title: "Derribar (maestría)", category: "armas", icon: "bolt",
+    stats: (c) => [{ label: "DC", value: `${8 + proficiencyBonus(c.level) + Math.max(mod(c, "STR"), mod(c, "DEX"))}`, detail: "8 + STR o DEX + comp." }],
+    summary: "Al impactar, la criatura hace una salvación de CON (DC 8 + el modificador con que atacaste + tu competencia) o queda derribada." },
+  { id: "maestria-vejar", title: "Vejar (maestría)", category: "armas", icon: "bolt",
+    summary: "Al impactar y hacer daño, tienes ventaja en tu siguiente tirada de ataque contra esa criatura antes del final de tu siguiente turno." },
 
   // — Condiciones (2024) —
   { id: "agarrado", title: "Agarrado", category: "condiciones", icon: "hand",
