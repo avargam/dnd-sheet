@@ -3,6 +3,7 @@ import { RichText } from "../components/RichText";
 import { LangToggle } from "../components/ui/LangToggle";
 import { Label, Tile } from "../components/ui/Primitives";
 import { CLASSES } from "../data/classes";
+import { SUBCLASSES } from "../data/origins";
 import { SRD_SUBCLASS, byLevel, characterFeatures, classFeatureList, levelsLabel, useClassFeatures } from "../lib/classFeatures";
 import { useStore } from "../state/store";
 import type { Character, ClassId } from "../types/character";
@@ -39,7 +40,7 @@ function Levels({ list, en, showSub }: { list: ClassFeature[]; en?: Record<strin
 }
 
 /**
- * Hoja › Clase: los rasgos de clase y de subclase ganados hasta el nivel del personaje (SRD 5.2) y, plegados,
+ * Hoja › Clase: los rasgos de clase y de subclase ganados hasta el nivel del personaje y, plegados,
  * los de los próximos niveles. En teléfono es la pestaña «Clase»; en tablet va debajo de Rasgos.
  */
 export function ClassFeaturesPanel({ c }: { c: Character }) {
@@ -54,7 +55,7 @@ export function ClassFeaturesPanel({ c }: { c: Character }) {
         <LangToggle lang={lang} setLang={setLang} label="Idioma de los rasgos" />
       </div>
       {missingSubclass && (
-        <span className="hint">Los rasgos de {missingSubclass} no están en el SRD 5.2: consúltalos en el Manual del Jugador. Aquí ves los de la clase.</span>
+        <span className="hint">Los rasgos de {missingSubclass} no están en la app: consúltalos en el Manual del Jugador. Aquí ves los de la clase.</span>
       )}
       {!c.subclass && c.level >= 3 && <span className="hint">Aún no eliges subclase: hazlo en el editor de personaje.</span>}
       {lang === "en" && !en && <span className="hint">Cargando el texto en inglés…</span>}
@@ -71,12 +72,15 @@ export function ClassFeaturesPanel({ c }: { c: Character }) {
   );
 }
 
-/** Reglas › Clases: los rasgos de cada clase por nivel y los de su subclase del SRD. */
+/** Reglas › Clases: los rasgos de cada clase por nivel y los de la subclase elegida (las cuatro del Manual). */
 export function ClassCompendium() {
-  // Se abre en la clase del personaje activo.
-  const [classId, setClassId] = useState<ClassId>(useStore().active.classId);
+  // Se abre en la clase y la subclase del personaje activo.
+  const active = useStore().active;
+  const [classId, setClassId] = useState<ClassId>(active.classId);
+  const [picked, setPicked] = useState<Partial<Record<ClassId, string>>>(active.subclass ? { [active.classId]: active.subclass } : {});
   const { features, lang, setLang, en } = useClassFeatures();
-  const sub = SRD_SUBCLASS[classId];
+  const sub = picked[classId] ?? SRD_SUBCLASS[classId];
+  const srd = sub === SRD_SUBCLASS[classId];
   return (
     <>
       <div className="row" style={{ gap: 6 }}>
@@ -92,8 +96,15 @@ export function ClassCompendium() {
             <Levels list={classFeatureList(features, classId)} en={en} />
           </Tile>
           <Tile className="traits-tile class-features">
+            <div className="chips-scroll" role="group" aria-label="Subclases">
+              {SUBCLASSES[classId].map((s) => (
+                <button key={s} className="chip-filter" aria-pressed={sub === s} onClick={() => setPicked((p) => ({ ...p, [classId]: s }))}>{s}</button>
+              ))}
+            </div>
             <b className="origin-name">{sub}</b>
-            <span className="hint">Subclase del SRD 5.2; las demás del Manual del Jugador no se incluyen.</span>
+            <span className="hint">
+              {srd ? "Subclase del SRD 5.2." : `Resumen del Manual del Jugador 2024${lang === "en" ? "; no hay texto original en inglés" : ""}.`}
+            </span>
             <Levels list={features.filter((f) => f.classId === classId && f.subclass === sub)} en={en} />
           </Tile>
         </>

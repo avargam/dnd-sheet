@@ -10,10 +10,14 @@ export const SRD_SUBCLASS: Record<ClassId, string> = {
   hechicero: "Hechicería Dracónica", brujo: "Patrón Infernal", mago: "Evocador",
 };
 
-// Los rasgos (~70 kB en español, ~125 kB en inglés) se cargan aparte la primera vez y quedan en memoria.
+// Los rasgos (~70 kB en español, ~125 kB en inglés) se cargan aparte la primera vez y quedan en memoria. En español
+// van juntos los del SRD y los resúmenes de las subclases del Manual del Jugador (sin original en inglés).
 let es: ClassFeature[] | null = null;
 let en: Record<string, ClassFeatureEn> | null = null;
-const loadEs = () => import("../data/classFeatures").then((m) => (es = m.CLASS_FEATURES));
+const loadEs = () =>
+  Promise.all([import("../data/classFeatures"), import("../data/subclassFeatures")]).then(
+    ([srd, phb]) => (es = [...srd.CLASS_FEATURES, ...phb.PHB_SUBCLASS_FEATURES]),
+  );
 const loadEn = () => import("../data/classFeaturesEn").then((m) => (en = m.CLASS_FEATURES_EN));
 
 /**
@@ -42,17 +46,21 @@ export function byLevel(list: ClassFeature[]): [number, ClassFeature[]][] {
   return [...groups.entries()];
 }
 
+/** La subclase tiene rasgos en la lista (las 48 del Manual los tienen; una escrita a mano, no). */
+export const hasSubclassFeatures = (all: ClassFeature[], classId: ClassId, subclass: string) =>
+  all.some((f) => f.classId === classId && f.subclass === subclass);
+
 /**
- * Rasgos del personaje: los ganados hasta su nivel y los próximos. Los de subclase solo si es la del SRD.
- * `missingSubclass`: la subclase elegida no está en el SRD (sus rasgos no se pueden mostrar).
+ * Rasgos del personaje: los ganados hasta su nivel y los próximos, de la clase y de su subclase.
+ * `missingSubclass`: la subclase elegida no tiene rasgos en la app (sus rasgos no se pueden mostrar).
  */
 export function characterFeatures(all: ClassFeature[], c: Character) {
-  const srdSub = c.subclass === SRD_SUBCLASS[c.classId] ? c.subclass : undefined;
-  const list = classFeatureList(all, c.classId, srdSub);
+  const known = c.subclass && hasSubclassFeatures(all, c.classId, c.subclass) ? c.subclass : undefined;
+  const list = classFeatureList(all, c.classId, known);
   return {
     gained: list.filter((f) => f.levels[0] <= c.level),
     upcoming: list.filter((f) => f.levels[0] > c.level),
-    missingSubclass: c.subclass && !srdSub ? c.subclass : undefined,
+    missingSubclass: c.subclass && !known ? c.subclass : undefined,
   };
 }
 
