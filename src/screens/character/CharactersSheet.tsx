@@ -4,6 +4,7 @@ import { subtitleOf } from "../../data/classes";
 import { exportCharacters, importCharacters } from "../../lib/character";
 import { useStore } from "../../state/store";
 import { saveJson } from "../../lib/native";
+import { readBackup } from "../../state/persist";
 import type { Character } from "../../types/character";
 
 export const fileName = (c: Character | null) =>
@@ -17,6 +18,8 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
   const { characters, active, setActive, add } = useStore();
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Copia de lo guardado que no se pudo leer (ver persist.ts): se puede exportar para revisarla o recuperarla.
+  const [backup] = useState(readBackup);
 
   const onImport = async (f: File | undefined) => {
     if (!f) return;
@@ -36,6 +39,7 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
       <div className="char-io">
         <button className="btn" onClick={() => file.current?.click()}>Importar</button>
         <button className="btn" onClick={() => saveJson(fileName(null), exportCharacters(characters)).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar todos</button>
+        {backup && <button className="btn" style={{ gridColumn: "1 / -1" }} onClick={() => saveJson("personajes-respaldo.json", backup).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar copia de respaldo</button>}
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>
       {msg && <p className={msg.ok ? "hint" : "form-error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
