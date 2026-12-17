@@ -8,6 +8,10 @@ const COLORS = {
   area: 0xd9692a, areaEdge: 0x9a3b12,
   caster: 0x27407a, label: "#23201A",
 };
+/** Alto con que se dibujan las áreas planas (cuadrado, círculo), en pies. */
+const FLAT = 0.6;
+/** Las áreas planas flotan apenas sobre el tablero para no parpadear contra él (z-fighting). */
+const LIFT = 0.15;
 
 /**
  * Escena 3D del área de efecto (three.js). Ref: docs/design-refs/screens/ConjurosEscena3D.dc.html
@@ -100,6 +104,38 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
         dimFrom = new THREE.Vector3(0, 0.3, shape.width / 2 + 1.5);
         dimTo = new THREE.Vector3(shape.length, 0.3, shape.width / 2 + 1.5);
         break;
+      case "square": {
+        // Plano sobre el suelo: una losa fina para que se lea como área y no como volumen.
+        const s = shape.side;
+        addArea(new THREE.BoxGeometry(s, FLAT, s), (g) => g.position.set(cx, LIFT + FLAT / 2, cz));
+        dimFrom = new THREE.Vector3(cx - s / 2, 0.3, cz + s / 2 + 1.5);
+        dimTo = new THREE.Vector3(cx + s / 2, 0.3, cz + s / 2 + 1.5);
+        break;
+      }
+      case "circle":
+        addArea(new THREE.CylinderGeometry(shape.radius, shape.radius, FLAT, 48, 1, true), (g) => g.position.set(cx, LIFT + FLAT / 2, cz));
+        // Tapa superior aparte (sin la de abajo): con las dos, la transparencia se cruza en franjas.
+        addArea(new THREE.CircleGeometry(shape.radius, 48), (g) => { g.rotation.x = -Math.PI / 2; g.position.set(cx, LIFT + FLAT, cz); });
+        dimTo = new THREE.Vector3(cx + shape.radius, LIFT + FLAT + 0.3, cz);
+        dimFrom.y = LIFT + FLAT + 0.3;
+        break;
+      case "wall": {
+        // De frente al lanzador, a lo ancho; el grosor mínimo visible es de medio pie.
+        const { length: L, height: h } = shape, t = Math.max(shape.thickness, 0.5);
+        addArea(new THREE.BoxGeometry(t, h, L), (g) => g.position.set(cx, h / 2, cz));
+        dimFrom = new THREE.Vector3(cx - t / 2 - 1.5, 0.3, cz - L / 2);
+        dimTo = new THREE.Vector3(cx - t / 2 - 1.5, 0.3, cz + L / 2);
+        break;
+      }
+      case "ring": {
+        const r = shape.diameter / 2, h = shape.height, t = Math.max(shape.thickness, 0.5);
+        // Anillo con grosor: un perfil rectangular girado alrededor del eje vertical.
+        const profile = [new THREE.Vector2(r - t, 0), new THREE.Vector2(r, 0), new THREE.Vector2(r, h), new THREE.Vector2(r - t, h), new THREE.Vector2(r - t, 0)];
+        addArea(new THREE.LatheGeometry(profile, 48), (g) => g.position.set(cx, 0, cz));
+        dimFrom = new THREE.Vector3(cx - r, 0.3, cz);
+        dimTo = new THREE.Vector3(cx + r, 0.3, cz);
+        break;
+      }
       case "cone": {
         const L = shape.length;
         // Cono 2024: el ancho a distancia d es d → radio de la base L/2. Vértice en el lanzador, apuntando a +X.

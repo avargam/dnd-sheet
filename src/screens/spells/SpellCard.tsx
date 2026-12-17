@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { areaLabel } from "../../lib/aoe";
+import { areaWithAlt } from "../../lib/aoe";
 import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell } from "../../types/spells";
@@ -34,7 +34,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
   const stats: [string, string, boolean?][] = [];
   if (roll) stats.push([s.save ? "Salvación" : "Ataque", roll.replace(/^ATK /, ""), true]);
   if (effect) stats.push([s.heal ? "Curación" : "Daño", effect]);
-  stats.push(s.area ? ["Área", areaLabel(s.area) + (s.areaFrom === "self" ? " desde ti" : "")] : ["Alcance", s.range]);
+  stats.push(s.area ? ["Área", areaWithAlt(s.area, s.areaAlt) + (s.areaFrom === "self" ? " desde ti" : "")] : ["Alcance", s.range]);
   if (s.area && s.areaFrom === "point") stats.push(["Alcance", s.range]);
   stats.push(["Duración", (s.concentration ? "Conc., " : "") + s.duration]);
 
@@ -67,7 +67,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
       </div>
       {typeof s.components.m === "string" && <div className="spell-sub">M: {s.components.m}.</div>}
 
-      {s.area && (active ? <LazyAoeScene shape={s.area} from={s.areaFrom} /> : <div className="aoe-scene" aria-hidden />)}
+      {s.area && (active ? <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} /> : <div className="aoe-scene" aria-hidden />)}
 
       <div className="spell-stats">
         {stats.map(([k, v, accent]) => (

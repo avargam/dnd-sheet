@@ -36,6 +36,8 @@ export interface Spell {
   /** Varios proyectiles o rayos: "3 dardos", "+1 por nivel de slot". */
   count?: { base: number; perSlot?: number; cantripScales?: boolean; unit: string };
   area?: AoeShape;
+  /** Otra forma que permite el conjuro (Muro de fuego: recto o en anillo); la escena deja elegir entre ambas. */
+  areaAlt?: AoeShape;
   /** Dónde nace el área: desde ti (cono, línea, emanación…) o en un punto a distancia. */
   areaFrom?: "self" | "point";
   text: string;

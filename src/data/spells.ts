@@ -86,7 +86,7 @@ const HAND_SPELLS: Spell[] = [
     save: "DEX", area: { kind: "cube", side: 20 }, areaFrom: "point",
     text: "Cada objeto en un cubo de 20 ft queda perfilado de luz, y cada criatura del área que falle una salvación de DEX también. Lo perfilado da luz tenue, no puede beneficiarse de ser invisible y los ataques contra él tienen ventaja." },
   { id: "enmaranar", name: "Enmarañar", level: 1, school: "Conjuración", time: "action", range: "90 ft", components: { v: V, s: S }, duration: "1 minuto", concentration: true,
-    save: "STR", area: { kind: "cube", side: 20 }, areaFrom: "point",
+    save: "STR", area: { kind: "square", side: 20 }, areaFrom: "point",
     text: "Brotan plantas trepadoras en un cuadrado de 20 ft: el área es terreno difícil. Cada criatura del área (salvo tú) hace una salvación de STR o queda apresada. Una criatura apresada puede usar su acción para una prueba de STR (Atletismo) contra tu DC para liberarse." },
   { id: "nube-niebla", name: "Nube de niebla", level: 1, school: "Conjuración", time: "action", range: "120 ft", components: { v: V, s: S }, duration: "1 hora", concentration: true,
     area: { kind: "sphere", radius: 20 }, areaFrom: "point",

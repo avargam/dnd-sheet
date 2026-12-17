@@ -310,6 +310,9 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .deck-dot span { width: 7px; height: 7px; border-radius: 4px; background: var(--gold); transition: width 0.2s; }
 .deck-dot[aria-current="true"] span { width: 18px; background: var(--lapis); }
 .aoe-scene { position: relative; height: 180px; border: 1px solid var(--gold-border); border-radius: 8px; background: radial-gradient(ellipse at 50% 40%, rgba(255, 253, 246, 0.9), rgba(241, 231, 204, 0.6)); overflow: hidden; display: grid; place-items: center; }
+.aoe-wrap { display: grid; gap: 6px; }
+.aoe-variants { gap: 6px; flex-wrap: wrap; }
+.aoe-variants .chip-filter { min-height: 32px; padding: 0 12px; font-size: 12px; }
 .aoe-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .aoe-scene canvas:active { cursor: grabbing; }
 /* Tablet vertical: dos tarjetas por vista, alineadas al inicio (ver Deck.tsx). */
