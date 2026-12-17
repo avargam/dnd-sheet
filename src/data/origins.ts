@@ -52,22 +52,22 @@ export interface Background {
 }
 
 export const BACKGROUNDS: Background[] = [
-  { name: "Acólito", abilities: ["INT", "SAB", "CAR"], skills: ["Perspicacia", "Religión"], tool: "Útiles de caligrafía", feat: "Iniciado en la magia (Clérigo)" },
-  { name: "Animador", abilities: ["FUE", "DES", "CAR"], skills: ["Acrobacias", "Interpretación"], tool: "Un instrumento musical", feat: "Músico" },
-  { name: "Artesano", abilities: ["FUE", "DES", "INT"], skills: ["Investigación", "Persuasión"], tool: "Herramientas de artesano (unas)", feat: "Artesano" },
-  { name: "Charlatán", abilities: ["DES", "CON", "CAR"], skills: ["Engaño", "Juego de manos"], tool: "Útiles de falsificación", feat: "Hábil" },
-  { name: "Criminal", abilities: ["DES", "CON", "INT"], skills: ["Juego de manos", "Sigilo"], tool: "Herramientas de ladrón", feat: "Alerta" },
-  { name: "Ermitaño", abilities: ["CON", "SAB", "CAR"], skills: ["Medicina", "Religión"], tool: "Útiles de herborista", feat: "Curandero" },
-  { name: "Escriba", abilities: ["DES", "INT", "SAB"], skills: ["Investigación", "Percepción"], tool: "Útiles de caligrafía", feat: "Hábil" },
-  { name: "Granjero", abilities: ["FUE", "CON", "SAB"], skills: ["Trato con animales", "Naturaleza"], tool: "Herramientas de carpintero", feat: "Duro" },
-  { name: "Guardia", abilities: ["FUE", "INT", "SAB"], skills: ["Atletismo", "Percepción"], tool: "Un juego", feat: "Alerta" },
-  { name: "Guía", abilities: ["DES", "CON", "SAB"], skills: ["Sigilo", "Supervivencia"], tool: "Herramientas de cartógrafo", feat: "Iniciado en la magia (Druida)" },
-  { name: "Marinero", abilities: ["FUE", "DES", "SAB"], skills: ["Acrobacias", "Percepción"], tool: "Herramientas de navegante", feat: "Bravucón de taberna" },
-  { name: "Mercader", abilities: ["CON", "INT", "CAR"], skills: ["Trato con animales", "Persuasión"], tool: "Herramientas de navegante", feat: "Afortunado" },
-  { name: "Noble", abilities: ["FUE", "INT", "CAR"], skills: ["Historia", "Persuasión"], tool: "Un juego", feat: "Hábil" },
-  { name: "Sabio", abilities: ["CON", "INT", "SAB"], skills: ["Arcanos", "Historia"], tool: "Útiles de caligrafía", feat: "Iniciado en la magia (Mago)" },
-  { name: "Soldado", abilities: ["FUE", "DES", "CON"], skills: ["Atletismo", "Intimidación"], tool: "Un juego", feat: "Atacante salvaje" },
-  { name: "Vagabundo", abilities: ["DES", "SAB", "CAR"], skills: ["Perspicacia", "Sigilo"], tool: "Herramientas de ladrón", feat: "Afortunado" },
+  { name: "Acólito", abilities: ["INT", "WIS", "CHA"], skills: ["Perspicacia", "Religión"], tool: "Útiles de caligrafía", feat: "Iniciado en la magia (Clérigo)" },
+  { name: "Animador", abilities: ["STR", "DEX", "CHA"], skills: ["Acrobacias", "Interpretación"], tool: "Un instrumento musical", feat: "Músico" },
+  { name: "Artesano", abilities: ["STR", "DEX", "INT"], skills: ["Investigación", "Persuasión"], tool: "Herramientas de artesano (unas)", feat: "Artesano" },
+  { name: "Charlatán", abilities: ["DEX", "CON", "CHA"], skills: ["Engaño", "Juego de manos"], tool: "Útiles de falsificación", feat: "Hábil" },
+  { name: "Criminal", abilities: ["DEX", "CON", "INT"], skills: ["Juego de manos", "Sigilo"], tool: "Herramientas de ladrón", feat: "Alerta" },
+  { name: "Ermitaño", abilities: ["CON", "WIS", "CHA"], skills: ["Medicina", "Religión"], tool: "Útiles de herborista", feat: "Curandero" },
+  { name: "Escriba", abilities: ["DEX", "INT", "WIS"], skills: ["Investigación", "Percepción"], tool: "Útiles de caligrafía", feat: "Hábil" },
+  { name: "Granjero", abilities: ["STR", "CON", "WIS"], skills: ["Trato con animales", "Naturaleza"], tool: "Herramientas de carpintero", feat: "Duro" },
+  { name: "Guardia", abilities: ["STR", "INT", "WIS"], skills: ["Atletismo", "Percepción"], tool: "Un juego", feat: "Alerta" },
+  { name: "Guía", abilities: ["DEX", "CON", "WIS"], skills: ["Sigilo", "Supervivencia"], tool: "Herramientas de cartógrafo", feat: "Iniciado en la magia (Druida)" },
+  { name: "Marinero", abilities: ["STR", "DEX", "WIS"], skills: ["Acrobacias", "Percepción"], tool: "Herramientas de navegante", feat: "Bravucón de taberna" },
+  { name: "Mercader", abilities: ["CON", "INT", "CHA"], skills: ["Trato con animales", "Persuasión"], tool: "Herramientas de navegante", feat: "Afortunado" },
+  { name: "Noble", abilities: ["STR", "INT", "CHA"], skills: ["Historia", "Persuasión"], tool: "Un juego", feat: "Hábil" },
+  { name: "Sabio", abilities: ["CON", "INT", "WIS"], skills: ["Arcanos", "Historia"], tool: "Útiles de caligrafía", feat: "Iniciado en la magia (Mago)" },
+  { name: "Soldado", abilities: ["STR", "DEX", "CON"], skills: ["Atletismo", "Intimidación"], tool: "Un juego", feat: "Atacante salvaje" },
+  { name: "Vagabundo", abilities: ["DEX", "WIS", "CHA"], skills: ["Perspicacia", "Sigilo"], tool: "Herramientas de ladrón", feat: "Afortunado" },
 ];
 export const backgroundOf = (name: string) => BACKGROUNDS.find((b) => b.name === name);
 
@@ -77,9 +77,9 @@ export const ORIGIN_FEATS: Record<string, string> = {
   "Afortunado": "Tienes tantos puntos de suerte como tu bonificador de competencia: gastas uno para tener ventaja en una tirada d20 o desventaja en un ataque contra ti. Se recuperan con un descanso largo.",
   "Artesano": "Competencia con tres herramientas de artesano, 20 % de descuento en objetos no mágicos y fabricas rápido.",
   "Atacante salvaje": "Una vez por turno, al acertar con un arma, tiras dos veces los dados de daño y usas el mejor.",
-  "Bravucón de taberna": "Tu golpe sin armas hace 1d4 + FUE, repites los 1 de daño sin armas, mejoras al improvisar y puedes empujar 5 ft una vez por turno.",
+  "Bravucón de taberna": "Tu golpe sin armas hace 1d4 + STR, repites los 1 de daño sin armas, mejoras al improvisar y puedes empujar 5 ft una vez por turno.",
   "Curandero": "Con un equipo de curandero estabilizas y curas (gastando un dado de golpe del herido); repites los 1 al curar.",
-  "Duro": "Tus PG máximos aumentan en 2 por cada nivel de personaje.",
+  "Duro": "Tus HP máximos aumentan en 2 por cada nivel de personaje.",
   "Hábil": "Competencia en tres habilidades o herramientas a elección. Se puede tomar varias veces.",
   "Iniciado en la magia": "Aprendes dos trucos y un conjuro de nivel 1 de la lista de clérigo, druida o mago. Ese conjuro está siempre preparado y lo lanzas gratis una vez por descanso largo.",
   "Músico": "Competencia con tres instrumentos. Tras un descanso, das Inspiración heroica a tantos aliados como tu bonificador de competencia.",
@@ -93,11 +93,11 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
   Aasimar: { size: "Mediano o Pequeño", speed: 30, traits: [
     { name: "Resistencia celestial", text: "Resistencia al daño necrótico y radiante." }, DV(60),
     { name: "Manos curativas", text: "Acción mágica: tocas a una criatura y recupera tantos d4 como tu bonificador de competencia. Una vez por descanso largo." },
-    { name: "Portador de la luz", text: "Conoces el truco Luz (CAR)." },
+    { name: "Portador de la luz", text: "Conoces el truco Luz (CHA)." },
     { name: "Revelación celestial", text: "Desde nivel 3, acción adicional: te transformas 1 minuto (alas, sudario necrótico o radiancia) y haces daño extra. Una vez por descanso largo." } ] },
   "Dracónido": { size: "Mediano", speed: 30, traits: [
     { name: "Ascendencia dracónica", text: "Eliges un tipo de dragón: define el daño de tu aliento y tu resistencia." },
-    { name: "Arma de aliento", text: "En lugar de un ataque: cono de 15 ft o línea de 30 ft, salvación de DES (CD 8 + CON + BC), 1d10 (2d10 a nivel 5, 3d10 a 11, 4d10 a 17). Usos: tu BC por descanso largo." },
+    { name: "Arma de aliento", text: "En lugar de un ataque: cono de 15 ft o línea de 30 ft, salvación de DEX (DC 8 + CON + PB), 1d10 (2d10 a nivel 5, 3d10 a 11, 4d10 a 17). Usos: tu PB por descanso largo." },
     { name: "Resistencia al daño", text: "Resistencia al tipo de daño de tu ascendencia." }, DV(60),
     { name: "Vuelo dracónico", text: "Desde nivel 5, acción adicional: alas espectrales y velocidad de vuelo durante 10 minutos. Una vez por descanso largo." } ] },
   Elfo: { size: "Mediano", speed: 30, traits: [
@@ -107,14 +107,14 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
     { name: "Trance", text: "Completas un descanso largo en 4 horas de meditación, consciente." } ] },
   Enano: { size: "Mediano", speed: 30, traits: [
     DV(120), { name: "Resistencia enana", text: "Resistencia al daño de veneno y ventaja en salvaciones contra envenenado." },
-    { name: "Robustez enana", text: "Tus PG máximos aumentan en 1 por nivel." },
-    { name: "Conocimiento de la piedra", text: "Acción adicional: sentido de temblores de 60 ft sobre piedra durante 10 minutos. Usos: tu BC por descanso largo." } ] },
+    { name: "Robustez enana", text: "Tus HP máximos aumentan en 1 por nivel." },
+    { name: "Conocimiento de la piedra", text: "Acción adicional: sentido de temblores de 60 ft sobre piedra durante 10 minutos. Usos: tu PB por descanso largo." } ] },
   Gnomo: { size: "Pequeño", speed: 30, traits: [
-    DV(60), { name: "Astucia gnoma", text: "Ventaja en salvaciones de INT, SAB y CAR." },
+    DV(60), { name: "Astucia gnoma", text: "Ventaja en salvaciones de INT, WIS y CHA." },
     { name: "Linaje gnomo", text: "De bosque (Ilusión menor y Hablar con los animales) o de roca (Reparar, Prestidigitación y pequeños mecanismos)." } ] },
   Goliat: { size: "Mediano", speed: 35, traits: [
-    { name: "Ascendencia gigante", text: "Un don de gigante (nube, fuego, escarcha, colina, piedra o tormenta). Usos: tu BC por descanso largo." },
-    { name: "Forma grande", text: "Desde nivel 5, acción adicional: pasas a Grande 10 minutos, con ventaja en pruebas de FUE y +10 ft de velocidad. Una vez por descanso largo." },
+    { name: "Ascendencia gigante", text: "Un don de gigante (nube, fuego, escarcha, colina, piedra o tormenta). Usos: tu PB por descanso largo." },
+    { name: "Forma grande", text: "Desde nivel 5, acción adicional: pasas a Grande 10 minutos, con ventaja en pruebas de STR y +10 ft de velocidad. Una vez por descanso largo." },
     { name: "Constitución poderosa", text: "Ventaja para terminar el estado agarrado y cuentas como una talla mayor para cargar." } ] },
   Humano: { size: "Mediano o Pequeño", speed: 30, traits: [
     { name: "Ingenioso", text: "Ganas Inspiración heroica al terminar un descanso largo." },
@@ -126,8 +126,8 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
     { name: "Suerte", text: "Si sacas un 1 en una tirada d20, puedes repetirla y usar el nuevo resultado." },
     { name: "Sigilo natural", text: "Puedes esconderte detrás de una criatura de una talla mayor que la tuya." } ] },
   Orco: { size: "Mediano", speed: 30, traits: [
-    { name: "Impulso de adrenalina", text: "Correr como acción adicional y ganas PG temporales iguales a tu BC. Usos: tu BC por descanso corto o largo." },
-    DV(120), { name: "Aguante incansable", text: "Al caer a 0 PG sin morir, quedas a 1 PG. Una vez por descanso largo." } ] },
+    { name: "Impulso de adrenalina", text: "Correr como acción adicional y ganas HP temporales iguales a tu PB. Usos: tu PB por descanso corto o largo." },
+    DV(120), { name: "Aguante incansable", text: "Al caer a 0 HP sin morir, quedas a 1 HP. Una vez por descanso largo." } ] },
   Tiefling: { size: "Mediano o Pequeño", speed: 30, traits: [
     DV(60), { name: "Legado infernal", text: "Abisal, ctónico o infernal: una resistencia, un truco y conjuros a nivel 3 y 5, que lanzas gratis una vez por descanso largo." },
     { name: "Presencia sobrenatural", text: "Conoces el truco Taumaturgia." } ] },

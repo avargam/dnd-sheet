@@ -22,7 +22,7 @@ describe("descansos", () => {
     expect(shortRest(withRes(get("bardo"), { inspiracion: 0 })).resources.inspiracion.current).toBe(4);
   });
 
-  it("largo: todo al máximo, PG llenos, sin PG temporales ni salvaciones contra muerte", () => {
+  it("largo: todo al máximo, HP llenos, sin HP temporales ni salvaciones contra muerte", () => {
     const c = withRes({ ...get("mago"), hp: { current: 0, max: 31, temp: 5 }, deathSaves: { successes: 1, failures: 2 }, turn: { action: true, bonus: true, reaction: true } }, { slot1: 0, dadosGolpe: 1 });
     const r = longRest(c);
     expect(r.hp).toEqual({ current: 31, max: 31, temp: 0 });

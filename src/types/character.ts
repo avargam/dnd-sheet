@@ -5,29 +5,29 @@ export type ClassId =
   | "barbaro" | "bardo" | "clerigo" | "druida" | "guerrero" | "monje"
   | "paladin" | "explorador" | "picaro" | "hechicero" | "brujo" | "mago";
 
-export type AbilityKey = "FUE" | "DES" | "CON" | "INT" | "SAB" | "CAR";
-export const ABILITIES: AbilityKey[] = ["FUE", "DES", "CON", "INT", "SAB", "CAR"];
+export type AbilityKey = "STR" | "DEX" | "CON" | "INT" | "WIS" | "CHA";
+export const ABILITIES: AbilityKey[] = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
 
 /** Las 18 habilidades de D&D 2024 (nombres del Manual del Jugador en español) y el atributo que usa cada una. */
 export const SKILLS = {
-  Acrobacias: "DES",
+  Acrobacias: "DEX",
   Arcanos: "INT",
-  Atletismo: "FUE",
-  Engaño: "CAR",
+  Atletismo: "STR",
+  Engaño: "CHA",
   Historia: "INT",
-  Interpretación: "CAR",
-  Intimidación: "CAR",
+  Interpretación: "CHA",
+  Intimidación: "CHA",
   Investigación: "INT",
-  "Juego de manos": "DES",
-  Medicina: "SAB",
+  "Juego de manos": "DEX",
+  Medicina: "WIS",
   Naturaleza: "INT",
-  Percepción: "SAB",
-  Perspicacia: "SAB",
-  Persuasión: "CAR",
+  Percepción: "WIS",
+  Perspicacia: "WIS",
+  Persuasión: "CHA",
   Religión: "INT",
-  Sigilo: "DES",
-  Supervivencia: "SAB",
-  "Trato con animales": "SAB",
+  Sigilo: "DEX",
+  Supervivencia: "WIS",
+  "Trato con animales": "WIS",
 } as const satisfies Record<string, AbilityKey>;
 export type SkillName = keyof typeof SKILLS;
 export const SKILL_NAMES = Object.keys(SKILLS) as SkillName[];
@@ -55,7 +55,7 @@ export interface Character {
   abilities: Record<AbilityKey, number>;
   saveProficiencies: AbilityKey[];
   hp: { current: number; max: number; temp: number };
-  /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 PG; se reinician al recuperar PG. */
+  /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 HP; se reinician al recuperar HP. */
   deathSaves: { successes: number; failures: number };
   armorClass: number;
   speed: number;

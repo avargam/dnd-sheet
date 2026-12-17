@@ -9,31 +9,31 @@ import { HIT_DIE, SPELL_ABILITY, pactMagic, spellSlots } from "./resources";
 
 /** Salvaciones con competencia de cada clase (D&D 2024). */
 export const CLASS_SAVES: Record<ClassId, [AbilityKey, AbilityKey]> = {
-  barbaro: ["FUE", "CON"], bardo: ["DES", "CAR"], clerigo: ["SAB", "CAR"], druida: ["INT", "SAB"],
-  guerrero: ["FUE", "CON"], monje: ["FUE", "DES"], paladin: ["SAB", "CAR"], explorador: ["FUE", "DES"],
-  picaro: ["DES", "INT"], hechicero: ["CON", "CAR"], brujo: ["SAB", "CAR"], mago: ["INT", "SAB"],
+  barbaro: ["STR", "CON"], bardo: ["DEX", "CHA"], clerigo: ["WIS", "CHA"], druida: ["INT", "WIS"],
+  guerrero: ["STR", "CON"], monje: ["STR", "DEX"], paladin: ["WIS", "CHA"], explorador: ["STR", "DEX"],
+  picaro: ["DEX", "INT"], hechicero: ["CON", "CHA"], brujo: ["WIS", "CHA"], mago: ["INT", "WIS"],
 };
 
 /** Orden de atributos en que se reparte la matriz estándar (15, 14, 13, 12, 10, 8) al crear un personaje. */
 const PRIORITY: Record<ClassId, AbilityKey[]> = {
-  barbaro: ["FUE", "CON", "DES", "SAB", "CAR", "INT"],
-  bardo: ["CAR", "DES", "CON", "SAB", "INT", "FUE"],
-  clerigo: ["SAB", "CON", "FUE", "CAR", "DES", "INT"],
-  druida: ["SAB", "CON", "DES", "INT", "CAR", "FUE"],
-  guerrero: ["FUE", "CON", "DES", "SAB", "INT", "CAR"],
-  monje: ["DES", "SAB", "CON", "FUE", "INT", "CAR"],
-  paladin: ["FUE", "CAR", "CON", "SAB", "DES", "INT"],
-  explorador: ["DES", "SAB", "CON", "FUE", "INT", "CAR"],
-  picaro: ["DES", "CON", "INT", "SAB", "CAR", "FUE"],
-  hechicero: ["CAR", "CON", "DES", "SAB", "INT", "FUE"],
-  brujo: ["CAR", "CON", "DES", "SAB", "INT", "FUE"],
-  mago: ["INT", "CON", "DES", "SAB", "CAR", "FUE"],
+  barbaro: ["STR", "CON", "DEX", "WIS", "CHA", "INT"],
+  bardo: ["CHA", "DEX", "CON", "WIS", "INT", "STR"],
+  clerigo: ["WIS", "CON", "STR", "CHA", "DEX", "INT"],
+  druida: ["WIS", "CON", "DEX", "INT", "CHA", "STR"],
+  guerrero: ["STR", "CON", "DEX", "WIS", "INT", "CHA"],
+  monje: ["DEX", "WIS", "CON", "STR", "INT", "CHA"],
+  paladin: ["STR", "CHA", "CON", "WIS", "DEX", "INT"],
+  explorador: ["DEX", "WIS", "CON", "STR", "INT", "CHA"],
+  picaro: ["DEX", "CON", "INT", "WIS", "CHA", "STR"],
+  hechicero: ["CHA", "CON", "DEX", "WIS", "INT", "STR"],
+  brujo: ["CHA", "CON", "DEX", "WIS", "INT", "STR"],
+  mago: ["INT", "CON", "DEX", "WIS", "CHA", "STR"],
 };
 const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const standardAbilities = (classId: ClassId) =>
   Object.fromEntries(PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
 
-/** PG máximos sugeridos: dado de golpe entero a nivel 1 y la media redondeada hacia arriba después, más CON por nivel. */
+/** HP máximos sugeridos: dado de golpe entero a nivel 1 y la media redondeada hacia arriba después, más CON por nivel. */
 export const suggestedMaxHp = (c: Pick<Character, "classId" | "level" | "abilities">) => {
   const die = HIT_DIE[c.classId];
   return Math.max(1, die + (c.level - 1) * (die / 2 + 1) + c.level * abilityMod(c.abilities.CON));
@@ -63,7 +63,7 @@ export function newCharacter(classId: ClassId = "guerrero"): Character {
     saveProficiencies: [...CLASS_SAVES[classId]],
     hp: { current: maxHp, max: maxHp, temp: 0 },
     deathSaves: { successes: 0, failures: 0 },
-    armorClass: 10 + abilityMod(abilities.DES),
+    armorClass: 10 + abilityMod(abilities.DEX),
     speed: 30,
     skills: [],
     resources: {},
@@ -83,7 +83,7 @@ const tidy = (xs: string[]) => {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number.isFinite(n) ? n : lo)));
 
 /**
- * Aplica lo editado sobre el personaje guardado: ajusta los límites, mueve los PG actuales
+ * Aplica lo editado sobre el personaje guardado: ajusta los límites, mueve los HP actuales
  * tanto como cambió el máximo y recalcula los recursos según el nuevo nivel.
  */
 export function applyEdit(before: Character, draft: Character): Character {
@@ -104,7 +104,7 @@ export function applyEdit(before: Character, draft: Character): Character {
     level,
     abilities,
     hp: { ...draft.hp, max, current },
-    // Con PG por encima de 0 las salvaciones contra muerte ya no aplican.
+    // Con HP por encima de 0 las salvaciones contra muerte ya no aplican.
     deathSaves: current > 0 ? { successes: 0, failures: 0 } : draft.deathSaves,
     armorClass: clamp(draft.armorClass, 0, 40),
     speed: clamp(draft.speed, 0, 200),

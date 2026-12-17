@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aoeLayout, areaLabel } from "./aoe";
+import { aoeLayout, areaDimension, areaLabel } from "./aoe";
 
 describe("área de efecto", () => {
   it("el tablero abarca el área con margen y en casillas de 5 ft", () => {
@@ -27,5 +27,9 @@ describe("área de efecto", () => {
   it("etiquetas", () => {
     expect(areaLabel({ kind: "line", length: 100, width: 5 })).toBe("Línea 100 × 5 ft");
     expect(areaLabel({ kind: "sphere", radius: 20 })).toBe("Esfera 20 ft");
+    expect(areaLabel({ kind: "cone", length: 15 }, "en")).toBe("Cone 15 ft");
+    expect(areaLabel({ kind: "line", length: 60, width: 10 }, "en")).toBe("Line 60 × 10 ft");
+    expect(areaDimension({ kind: "cube", side: 20 })).toBe("20 ft");
+    expect(areaDimension({ kind: "cylinder", radius: 10, height: 40 })).toBe("10 ft");
   });
 });

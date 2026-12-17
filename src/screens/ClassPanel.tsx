@@ -33,12 +33,12 @@ export function ClassPanel({ spec, c }: { spec: PanelSpec; c: Character }) {
     return (
       <Tile>
         <div className="row between">
-          <Label>Espacios</Label>
-          {ability && <span className="label" style={{ color: "var(--lapis-text)" }}>CD {spellSaveDC(c, ability)} · ATQ {fmt(spellAttack(c, ability))}</span>}
+          <Label>Slots</Label>
+          {ability && <span className="label" style={{ color: "var(--lapis-text)" }}>DC {spellSaveDC(c, ability)} · ATK {fmt(spellAttack(c, ability))}</span>}
         </div>
         <div className="row slots-row" style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", rowGap: 6 }}>
           {slots.map(([k, r]) => (
-            <button key={k} style={{ background: "none", border: 0, padding: 0, textAlign: "left" }} onClick={() => setRes(k, r.current > 0 ? r.current - 1 : r.max)} aria-label={`Espacio de nivel ${k.slice(4)}`}>
+            <button key={k} style={{ background: "none", border: 0, padding: 0, textAlign: "left" }} onClick={() => setRes(k, r.current > 0 ? r.current - 1 : r.max)} aria-label={`Slot de nivel ${k.slice(4)}`}>
               <span className="label">{k.slice(4)}.º · {r.current}/{r.max}</span>
               <Gems current={r.current} max={r.max} />
             </button>

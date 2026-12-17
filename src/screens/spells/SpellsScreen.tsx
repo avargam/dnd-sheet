@@ -11,8 +11,8 @@ type Filter = "preparados" | "todos" | number;
 
 /**
  * Conjuros — baraja de tarjetas (aprobada). Refs: docs/design-refs/screens/ConjurosBaraja.dc.html, BarajaMagaTexto.dc.html
- * Arriba, CD/ataque y espacios; filtros por nivel; tarjetas que se deslizan en horizontal.
- * Lanzar solo gasta el espacio y marca la parte del turno: la app no tira dados ni usa datos de rivales.
+ * Arriba, DC/ataque y slots; filtros por nivel; tarjetas que se deslizan en horizontal.
+ * Lanzar solo gasta el slot y marca la parte del turno: la app no tira dados ni usa datos de rivales.
  */
 export function SpellsScreen() {
   const { active: c, update } = useStore();
@@ -50,14 +50,14 @@ export function SpellsScreen() {
 
       <Tile className="spell-summary">
         <div className="row between">
-          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : "Espacios"}</span>
+          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : "Slots"}</span>
           <span className="row" style={{ gap: 6 }}>
-            <span className="chip num">CD {spellSaveDC(c, ability)}</span>
-            <span className="chip num">ATQ {fmt(spellAttack(c, ability))}</span>
+            <span className="chip num">DC {spellSaveDC(c, ability)}</span>
+            <span className="chip num">ATK {fmt(spellAttack(c, ability))}</span>
           </span>
         </div>
         <div className="slot-row">
-          {slots.length === 0 && <span className="hint">Sin espacios a este nivel.</span>}
+          {slots.length === 0 && <span className="hint">Sin slots a este nivel.</span>}
           {slots.map(([k, r]) => (
             <span key={k} className="row" style={{ gap: 2 }} aria-label={`${k === "pacto" ? "Pacto" : ord(+k.slice(4))}: ${r.current} de ${r.max}`}>
               <span className="slot-lvl">{k === "pacto" ? "Pacto" : ord(+k.slice(4))}</span>

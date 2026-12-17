@@ -18,7 +18,7 @@ export function TraitsPanel({ c }: { c: Character }) {
         <Label>Origen</Label>
         <div className="traits-pair">
           <div><span className="label">Trasfondo</span><b>{c.background || "—"}</b></div>
-          <div><span className="label">Tamaño · Velocidad</span><b>{species ? `${species.size} · ${c.speed} ft` : `${c.speed} ft`}</b></div>
+          <div><span className="label">Tamaño · Speed</span><b>{species ? `${species.size} · ${c.speed} ft` : `${c.speed} ft`}</b></div>
         </div>
         {bg && (
           <div className="trait">

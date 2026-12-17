@@ -48,17 +48,17 @@ describe("conjuros", () => {
 
   it("curación suma el modificador de lanzamiento", () => {
     const clerigo = char("clerigo");
-    expect(healText(clerigo, spell("curar-heridas"), 1)).toMatch(/^2d8\+\d+ PG$/);
+    expect(healText(clerigo, spell("curar-heridas"), 1)).toMatch(/^2d8\+\d+ HP$/);
   });
 
-  it("muestra la CD o el ataque según el conjuro", () => {
+  it("muestra la DC o el ataque según el conjuro", () => {
     const mago = char("mago");
-    expect(rollText(mago, spell("bola-fuego"))).toBe(`DES CD ${spellSaveDC(mago, "INT")}`);
-    expect(rollText(mago, spell("rayo-fuego"))).toMatch(/^ATQ \+\d+$/);
+    expect(rollText(mago, spell("bola-fuego"))).toBe(`DEX DC ${spellSaveDC(mago, "INT")}`);
+    expect(rollText(mago, spell("rayo-fuego"))).toMatch(/^ATK \+\d+$/);
     expect(rollText(mago, spell("escudo"))).toBeUndefined();
   });
 
-  it("opciones de lanzamiento: espacios de nivel igual o superior; el brujo usa la magia de pacto", () => {
+  it("opciones de lanzamiento: slots de nivel igual o superior; el brujo usa la magia de pacto", () => {
     expect(castOptions(char("mago"), spell("paso-brumoso")).map((o) => o.level)).toEqual([2, 3]);
     expect(castOptions(char("mago"), spell("rayo-fuego"))).toEqual([]);
     expect(castOptions(char("brujo"), spell("maleficio")).map((o) => o.key)).toEqual(["pacto"]);

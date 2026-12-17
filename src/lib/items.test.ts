@@ -6,7 +6,7 @@ const mago = SAMPLE_CHARACTERS.find((c) => c.id === "mago")!;
 const item = (id: string) => mago.inventory.items.find((x) => x.id === id)!;
 
 describe("objetos", () => {
-  it("peso: objetos por cantidad + monedas (50 = 1 lb) y capacidad FUE × 15", () => {
+  it("peso: objetos por cantidad + monedas (50 = 1 lb) y capacidad STR × 15", () => {
     // bastón 4 + daga 1 + capa 1 + varita 1 + 2 pociones × 0,5 + bolsa 2 + libro 3 = 13; monedas 174 / 50 = 3,48
     expect(totalWeight(mago.inventory)).toBe(16.5);
     expect(carryingCapacity(mago)).toBe(120);

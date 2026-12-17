@@ -16,7 +16,7 @@ import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
- * Orden: encabezado · PG · panel de clase (primary) · [atributos | CA/INIC/VEL + panel secundario + salvaciones + habilidades] · turno.
+ * Orden: encabezado · HP · panel de clase (primary) · [atributos | AC/SPEED + panel secundario + salvaciones + habilidades] · turno.
  * En tablet vertical la misma información se reparte en una rejilla más ancha (ver .sheet-grid en global.css).
  * Referencia visual: docs/design-refs/screens/Hoja*.dc.html y previews/*.png
  */
@@ -73,15 +73,15 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
 
       {showCombat && <>
       {/* Rejilla de la hoja: en teléfono, atributos en columna a la izquierda y el resto a la derecha;
-          en tablet (.sheet-grid con @media), PG junto a CA/VEL, los dos paneles de clase lado a lado,
+          en tablet (.sheet-grid con @media), HP junto a AC/SPEED, los dos paneles de clase lado a lado,
           atributos en fila con sus salvaciones debajo y todas las habilidades en columnas. */}
       <div className={`sheet-grid ${c.hp.current === 0 ? "dying" : ""}`}>
         <div className="sg-hp">
         <Tile className="sg-hp-tile">
-          <Label>Puntos de golpe</Label>
+          <Label>HP</Label>
           <div className="row between">
             <span className="num hp-value">{c.hp.current} <span className="hp-max">/ {c.hp.max}</span></span>
-            <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 PG (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 PG (mantén pulsado para seguir)">+</button></span>
+            <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 HP (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 HP (mantén pulsado para seguir)">+</button></span>
           </div>
           <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
         </Tile>
@@ -107,7 +107,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         </div>
         <div className="sg-side">
           <div className="row sg-stats" style={{ gap: 5 }}>
-            {([["CA", c.armorClass], ["VEL.", c.speed]] as const).map(([l, v]) => (
+            {([["AC", c.armorClass], ["SPEED", c.speed]] as const).map(([l, v]) => (
               <Tile key={l} style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>{l}</Label><span className="num stat-value">{v}</span></Tile>
             ))}
           </div>

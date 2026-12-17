@@ -18,7 +18,7 @@ export interface ClassDef {
   name: string;
   highlight: AbilityKey;           // atributo clave (se resalta)
   caster: "full" | "half" | "pact" | "none";
-  primary: PanelSpec;              // panel ancho bajo los PG
+  primary: PanelSpec;              // panel ancho bajo los HP
   secondary: PanelSpec;            // panel de la columna derecha
   flourish: string;                // data/…: src/assets/flourishes/<id>.svg
 }
@@ -27,47 +27,47 @@ export interface ClassDef {
 export const subtitleOf = (c: Character) => [CLASSES[c.classId].name, c.subclass, c.species].filter(Boolean).join(" · ");
 
 export const CLASSES: Record<ClassId, ClassDef> = {
-  barbaro: { id: "barbaro", name: "Bárbaro", highlight: "FUE", caster: "none", flourish: "barbaro",
+  barbaro: { id: "barbaro", name: "Bárbaro", highlight: "STR", caster: "none", flourish: "barbaro",
     primary: { kind: "resource", title: "Furia", resource: "furia", action: "Activar furia", note: (c) => `Daño +${rageDamage(c)} · resistes contundente, perforante y cortante · 10 min` },
     secondary: { kind: "features", title: "Rasgos", items: [
       { name: "Ataque temerario", text: "Ventaja en tus ataques, ventaja contra ti" },
-      { name: "Sentido del peligro", text: "Ventaja en salvaciones de DES" },
-      { name: "Defensa sin armadura", text: (c) => `CA ${10 + abilityMod(c.abilities.DES) + abilityMod(c.abilities.CON)} (10 + DES + CON)` } ] } },
-  bardo: { id: "bardo", name: "Bardo", highlight: "CAR", caster: "full", flourish: "bardo",
+      { name: "Sentido del peligro", text: "Ventaja en salvaciones de DEX" },
+      { name: "Defensa sin armadura", text: (c) => `AC ${10 + abilityMod(c.abilities.DEX) + abilityMod(c.abilities.CON)} (10 + DEX + CON)` } ] } },
+  bardo: { id: "bardo", name: "Bardo", highlight: "CHA", caster: "full", flourish: "bardo",
     primary: { kind: "resource", title: (c) => `Inspiración de bardo · ${bardicDie(c)}`, resource: "inspiracion", action: "Inspirar", note: (c) => `Acción adicional · aliado a 60 ft · ${c.level >= 5 ? "descanso corto" : "descanso largo"}` },
     secondary: { kind: "slots" } },
-  clerigo: { id: "clerigo", name: "Clérigo", highlight: "SAB", caster: "full", flourish: "clerigo",
+  clerigo: { id: "clerigo", name: "Clérigo", highlight: "WIS", caster: "full", flourish: "clerigo",
     primary: { kind: "features", title: "Canalizar divinidad", items: [
       { name: "Preservar vida", text: "Cura repartida", resource: "canalizar" },
-      { name: "Expulsar muertos vivientes", text: (c) => `CD ${spellSaveDC(c, "SAB")} · acción` } ] },
+      { name: "Expulsar muertos vivientes", text: (c) => `DC ${spellSaveDC(c, "WIS")} · acción` } ] },
     secondary: { kind: "slots" } },
-  druida: { id: "druida", name: "Druida", highlight: "SAB", caster: "full", flourish: "druida",
-    primary: { kind: "resource", title: "Forma salvaje", resource: "formaSalvaje", action: "Transformar", note: "VD máx · PG temp · duración" },
+  druida: { id: "druida", name: "Druida", highlight: "WIS", caster: "full", flourish: "druida",
+    primary: { kind: "resource", title: "Forma salvaje", resource: "formaSalvaje", action: "Transformar", note: "VD máx · HP temp · duración" },
     secondary: { kind: "slots" } },
-  guerrero: { id: "guerrero", name: "Guerrero", highlight: "FUE", caster: "none", flourish: "guerrero",
+  guerrero: { id: "guerrero", name: "Guerrero", highlight: "STR", caster: "none", flourish: "guerrero",
     primary: { kind: "features", title: "Recursos", items: [
       { name: "Tomar aliento", text: (c) => `Cura 1d10 + ${c.level} · acción adicional`, resource: "tomarAliento" },
       { name: "Oleada de acción", text: "Una acción adicional este turno", resource: "oleada" } ] },
     secondary: { kind: "chips", title: "Maestrías de arma", chips: ["Espada larga · Hender", "Arco largo · Lentificar"] } },
-  monje: { id: "monje", name: "Monje", highlight: "DES", caster: "none", flourish: "monje",
+  monje: { id: "monje", name: "Monje", highlight: "DEX", caster: "none", flourish: "monje",
     primary: { kind: "resource", title: "Puntos de enfoque", resource: "enfoque", action: "Ráfaga / Defensa / Viento" },
-    secondary: { kind: "features", title: "Artes marciales", items: [{ name: "Dado", text: martialArtsDie }, { name: "Sin armadura", text: (c) => `CA ${10 + abilityMod(c.abilities.DES) + abilityMod(c.abilities.SAB)} (10 + DES + SAB)` }] } },
-  paladin: { id: "paladin", name: "Paladín", highlight: "FUE", caster: "half", flourish: "paladin",
+    secondary: { kind: "features", title: "Artes marciales", items: [{ name: "Dado", text: martialArtsDie }, { name: "Sin armadura", text: (c) => `AC ${10 + abilityMod(c.abilities.DEX) + abilityMod(c.abilities.WIS)} (10 + DEX + WIS)` }] } },
+  paladin: { id: "paladin", name: "Paladín", highlight: "STR", caster: "half", flourish: "paladin",
     primary: { kind: "resource", title: "Imposición de manos", resource: "imposicion" },
     secondary: { kind: "slots" } },
-  explorador: { id: "explorador", name: "Explorador", highlight: "DES", caster: "half", flourish: "explorador",
+  explorador: { id: "explorador", name: "Explorador", highlight: "DEX", caster: "half", flourish: "explorador",
     primary: { kind: "resource", title: "Marca del cazador", resource: "marca", action: "Marcar objetivo", note: "Concentración" },
     secondary: { kind: "slots" } },
-  picaro: { id: "picaro", name: "Pícaro", highlight: "DES", caster: "none", flourish: "picaro",
+  picaro: { id: "picaro", name: "Pícaro", highlight: "DEX", caster: "none", flourish: "picaro",
     primary: { kind: "features", title: "Ataque furtivo", items: [{ name: sneakAttackDice, text: "1 vez por turno · ventaja o aliado adyacente" }] },
     secondary: { kind: "chips", title: "Golpe astuto", chips: ["Veneno", "Derribar", "Retirada"] } },
-  hechicero: { id: "hechicero", name: "Hechicero", highlight: "CAR", caster: "full", flourish: "hechicero",
+  hechicero: { id: "hechicero", name: "Hechicero", highlight: "CHA", caster: "full", flourish: "hechicero",
     primary: { kind: "resource", title: "Puntos de hechicería", resource: "hechiceria", action: "Metamagia" },
     secondary: { kind: "slots" } },
-  brujo: { id: "brujo", name: "Brujo", highlight: "CAR", caster: "pact", flourish: "brujo",
-    primary: { kind: "resource", title: (c) => `Magia de pacto · espacios de nivel ${pactMagic(c).level}`, resource: "pacto", note: (c) => `CD ${spellSaveDC(c, "CAR")} · ATQ ${fmt(spellAttack(c, "CAR"))} · se recuperan con descanso corto` },
+  brujo: { id: "brujo", name: "Brujo", highlight: "CHA", caster: "pact", flourish: "brujo",
+    primary: { kind: "resource", title: (c) => `Magia de pacto · slots de nivel ${pactMagic(c).level}`, resource: "pacto", note: (c) => `DC ${spellSaveDC(c, "CHA")} · ATK ${fmt(spellAttack(c, "CHA"))} · se recuperan con descanso corto` },
     secondary: { kind: "features", title: "Invocaciones", items: [
-      { name: "Explosión agonizante", text: (c) => `${fmt(abilityMod(c.abilities.CAR))} al daño (mod. CAR)` }, { name: "Armadura de sombras", text: "Armadura de mago a voluntad" } ] } },
+      { name: "Explosión agonizante", text: (c) => `${fmt(abilityMod(c.abilities.CHA))} al daño (mod. CHA)` }, { name: "Armadura de sombras", text: "Armadura de mago a voluntad" } ] } },
   mago: { id: "mago", name: "Mago", highlight: "INT", caster: "full", flourish: "mago",
     primary: { kind: "resource", title: "Recuperación arcana", resource: "recuperacion", action: "Usar", note: "Una vez al día · descanso corto" },
     secondary: { kind: "slots" } },

@@ -4,13 +4,17 @@ import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
 import { SAMPLE_ORIGINS } from "../data/sampleOrigins";
 import { SPELLS_BY_ID } from "../data/spells";
-import { SKILLS, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
+import { SKILLS, type AbilityKey, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
 
 /** Nombres antiguos de habilidades → nombre del Manual del Jugador 2024. */
 const SKILL_ALIASES: Record<string, SkillName> = {
   "Actuación": "Interpretación",
   "Trato animal": "Trato con animales",
 };
+
+/** Claves de atributo antiguas (en español) → las de ahora, en inglés. */
+const ABILITY_ALIASES: Record<string, AbilityKey> = { FUE: "STR", DES: "DEX", SAB: "WIS", CAR: "CHA" };
+const abilityKey = (k: string) => ABILITY_ALIASES[k] ?? (k as AbilityKey);
 
 /**
  * Adapta un personaje guardado con una versión anterior al modelo actual.
@@ -36,12 +40,15 @@ export function migrateCharacter(raw: Character): Character {
     if (!(name in SKILLS)) continue; // habilidad desconocida: se descarta
     skills.push({ name, proficient: !!s.proficient, ...(s.expertise ? { expertise: true } : {}) });
   }
+  // Atributos y salvaciones guardados con las claves en español (FUE, DES, SAB, CAR).
+  const abilities = Object.fromEntries(Object.entries(raw.abilities).map(([k, v]) => [abilityKey(k), v])) as Character["abilities"];
+  const saveProficiencies = raw.saveProficiencies.map(abilityKey);
   const deathSaves = raw.deathSaves ?? { successes: 0, failures: 0 };
   // Personajes guardados antes de existir el inventario: los de ejemplo reciben el suyo; el resto, uno vacío.
   const inventory = raw.inventory ?? structuredClone(SAMPLE_INVENTORIES[raw.id as ClassId] ?? emptyInventory());
   // Igual con los conjuros. Se descartan ids que ya no existan y los preparados que no estén entre los conocidos.
   const savedSpells = raw.spells ?? structuredClone(SAMPLE_SPELLS[raw.id as ClassId] ?? emptySpells());
-  const customSpells = Array.isArray(raw.customSpells) ? raw.customSpells : [];
+  const customSpells = (Array.isArray(raw.customSpells) ? raw.customSpells : []).map((s) => (s.save ? { ...s, save: abilityKey(s.save) } : s));
   const exists = (id: string) => id in SPELLS_BY_ID || customSpells.some((s) => s.id === id);
   const known = savedSpells.known.filter(exists);
   const always = (savedSpells.always ?? []).filter(exists);
@@ -60,7 +67,7 @@ export function migrateCharacter(raw: Character): Character {
     tools: profs?.tools ?? (bg ? [bg.tool] : []),
   };
   return syncResources({
-    ...rest, subclass, species, background, feats, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration,
+    ...rest, abilities, saveProficiencies, subclass, species, background, feats, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells, concentration,
     ...(customSpells.length ? { customSpells } : {}),
   });
 }

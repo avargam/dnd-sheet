@@ -35,3 +35,20 @@ describe("subclase y especie de la lista 2024", () => {
     expect(migrateCharacter({ ...base(), subclass: "Campeón" }).subclass).toBe("");
   });
 });
+
+describe("claves de atributo en inglés", () => {
+  it("pasa FUE/DES/SAB/CAR de personajes guardados antes a STR/DEX/WIS/CHA", () => {
+    const base = SAMPLE_CHARACTERS.find((c) => c.id === "clerigo")!;
+    const old = {
+      ...base,
+      abilities: { FUE: 14, DES: 10, CON: 13, INT: 8, SAB: 16, CAR: 12 },
+      saveProficiencies: ["SAB", "CAR"],
+      customSpells: [{ id: "x", name: "X", level: 1, school: "Evocación", time: "action", range: "60 ft", components: { v: true }, duration: "Instantánea", save: "DES", text: "" }],
+    } as unknown as Character;
+    const m = migrateCharacter(old);
+    expect(m.abilities).toEqual({ STR: 14, DEX: 10, CON: 13, INT: 8, WIS: 16, CHA: 12 });
+    expect(m.saveProficiencies).toEqual(["WIS", "CHA"]);
+    expect(m.customSpells![0].save).toBe("DEX");
+    expect(migrateCharacter(m)).toEqual(m);
+  });
+});

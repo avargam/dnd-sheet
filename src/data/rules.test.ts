@@ -16,10 +16,10 @@ describe("reglas", () => {
       }
   });
 
-  it("CD de agarrar del bárbaro: 8 + FUE 3 + comp. 3", () => {
+  it("DC de agarrar del bárbaro: 8 + STR 3 + comp. 3", () => {
     const barbaro = SAMPLE_CHARACTERS.find((c) => c.id === "barbaro")!;
     expect(grappleDC(barbaro)).toBe(14);
-    expect(RULES.find((r) => r.id === "agarrar")!.badge!(barbaro)).toBe("CD 14");
+    expect(RULES.find((r) => r.id === "agarrar")!.badge!(barbaro)).toBe("DC 14");
   });
 
   it("están las 15 condiciones de 2024", () => {

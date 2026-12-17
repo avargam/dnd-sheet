@@ -8,14 +8,14 @@ const byId = (id: string) => SAMPLE_CHARACTERS.find((c) => c.id === id)!;
 
 describe("habilidades", () => {
   it("cada atributo tiene sus habilidades y todas suman 18", () => {
-    expect(skillsFor("SAB")).toEqual(["Medicina", "Percepción", "Perspicacia", "Supervivencia", "Trato con animales"]);
+    expect(skillsFor("WIS")).toEqual(["Medicina", "Percepción", "Perspicacia", "Supervivencia", "Trato con animales"]);
     expect(skillsFor("CON")).toEqual([]);
-    expect(skillsFor("FUE")).toEqual(["Atletismo"]);
+    expect(skillsFor("STR")).toEqual(["Atletismo"]);
     expect(SKILL_NAMES).toHaveLength(18);
   });
 
   it("mod + competencia, y sin competencia solo el mod", () => {
-    const mago = byId("mago"); // INT 18, SAB 12, nivel 5 (comp. +3)
+    const mago = byId("mago"); // INT 18, WIS 12, nivel 5 (comp. +3)
     expect(skillBonus(mago, "Arcanos")).toBe(7);
     expect(skillBonus(mago, "Naturaleza")).toBe(4);
     expect(skillBonus(mago, "Perspicacia")).toBe(4);
@@ -23,13 +23,13 @@ describe("habilidades", () => {
   });
 
   it("pericia duplica la competencia", () => {
-    const picaro = byId("picaro"); // DES 18
+    const picaro = byId("picaro"); // DEX 18
     expect(skillTraining(picaro, "Sigilo")).toBe("expertise");
     expect(skillBonus(picaro, "Sigilo")).toBe(10);
   });
 
   it("Polivalencia del bardo suma media competencia sin competencia", () => {
-    const bardo = byId("bardo"); // SAB 12, comp. +3
+    const bardo = byId("bardo"); // WIS 12, comp. +3
     expect(skillTraining(bardo, "Medicina")).toBe("half");
     expect(skillBonus(bardo, "Medicina")).toBe(2);
     expect(abilityCheckBonus(bardo, "CON")).toBe(3);

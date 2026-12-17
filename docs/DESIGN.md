@@ -19,6 +19,10 @@
 - Florituras: una por clase (`src/assets/flourishes/<clase>.svg`), variante "C · crecimiento asimétrico" más el rincón superior izquierdo de la variante "A".
   Motivos por clase: bárbaro (colmillos, garras, runas), bardo (notas), clérigo (laurel y rayos), druida (enredaderas, bayas, lunas), guerrero (laurel y escudos), monje (nubes, bambú, lotos), paladín (alas y rayos), explorador (pino, roble, plumas), pícaro (hiedra, dagas, llaves), hechicero (fuego), brujo (zarcillos con ojos), mago (estrellas y lunas).
 
+## Nomenclatura
+- Las abreviaturas de juego van **siempre en inglés**, en toda la app y en los textos: atributos **STR, DEX, CON, INT, WIS, CHA** (también como claves en el código), **AC**, **HP**, **DC**, **PB**, **ATK**, **SPEED** y **slots** de conjuro. El resto del texto sigue en español.
+- Los personajes guardados con las claves antiguas (FUE, DES, SAB, CAR) se migran al leerlos (`src/state/migrate.ts`).
+
 ## Personajes
 - Tocar el nombre en la hoja abre la lista de personajes: cambiar el activo, crear, editar, importar y exportar (JSON).
 - El editor define el personaje (identidad, nivel, atributos, PG máximos, CA, velocidad, salvaciones, habilidades y conjuros conocidos). Lo que cambia en la mesa (PG actuales, recursos, objetos, preparados) se maneja en las pestañas.
@@ -83,9 +87,11 @@ Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir un
 ### Compendios (aprobado: artboard «Reglas › Compendio de conjuros»)
 - La pestaña se divide en **Reglas**, **Conjuros** y **Orígenes**.
 - Conjuros: los 339 del SRD 5.2 más los propios del personaje, con búsqueda (nombre y texto) y filtros por clase (la del personaje por defecto), nivel, ritual y concentración. La ficha permite aprender un truco, añadir al libro del mago o preparar. En tablet, lista y ficha lado a lado.
+- Idioma: botones **ES / EN** junto al buscador (se recuerda). En inglés se ve el texto original del SRD (`src/data/spellsEn.ts`, generado, cargado aparte la primera vez); el buscador encuentra en ambos idiomas. Los conjuros propios y los que no son del SRD se ven en español.
+- La ficha muestra la **escena 3D del área** (la misma de las tarjetas) cuando el conjuro tiene área.
 - **Conjuro propio**: formulario para conjuros caseros o de libros fuera del SRD. Se guardan en el personaje (`customSpells`) y se exportan con él.
 - Orígenes: trasfondos, especies con sus rasgos y dotes de origen (solo lectura).
-- Datos: `src/data/spellsSrd.ts` se genera con `scripts/srd/gen.py` (mecánica desde la API de Open5e, textos en español en `scripts/srd/es-*.json`). Los conjuros escritos a mano en `src/data/spells.ts` tienen prioridad.
+- Datos: `src/data/spellsSrd.ts` y `src/data/spellsEn.ts` se generan con `scripts/srd/gen.py` (mecánica y texto en inglés desde la API de Open5e, textos en español en `scripts/srd/es-*.json`). Los conjuros escritos a mano en `src/data/spells.ts` tienen prioridad.
 
 ## Dados (aprobado: bandeja con selector, opción A)
 - Selección múltiple de tipos (d4, d6, d8, d10, d12, d20, d100), máximo 12 dados en mesa.

@@ -13,15 +13,15 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Orco",
     "level": 5,
     "abilities": {
-      "FUE": 17,
-      "DES": 14,
+      "STR": 17,
+      "DEX": 14,
       "CON": 16,
       "INT": 8,
-      "SAB": 12,
-      "CAR": 10
+      "WIS": 12,
+      "CHA": 10
     },
     "saveProficiencies": [
-      "FUE",
+      "STR",
       "CON"
     ],
     "hp": {
@@ -86,16 +86,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Mediano",
     "level": 5,
     "abilities": {
-      "FUE": 8,
-      "DES": 14,
+      "STR": 8,
+      "DEX": 14,
       "CON": 14,
       "INT": 12,
-      "SAB": 12,
-      "CAR": 18
+      "WIS": 12,
+      "CHA": 18
     },
     "saveProficiencies": [
-      "DES",
-      "CAR"
+      "DEX",
+      "CHA"
     ],
     "hp": {
       "current": 33,
@@ -173,16 +173,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Enano",
     "level": 5,
     "abilities": {
-      "FUE": 14,
-      "DES": 10,
+      "STR": 14,
+      "DEX": 10,
       "CON": 14,
       "INT": 10,
-      "SAB": 18,
-      "CAR": 12
+      "WIS": 18,
+      "CHA": 12
     },
     "saveProficiencies": [
-      "SAB",
-      "CAR"
+      "WIS",
+      "CHA"
     ],
     "hp": {
       "current": 41,
@@ -258,16 +258,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Elfo",
     "level": 5,
     "abilities": {
-      "FUE": 8,
-      "DES": 14,
+      "STR": 8,
+      "DEX": 14,
       "CON": 14,
       "INT": 12,
-      "SAB": 18,
-      "CAR": 10
+      "WIS": 18,
+      "CHA": 10
     },
     "saveProficiencies": [
       "INT",
-      "SAB"
+      "WIS"
     ],
     "hp": {
       "current": 36,
@@ -343,15 +343,15 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Humano",
     "level": 5,
     "abilities": {
-      "FUE": 18,
-      "DES": 12,
+      "STR": 18,
+      "DEX": 12,
       "CON": 16,
       "INT": 10,
-      "SAB": 12,
-      "CAR": 8
+      "WIS": 12,
+      "CHA": 8
     },
     "saveProficiencies": [
-      "FUE",
+      "STR",
       "CON"
     ],
     "hp": {
@@ -420,16 +420,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Humano",
     "level": 5,
     "abilities": {
-      "FUE": 10,
-      "DES": 16,
+      "STR": 10,
+      "DEX": 16,
       "CON": 14,
       "INT": 10,
-      "SAB": 16,
-      "CAR": 8
+      "WIS": 16,
+      "CHA": 8
     },
     "saveProficiencies": [
-      "FUE",
-      "DES"
+      "STR",
+      "DEX"
     ],
     "hp": {
       "current": 37,
@@ -493,16 +493,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Elfo",
     "level": 5,
     "abilities": {
-      "FUE": 17,
-      "DES": 10,
+      "STR": 17,
+      "DEX": 10,
       "CON": 14,
       "INT": 8,
-      "SAB": 12,
-      "CAR": 16
+      "WIS": 12,
+      "CHA": 16
     },
     "saveProficiencies": [
-      "SAB",
-      "CAR"
+      "WIS",
+      "CHA"
     ],
     "hp": {
       "current": 47,
@@ -578,16 +578,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Humano",
     "level": 5,
     "abilities": {
-      "FUE": 12,
-      "DES": 17,
+      "STR": 12,
+      "DEX": 17,
       "CON": 14,
       "INT": 10,
-      "SAB": 15,
-      "CAR": 8
+      "WIS": 15,
+      "CHA": 8
     },
     "saveProficiencies": [
-      "FUE",
-      "DES"
+      "STR",
+      "DEX"
     ],
     "hp": {
       "current": 43,
@@ -659,15 +659,15 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Tiefling",
     "level": 5,
     "abilities": {
-      "FUE": 8,
-      "DES": 18,
+      "STR": 8,
+      "DEX": 18,
       "CON": 14,
       "INT": 12,
-      "SAB": 12,
-      "CAR": 14
+      "WIS": 12,
+      "CHA": 14
     },
     "saveProficiencies": [
-      "DES",
+      "DEX",
       "INT"
     ],
     "hp": {
@@ -729,16 +729,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Tiefling",
     "level": 5,
     "abilities": {
-      "FUE": 8,
-      "DES": 14,
+      "STR": 8,
+      "DEX": 14,
       "CON": 14,
       "INT": 10,
-      "SAB": 12,
-      "CAR": 18
+      "WIS": 12,
+      "CHA": 18
     },
     "saveProficiencies": [
       "CON",
-      "CAR"
+      "CHA"
     ],
     "hp": {
       "current": 33,
@@ -814,16 +814,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Humano",
     "level": 5,
     "abilities": {
-      "FUE": 10,
-      "DES": 14,
+      "STR": 10,
+      "DEX": 14,
       "CON": 14,
       "INT": 12,
-      "SAB": 10,
-      "CAR": 18
+      "WIS": 10,
+      "CHA": 18
     },
     "saveProficiencies": [
-      "SAB",
-      "CAR"
+      "WIS",
+      "CHA"
     ],
     "hp": {
       "current": 38,
@@ -887,16 +887,16 @@ const BASE: Omit<Character, "inventory" | "spells" | Origin>[] = [
     "species": "Humano",
     "level": 5,
     "abilities": {
-      "FUE": 8,
-      "DES": 14,
+      "STR": 8,
+      "DEX": 14,
       "CON": 14,
       "INT": 18,
-      "SAB": 12,
-      "CAR": 10
+      "WIS": 12,
+      "CHA": 10
     },
     "saveProficiencies": [
       "INT",
-      "SAB"
+      "WIS"
     ],
     "hp": {
       "current": 28,

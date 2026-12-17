@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { RichText } from "../../components/RichText";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { Tile } from "../../components/ui/Primitives";
 import { CLASSES } from "../../data/classes";
@@ -7,9 +8,11 @@ import { areaLabel } from "../../lib/aoe";
 import { canCast } from "../../lib/character";
 import { TIME_LABEL, isPrepared, preparedCount, preparedMax, togglePrepared } from "../../lib/spells";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
+import { useSpellLang } from "../../lib/useSpellLang";
 import { useStore } from "../../state/store";
 import type { Character, ClassId } from "../../types/character";
-import type { Spell } from "../../types/spells";
+import type { Spell, SpellEn } from "../../types/spells";
+import { LazyAoeScene } from "../spells/LazyAoeScene";
 import { CustomSpellForm } from "./CustomSpellForm";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -36,7 +39,8 @@ function relation(c: Character, s: Spell) {
 /**
  * Compendio de conjuros (propuesta aprobada, artboard «Reglas › Compendio de conjuros»): los 339 del SRD 5.2 y los
  * propios del personaje, con buscador y filtros. Desde aquí se añaden al libro del mago, se preparan o se aprenden trucos.
- * En tablet, lista a la izquierda y el conjuro elegido a la derecha.
+ * En tablet, lista a la izquierda y el conjuro elegido a la derecha. Los conjuros del SRD se pueden leer en español
+ * (resumen propio) o en inglés (texto original); la ficha muestra la escena 3D del área si tiene.
  */
 export function SpellCompendium() {
   const { active: c, update } = useStore();
@@ -48,6 +52,8 @@ export function SpellCompendium() {
   const [noConc, setNoConc] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [editing, setEditing] = useState<Spell | "new" | null>(null);
+  const { lang, setLang, en } = useSpellLang();
+  const nameOf = (s: Spell) => en?.[s.id]?.name ?? s.name;
 
   const all = useMemo(() => [...(c.customSpells ?? []), ...SPELLS], [c.customSpells]);
   const query = norm(q.trim());
@@ -58,9 +64,11 @@ export function SpellCompendium() {
       if (level !== "todos" && s.level !== level) return false;
       if (ritual && !s.ritual) return false;
       if (noConc && s.concentration) return false;
-      return !query || norm(s.name).includes(query) || norm(s.text).includes(query);
+      if (!query) return true;
+      const e = en?.[s.id];
+      return [s.name, s.text, e?.name, e?.text].some((t) => t && norm(t).includes(query));
     })
-    .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+    .sort((a, b) => a.level - b.level || nameOf(a).localeCompare(nameOf(b)));
   const shown = list.find((s) => s.id === picked) ?? (wide ? list[0] : undefined);
 
   const act = (s: Spell) => {
@@ -72,14 +80,21 @@ export function SpellCompendium() {
     });
   };
 
-  const detail = shown && <SpellDetail spell={shown} onAct={() => act(shown)} onEdit={c.customSpells?.includes(shown) ? () => setEditing(shown) : undefined} />;
+  const detail = shown && <SpellDetail spell={shown} en={en?.[shown.id]} onAct={() => act(shown)} onEdit={c.customSpells?.includes(shown) ? () => setEditing(shown) : undefined} />;
 
   return (
     <>
-      <label className="tile search">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: «fuego», «curar», «invisible»…" aria-label="Buscar conjuros" />
-      </label>
+      <div className="row" style={{ gap: 6 }}>
+        <label className="tile search" style={{ flex: 1, minWidth: 0 }}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "en" ? "Buscar: «fire», «heal», «curar»…" : "Buscar: «fuego», «curar», «invisible»…"} aria-label="Buscar conjuros" />
+        </label>
+        <div className="row lang-toggle" role="group" aria-label="Idioma de los conjuros">
+          {(["es", "en"] as const).map((l) => (
+            <button key={l} className="chip-filter" aria-pressed={lang === l} lang={l} aria-label={l === "es" ? "Español" : "English"} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+          ))}
+        </div>
+      </div>
       <div className="chips-scroll" role="group" aria-label="Clase">
         {(["todas", ...CASTERS] as const).map((k) => (
           <button key={k} className="chip-filter" aria-pressed={cls === k} onClick={() => setCls(k)}>{k === "todas" ? "Todas las clases" : CLASSES[k].name}</button>
@@ -105,9 +120,12 @@ export function SpellCompendium() {
             return (
               <div key={s.id} role="listitem" className={`tile compendium-row ${wide && s.id === shown?.id ? "picked-tile" : ""}`}>
                 <button className="compendium-pick" aria-current={s.id === shown?.id ? "true" : undefined} onClick={() => setPicked(s.id)}>
-                  <span className="compendium-name">{s.name}</span>
+                  <span className="compendium-name">{nameOf(s)}</span>
                   <span className="compendium-meta">
-                    {s.level === 0 ? "Truco" : `${s.level}.º`} · {s.school}{s.concentration ? " · Conc." : ""}{s.ritual ? " · Ritual" : ""}
+                    {en?.[s.id]
+                      ? `${s.level === 0 ? "Cantrip" : `Level ${s.level}`} · ${en[s.id].school}`
+                      : `${s.level === 0 ? "Truco" : `${s.level}.º`} · ${s.school}`}
+                    {s.concentration ? " · Conc." : ""}{s.ritual ? " · Ritual" : ""}
                     {r.tag && <span className="prep-badge">{r.tag}</span>}
                   </span>
                 </button>
@@ -118,24 +136,38 @@ export function SpellCompendium() {
         </div>
         {wide && shown && (
           <Tile className="split-pane" aria-live="polite">
-            <header className="screen-header pane-header"><h2>{shown.name}</h2></header>
+            <header className="screen-header pane-header"><h2>{nameOf(shown)}</h2></header>
             {detail}
           </Tile>
         )}
       </div>
-      <p className="hint">Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0), con textos resumidos en español. Lo que no está en el SRD se crea como conjuro propio.</p>
+      <p className="hint">
+        {lang === "en"
+          ? "Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0) con su texto original en inglés. Los conjuros propios se ven como los escribiste."
+          : "Conjuros del SRD 5.2 (Wizards of the Coast, CC-BY-4.0), con textos resumidos en español."}
+        {" "}Lo que no está en el SRD se crea como conjuro propio.
+      </p>
 
-      {!wide && shown && <BottomSheet title={shown.name} onClose={() => setPicked(null)}>{detail}</BottomSheet>}
+      {!wide && shown && <BottomSheet title={nameOf(shown)} onClose={() => setPicked(null)}>{detail}</BottomSheet>}
       {editing && <CustomSpellForm initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} onSaved={(id) => setPicked(id)} />}
     </>
   );
 }
 
-/** Ficha de un conjuro del compendio: datos, texto completo y la acción para el personaje activo. */
-function SpellDetail({ spell: s, onAct, onEdit }: { spell: Spell; onAct: () => void; onEdit?: () => void }) {
-  const { active: c } = useStore();
-  const r = relation(c, s);
-  const classes = (SPELL_CLASSES[s.id] ?? []).map((k) => CLASSES[k].name).join(", ");
+/** Filas de datos de la ficha, en español o (con `en`) como en el SRD en inglés. */
+function detailRows(s: Spell, en?: SpellEn): [string, string][] {
+  if (en) {
+    const rows: [string, string][] = [
+      ["Casting Time", en.time + (s.ritual ? " or Ritual" : "")],
+      ["Range", en.range],
+      ["Components", en.components],
+      ["Duration", s.concentration ? `Concentration, up to ${en.duration.toLowerCase()}` : en.duration],
+    ];
+    if (s.save) rows.push(["Saving Throw", s.save]);
+    if (s.attack) rows.push(["Attack", "Spell attack"]);
+    if (s.area) rows.push(["Area", areaLabel(s.area, "en")]);
+    return rows;
+  }
   const comps = [s.components.v && "V", s.components.s && "S", s.components.m && "M"].filter(Boolean).join(", ");
   const rows: [string, string][] = [
     ["Lanzamiento", s.castTime ?? TIME_LABEL[s.time]],
@@ -146,12 +178,34 @@ function SpellDetail({ spell: s, onAct, onEdit }: { spell: Spell; onAct: () => v
   if (s.save) rows.push(["Salvación", s.save]);
   if (s.attack) rows.push(["Ataque", "Ataque de conjuro"]);
   if (s.area) rows.push(["Área", areaLabel(s.area)]);
+  return rows;
+}
+
+/** Ficha de un conjuro del compendio: datos, escena 3D del área, texto completo y la acción para el personaje activo. */
+function SpellDetail({ spell: s, en, onAct, onEdit }: { spell: Spell; en?: SpellEn; onAct: () => void; onEdit?: () => void }) {
+  const { active: c } = useStore();
+  const r = relation(c, s);
+  const classes = (SPELL_CLASSES[s.id] ?? []).map((k) => CLASSES[k].name).join(", ");
+  const rows = detailRows(s, en);
+  const sub = en
+    ? (s.level === 0 ? `${en.school} Cantrip` : `Level ${s.level} ${en.school}`) // el ritual va en Casting Time, como en el SRD
+    : `${s.level === 0 ? "Truco" : `Nivel ${s.level}`} · ${s.school}${s.ritual ? " · Ritual" : ""}`;
   return (
     <div className="spell-detail">
-      <div className="spell-sub">{s.level === 0 ? "Truco" : `Nivel ${s.level}`} · {s.school}{s.ritual ? " · Ritual" : ""}{classes ? ` · ${classes}` : " · Propio"}</div>
+      <div className="spell-sub">{sub}{classes ? ` · ${classes}` : " · Propio"}</div>
       <dl className="prof-list">{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="rule-summary">{s.text}</p>
-      {s.higher && <p className="rule-summary"><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
+      {s.area && <LazyAoeScene shape={s.area} from={s.areaFrom} />}
+      {en ? (
+        <div className="spell-detail" lang="en">
+          <RichText text={en.text} className="rule-summary" />
+          {en.higher && <RichText text={en.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Cantrip Upgrade." : "Using a Higher-Level Spell Slot."}</b>} />}
+        </div>
+      ) : (
+        <>
+          <p className="rule-summary">{s.text}</p>
+          {s.higher && <p className="rule-summary"><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
+        </>
+      )}
       {r.action && <button className={`btn ${r.action === "Preparar" || r.action.startsWith("+") ? "primary" : ""}`} disabled={r.full} onClick={onAct}>{r.full ? `Ya tienes ${preparedMax(c)} preparados` : r.action}</button>}
       {onEdit && <button className="btn" onClick={onEdit}>Editar conjuro propio</button>}
     </div>

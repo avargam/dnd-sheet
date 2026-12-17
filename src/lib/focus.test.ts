@@ -8,7 +8,7 @@ const monk = () => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) =
 const tech = (id: string) => FOCUS_TECHNIQUES.find((t) => t.id === id)!;
 
 describe("enfoque del monje", () => {
-  it("CD y daño a nivel 5 (DES 16, SAB 16)", () => {
+  it("DC y daño a nivel 5 (DEX 16, WIS 16)", () => {
     const c = monk();
     expect(focusDC(c)).toBe(14);
     expect(unarmedDamage(c)).toBe("1d8+3");

@@ -5,7 +5,7 @@ import type { Character } from "../types/character";
 type Kind = "successes" | "failures";
 
 /**
- * Salvaciones contra muerte (D&D 2024). Se muestra con 0 PG. La app no tira dados:
+ * Salvaciones contra muerte (D&D 2024). Se muestra con 0 HP. La app no tira dados:
  * el jugador marca el resultado de su tirada física. 3 éxitos = estable, 3 fracasos = muerto.
  */
 export function DeathSaves({ c }: { c: Character }) {
@@ -38,9 +38,9 @@ export function DeathSaves({ c }: { c: Character }) {
       {marks("successes", successes, "Éxitos")}
       {marks("failures", failures, "Fracasos")}
       <span className="death-status" role="status">
-        {status === "stable" && <><b className="death-verdict">Estable</b> Inconsciente; recuperas 1 PG en 1d4 horas.</>}
+        {status === "stable" && <><b className="death-verdict">Estable</b> Inconsciente; recuperas 1 HP en 1d4 horas.</>}
         {status === "dead" && <b className="death-verdict">Muerto</b>}
-        {status === "dying" && "CD 10 al inicio de tu turno · 20 natural: recuperas 1 PG · 1 natural: dos fracasos · daño a 0 PG: un fracaso (dos si es crítico)."}
+        {status === "dying" && "DC 10 al inicio de tu turno · 20 natural: recuperas 1 HP · 1 natural: dos fracasos · daño a 0 HP: un fracaso (dos si es crítico)."}
       </span>
     </Tile>
   );

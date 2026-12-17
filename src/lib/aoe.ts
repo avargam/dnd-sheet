@@ -32,17 +32,20 @@ export const EXAMPLES: Record<string, AoeShape> = {
   "Nube de dagas": { kind: "cube", side: 5 },
 };
 
-/** Texto corto del área: "Esfera 20 ft", "Línea 100 × 5 ft"… */
-export const areaLabel = (s: AoeShape): string => {
-  switch (s.kind) {
-    case "cone": return `Cono ${s.length} ft`;
-    case "sphere": return `Esfera ${s.radius} ft`;
-    case "cube": return `Cubo ${s.side} ft`;
-    case "cylinder": return `Cilindro ${s.radius} ft`;
-    case "line": return `Línea ${s.length} × ${s.width} ft`;
-    case "emanation": return `Emanación ${s.radius} ft`;
-  }
+const SHAPE_NAMES = {
+  es: { cone: "Cono", sphere: "Esfera", cube: "Cubo", cylinder: "Cilindro", line: "Línea", emanation: "Emanación" },
+  en: { cone: "Cone", sphere: "Sphere", cube: "Cube", cylinder: "Cylinder", line: "Line", emanation: "Emanation" },
+} as const;
+
+/** Texto corto del área: "Esfera 20 ft", "Línea 100 × 5 ft"… (o en inglés: "Sphere 20 ft"). */
+export const areaLabel = (s: AoeShape, lang: "es" | "en" = "es"): string => {
+  const name = SHAPE_NAMES[lang][s.kind];
+  return s.kind === "line" ? `${name} ${s.length} × ${s.width} ft` : `${name} ${areaDimension(s)}`;
 };
+
+/** Medida que se acota en la escena 3D: largo del cono o línea, lado del cubo o radio. */
+export const areaDimension = (s: AoeShape) =>
+  `${s.kind === "cone" || s.kind === "line" ? s.length : s.kind === "cube" ? s.side : s.radius} ft`;
 
 /**
  * Colocación del área en el tablero (en pies, plano XZ; el lanzador mira hacia +X).

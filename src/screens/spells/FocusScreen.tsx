@@ -26,8 +26,8 @@ export function FocusScreen() {
             {focus && <Gems current={focus.current} max={focus.max} small />}
           </span>
           <span className="row" style={{ gap: 6 }}>
-            <span className="chip num">CD {focusDC(c)}</span>
-            <span className="chip num">ATQ {fmt(unarmedAttack(c))}</span>
+            <span className="chip num">DC {focusDC(c)}</span>
+            <span className="chip num">ATK {fmt(unarmedAttack(c))}</span>
           </span>
         </div>
       </Tile>

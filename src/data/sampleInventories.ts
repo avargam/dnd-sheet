@@ -16,7 +16,7 @@ const gear = (id: string, name: string, icon: Item["icon"], text: string, weight
 const healingPotion = (quantity: number): Item => ({
   id: "pocion-curacion", name: "Poción de curación", icon: "potion", category: "consumibles", control: "counter", quantity, weight: 0.5, use: "bonus",
   tags: ["Poción", "Común", "Acción adicional"],
-  text: "Al beberla o administrarla recuperas 2d4 + 2 PG. Beber una poción es una acción adicional; dársela a otra criatura, una acción.",
+  text: "Al beberla o administrarla recuperas 2d4 + 2 HP. Beber una poción es una acción adicional; dársela a otra criatura, una acción.",
 });
 const gem = (id: string, name: string, quantity: number, text: string): Item =>
   ({ id, name, icon: "gem", category: "tesoro", control: "counter", quantity, weight: 0, text, tags: ["Tesoro"] });
@@ -31,7 +31,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
       weapon("daga", "Daga", "dagger", "1d4 perforante; sutil, ligera, arrojadiza (20/60 ft).", 1, false),
       {
         id: "capa-proteccion", name: "Capa de protección", icon: "cloak", category: "equipo", control: "toggle", equipped: true, attunement: true, attuned: true, weight: 1,
-        tags: ["Objeto mágico", "Poco común", "Requiere sintonía"], text: "Mientras la llevas puesta obtienes +1 a la CA y a las tiradas de salvación.",
+        tags: ["Objeto mágico", "Poco común", "Requiere sintonía"], text: "Mientras la llevas puesta obtienes +1 a la AC y a las tiradas de salvación.",
       },
       {
         id: "anillo-resistencia", name: "Anillo de resistencia", icon: "ring", category: "equipo", control: "toggle", equipped: true, attunement: true, attuned: true, weight: 0,
@@ -40,12 +40,12 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
       {
         id: "varita-proyectiles", name: "Varita de proyectiles mágicos", icon: "wand", category: "equipo", control: "charges", charges: { current: 5, max: 7, recharge: "1d6+1" }, weight: 1, use: "action",
         tags: ["Objeto mágico", "Poco común", "Acción"],
-        text: "La varita guarda 7 cargas. Como acción, gastas 1 carga o más para lanzar Proyectil mágico: 1 carga equivale a un espacio de nivel 1 y cada carga adicional sube el nivel en uno. Al amanecer recupera 1d6 + 1 cargas; si gastas la última, tira 1d20: con un 1 se desmorona.",
+        text: "La varita guarda 7 cargas. Como acción, gastas 1 carga o más para lanzar Proyectil mágico: 1 carga equivale a un slot de nivel 1 y cada carga adicional sube el nivel en uno. Al amanecer recupera 1d6 + 1 cargas; si gastas la última, tira 1d20: con un 1 se desmorona.",
       },
       healingPotion(2),
       {
         id: "pergamino-identificar", name: "Pergamino de Identificar", icon: "scroll", category: "consumibles", control: "counter", quantity: 1, weight: 0, use: "action",
-        tags: ["Pergamino de conjuro", "Común", "Nivel 1"], text: "Lanza Identificar sin gastar un espacio de conjuro. El pergamino se deshace al usarlo.",
+        tags: ["Pergamino de conjuro", "Común", "Nivel 1"], text: "Lanza Identificar sin gastar un slot de conjuro. El pergamino se deshace al usarlo.",
       },
       gear("bolsa-componentes", "Bolsa de componentes", "bag", "Bolsa con compartimentos con los componentes materiales sin coste indicado de tus conjuros.", 2),
       gear("libro-conjuros", "Libro de conjuros", "book", "Contiene los conjuros de mago que conoces. Necesario para prepararlos tras un descanso largo.", 3),
@@ -65,7 +65,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     coins: coins(87, 20, 4),
     items: [
       weapon("estoque", "Estoque", "sword", "1d8 perforante; sutil. Maestría: Vejar.", 2),
-      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: CA 11 + mod. DES.", 10),
+      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: AC 11 + mod. DEX.", 10),
       gear("laud", "Laúd", "instrument", "Instrumento musical. Sirve como canalizador para tus conjuros de bardo.", 2),
       healingPotion(2),
       gem("perla", "Perla", 2, "Perla de río, unas 100 po cada una."),
@@ -75,8 +75,8 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     coins: coins(55, 10, 30),
     items: [
       weapon("maza", "Maza", "axe", "1d6 contundente. Maestría: Socavar.", 4),
-      armor("cota-escamas", "Cota de escamas", "armor", "Armadura intermedia: CA 14 + mod. DES (máx. 2). Desventaja en Sigilo.", 45),
-      { ...armor("escudo", "Escudo", "shield", "+2 a la CA mientras lo empuñas.", 6), tags: ["Escudo"] },
+      armor("cota-escamas", "Cota de escamas", "armor", "Armadura intermedia: AC 14 + mod. DEX (máx. 2). Desventaja en Sigilo.", 45),
+      { ...armor("escudo", "Escudo", "shield", "+2 a la AC mientras lo empuñas.", 6), tags: ["Escudo"] },
       gear("simbolo-sagrado", "Símbolo sagrado", "holy", "Amuleto con el emblema de tu dios. Sirve como canalizador divino.", 1),
       healingPotion(3),
     ],
@@ -85,8 +85,8 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     coins: coins(30, 15, 9),
     items: [
       weapon("hoz", "Hoz", "dagger", "1d4 cortante; ligera. Maestría: Mellar.", 2),
-      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: CA 11 + mod. DES.", 10),
-      { ...armor("escudo-madera", "Escudo de madera", "shield", "+2 a la CA mientras lo empuñas.", 6), tags: ["Escudo"] },
+      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: AC 11 + mod. DEX.", 10),
+      { ...armor("escudo-madera", "Escudo de madera", "shield", "+2 a la AC mientras lo empuñas.", 6), tags: ["Escudo"] },
       gear("rama-tejo", "Rama de tejo", "staff", "Canalizador druídico.", 1),
       { ...gear("bayas", "Bayas del bosque", "gem", "Bayas frescas. Una ración de comida.", 0), category: "consumibles", control: "counter", quantity: 6 },
     ],
@@ -96,7 +96,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     items: [
       weapon("espada-larga", "Espada larga", "sword", "1d8 cortante, versátil (1d10). Maestría: Hender.", 3),
       weapon("arco-largo", "Arco largo", "bow", "1d8 perforante; munición (150/600 ft), pesado, a dos manos. Maestría: Lentificar.", 2),
-      armor("cota-mallas", "Cota de mallas", "armor", "Armadura pesada: CA 16. FUE 13 mínima. Desventaja en Sigilo.", 55),
+      armor("cota-mallas", "Cota de mallas", "armor", "Armadura pesada: AC 16. STR 13 mínima. Desventaja en Sigilo.", 55),
       { ...gear("flechas", "Flechas", "bow", "Munición para el arco largo.", 0.05), category: "consumibles", control: "counter", quantity: 20 },
       healingPotion(2),
     ],
@@ -114,8 +114,8 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     coins: coins(95, 0, 0),
     items: [
       weapon("espada-larga", "Espada larga", "sword", "1d8 cortante, versátil (1d10). Maestría: Socavar.", 3),
-      armor("cota-mallas", "Cota de mallas", "armor", "Armadura pesada: CA 16. Desventaja en Sigilo.", 55),
-      { ...armor("escudo", "Escudo", "shield", "+2 a la CA mientras lo empuñas.", 6), tags: ["Escudo"] },
+      armor("cota-mallas", "Cota de mallas", "armor", "Armadura pesada: AC 16. Desventaja en Sigilo.", 55),
+      { ...armor("escudo", "Escudo", "shield", "+2 a la AC mientras lo empuñas.", 6), tags: ["Escudo"] },
       gear("simbolo-sagrado", "Símbolo sagrado", "holy", "Emblema grabado en el escudo. Sirve como canalizador divino.", 0),
       {
         id: "amuleto-salud", name: "Amuleto de salud", icon: "amulet", category: "equipo", control: "toggle", equipped: false, attunement: true, attuned: false, weight: 1,
@@ -128,7 +128,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     items: [
       weapon("arco-largo", "Arco largo", "bow", "1d8 perforante; munición (150/600 ft). Maestría: Lentificar.", 2),
       weapon("espadas-cortas", "Espadas cortas (×2)", "sword", "1d6 perforante; sutil, ligera. Maestría: Vejar.", 4),
-      armor("cuero-tachonado", "Cuero tachonado", "armor", "Armadura ligera: CA 12 + mod. DES.", 13),
+      armor("cuero-tachonado", "Cuero tachonado", "armor", "Armadura ligera: AC 12 + mod. DEX.", 13),
       { ...gear("flechas", "Flechas", "bow", "Munición para el arco largo.", 0.05), category: "consumibles", control: "counter", quantity: 20 },
       healingPotion(1),
     ],
@@ -138,7 +138,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     items: [
       weapon("estoque", "Estoque", "sword", "1d8 perforante; sutil. Maestría: Vejar.", 2),
       weapon("arco-corto", "Arco corto", "bow", "1d6 perforante; munición (80/320 ft). Maestría: Vejar.", 2),
-      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: CA 11 + mod. DES.", 10),
+      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: AC 11 + mod. DEX.", 10),
       gear("herramientas-ladron", "Herramientas de ladrón", "tool", "Ganzúas y limas: añade tu competencia a las pruebas para abrir cerraduras y desactivar trampas.", 1),
       gem("anillo-sello", "Anillo de sello robado", 1, "Lleva el emblema de una casa noble. Peligroso de vender."),
     ],
@@ -159,7 +159,7 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
     coins: coins(33, 7, 11),
     items: [
       weapon("daga", "Daga", "dagger", "1d4 perforante; sutil, ligera, arrojadiza (20/60 ft).", 1),
-      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: CA 11 + mod. DES.", 10),
+      armor("armadura-cuero", "Armadura de cuero", "armor", "Armadura ligera: AC 11 + mod. DEX.", 10),
       gear("libro-sombras", "Libro de las sombras", "book", "Tu grimorio del Pacto del Libro.", 3),
       healingPotion(1),
     ],
