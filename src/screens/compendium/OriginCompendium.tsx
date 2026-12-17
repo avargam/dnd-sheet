@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { RichText } from "../../components/RichText";
+import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
-import { FEATS, FEAT_CATEGORIES, type FeatCategory } from "../../data/feats";
+import { FEATS, FEAT_CATEGORIES, featKey, type Feat, type FeatCategory, type FeatEn } from "../../data/feats";
+import { useFeatsEn } from "../../lib/useFeatsEn";
 import { BACKGROUNDS, SPECIES, SPECIES_INFO, featText } from "../../data/origins";
 
 type Kind = "trasfondos" | "especies" | "dotes";
@@ -12,11 +14,13 @@ const KINDS: { id: Kind; label: string }[] = [
 /** Compendio de orígenes 2024: trasfondos, especies con sus rasgos y todas las dotes. Solo lectura. */
 export function OriginCompendium() {
   const [kind, setKind] = useState<Kind>("trasfondos");
+  const { lang, setLang, en } = useFeatsEn();
   return (
     <>
       <div className="chips-scroll" role="group" aria-label="Orígenes">
         {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
       </div>
+      {kind !== "especies" && <LangToggle lang={lang} setLang={setLang} label="Idioma de las dotes" />}
       <div className="origin-list">
         {kind === "trasfondos" && BACKGROUNDS.map((b) => (
           <Tile key={b.name} className="traits-tile">
@@ -27,7 +31,7 @@ export function OriginCompendium() {
               <dt className="label">Herramienta</dt><dd>{b.tool}</dd>
               <dt className="label">Dote</dt><dd>{b.feat}</dd>
             </dl>
-            <RichText text={featText(b.feat) ?? ""} className="feature-text" />
+            <div style={{ display: "contents" }} lang={en ? "en" : undefined}><RichText text={en?.[featKey(b.feat) ?? ""]?.text ?? featText(b.feat) ?? ""} className="feature-text" /></div>
           </Tile>
         ))}
         {kind === "especies" && SPECIES.map((name) => {
@@ -40,7 +44,7 @@ export function OriginCompendium() {
             </Tile>
           );
         })}
-        {kind === "dotes" && <FeatList />}
+        {kind === "dotes" && <FeatList en={en} loading={lang === "en" && !en} />}
       </div>
     </>
   );
@@ -49,13 +53,31 @@ export function OriginCompendium() {
 /** Búsqueda sin tildes ni mayúsculas. */
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Dotes por categoría, con buscador por nombre o texto. */
-function FeatList() {
+/** Una dote: nombre, requisito y texto (resumen en español o el original en inglés). */
+function FeatTile({ f, en, showCat }: { f: Feat; en?: Record<string, FeatEn>; showCat: boolean }) {
+  const orig = en?.[f.name];
+  const meta = orig
+    ? [orig.category]
+    : [showCat && FEAT_CATEGORIES.find((c) => c.id === f.category)!.label, f.prereq && `Requisito: ${f.prereq}`, f.repeatable && "Repetible"];
+  const line = meta.filter(Boolean).join(" · ");
+  return (
+    <Tile className="traits-tile">
+      <b className="origin-name">{orig?.name ?? f.name}</b>
+      {orig && <span className="hint">{f.name}</span>}
+      {line && <span className="hint">{line}</span>}
+      <div style={{ display: "contents" }} lang={orig ? "en" : undefined}><RichText text={orig?.text ?? f.text} className="feature-text" /></div>
+    </Tile>
+  );
+}
+
+/** Dotes por categoría, con buscador por nombre o texto (en español y, si está cargado, en inglés). */
+function FeatList({ en, loading }: { en?: Record<string, FeatEn>; loading: boolean }) {
   const [cat, setCat] = useState<FeatCategory>("origen");
   const [q, setQ] = useState("");
   const query = norm(q.trim());
   // Al buscar se busca en todas las categorías.
-  const list = FEATS.filter((f) => (query ? norm(`${f.name} ${f.prereq ?? ""} ${f.text}`).includes(query) : f.category === cat));
+  const haystack = (f: Feat) => `${f.name} ${f.prereq ?? ""} ${f.text} ${en?.[f.name]?.name ?? ""} ${en?.[f.name]?.text ?? ""}`;
+  const list = FEATS.filter((f) => (query ? norm(haystack(f)).includes(query) : f.category === cat));
   const info = FEAT_CATEGORIES.find((c) => c.id === cat)!;
   return (
     <>
@@ -71,18 +93,9 @@ function FeatList() {
           <span className="hint">{info.hint}</span>
         </>
       )}
+      {loading && <span className="hint">Cargando el texto en inglés…</span>}
       {list.length === 0 && <p className="hint" style={{ textAlign: "center" }}>Ninguna dote coincide con «{q}».</p>}
-      {list.map((f) => (
-        <Tile key={f.name} className="traits-tile">
-          <b className="origin-name">{f.name}</b>
-          {(f.prereq || f.repeatable || query) && (
-            <span className="hint">
-              {[query && FEAT_CATEGORIES.find((c) => c.id === f.category)!.label, f.prereq && `Requisito: ${f.prereq}`, f.repeatable && "Repetible"].filter(Boolean).join(" · ")}
-            </span>
-          )}
-          <RichText text={f.text} className="feature-text" />
-        </Tile>
-      ))}
+      {list.map((f) => <FeatTile key={f.name} f={f} en={en} showCat={!!query} />)}
     </>
   );
 }

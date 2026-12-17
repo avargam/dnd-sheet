@@ -13,6 +13,14 @@ export interface Feat {
   text: string;
 }
 
+/** Texto original en inglés de una dote (data/featsEn.ts, por el nombre en español). */
+export interface FeatEn {
+  name: string;
+  /** Línea de categoría y requisito, como en el libro: «General Feat (Prerequisite: Level 4+)». */
+  category: string;
+  text: string;
+}
+
 export const FEAT_CATEGORIES: { id: FeatCategory; label: string; hint: string }[] = [
   { id: "origen", label: "De origen", hint: "Las da el trasfondo (y el humano Versátil). También se pueden elegir en lugar de una Mejora de característica." },
   { id: "general", label: "Generales", hint: "Desde nivel 4, en lugar de una Mejora de característica. La mayoría suma +1 a una característica (máximo 20)." },
@@ -112,5 +120,8 @@ export const FEATS: Feat[] = [
 export const ORIGIN_FEAT_NAMES = FEATS.filter((f) => f.category === "origen").map((f) => f.name);
 
 const byName = new Map(FEATS.map((f) => [f.name, f]));
+/** Clave del texto en inglés: el nombre en español sin la lista de «Iniciado en la magia (Mago)». */
+export const featKey = (name: string) => featOf(name)?.name;
+
 /** Dote por nombre. «Iniciado en la magia (Mago)» usa la de «Iniciado en la magia»; «Arquería» encuentra «Arquería» del estilo. */
 export const featOf = (name: string) => byName.get(name) ?? byName.get(name.replace(/\s*\(.*\)$/, ""));
