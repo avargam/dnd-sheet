@@ -41,7 +41,7 @@
 - [x] Completar el modelo de objetos: armas (daño, propiedades, maestría, competencia) y armaduras (AC, tipo), con ataques en la hoja y AC sugerida en el editor.
 - [x] Agregar, editar y quitar objetos desde la app, incluidos objetos personalizados.
 - [x] Compendio de objetos (equipo y objetos mágicos del SRD 5.2), desde donde se agregan al inventario.
-- [ ] Resúmenes en español de los objetos mágicos (hoy llevan nombre y datos en español y la descripción original en inglés).
+- [x] Resúmenes en español de los 240 objetos mágicos (traducción propia), con el original en inglés en el compendio (ES/EN). Los que se agregan al inventario llevan el resumen en español.
 
 ## 4. Reglas
 - [x] Categorías, detalle, más reglas (agarrar, empujar, estados…) con cálculo sobre los stats.

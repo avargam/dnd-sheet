@@ -102,7 +102,7 @@ export interface SrdMagicVariant {
   weight?: number;
 }
 
-/** Objeto mágico del SRD 5.2 (data/magicItemsSrd.ts, generado, se carga aparte): datos en español y texto en inglés. */
+/** Objeto mágico del SRD 5.2 (data/magicItemsSrd.ts, generado, se carga aparte): datos y resumen en español. */
 export interface SrdMagicItem {
   key: string;
   name: string;
@@ -118,6 +118,6 @@ export interface SrdMagicItem {
   armor?: string;
   weight?: number;
   variants?: SrdMagicVariant[];
-  /** Descripción original en inglés (Markdown simple, como los conjuros). */
+  /** Resumen en español (traducción propia, Markdown simple). El original en inglés está en data/magicItemsEn.ts. */
   text: string;
 }

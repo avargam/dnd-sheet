@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SRD_GEAR } from "../data/itemsSrd";
+import { MAGIC_ITEMS_EN } from "../data/magicItemsEn";
 import { SRD_MAGIC_ITEMS } from "../data/magicItemsSrd";
 import { GEAR_BY_KEY, itemFromGear, itemFromMagic, magicItemName } from "./itemCompendium";
 
@@ -12,6 +13,15 @@ describe("compendio de objetos", () => {
     for (const g of SRD_GEAR) expect(g.name && g.text, g.key).toBeTruthy();
     expect(GEAR_BY_KEY.shield.armor).toEqual({ kind: "shield", ac: 2 });
     expect(GEAR_BY_KEY.rapier.weapon).toMatchObject({ dice: "1d8", damageType: "perforante", finesse: true, mastery: "Vejar" });
+  });
+
+  it("objetos mágicos: resumen en español de todos y el original en inglés por clave", () => {
+    for (const m of SRD_MAGIC_ITEMS) {
+      expect(MAGIC_ITEMS_EN[m.key], m.key).toBeTruthy();
+      expect(m.text, m.key).not.toBe(MAGIC_ITEMS_EN[m.key]);
+    }
+    expect(Object.keys(MAGIC_ITEMS_EN)).toHaveLength(SRD_MAGIC_ITEMS.length);
+    expect(magic("Bag of Holding").text).toMatch(/500 lb/);
   });
 
   it("objetos mágicos: variantes agrupadas y sus armas o armaduras existen en el equipo", () => {
@@ -31,7 +41,8 @@ describe("compendio de objetos", () => {
     const w = magic("Weapon +1, +2, or +3");
     const v = w.variants!.find((x) => x.key === "longsword-plus-2")!;
     expect(magicItemName(w, v)).toBe("Espada larga +2");
-    expect(itemFromMagic(w, v)).toMatchObject({ name: "Espada larga +2", bonus: 2, control: "toggle", weapon: { dice: "1d8" }, textLang: "en" });
+    expect(itemFromMagic(w, v)).toMatchObject({ name: "Espada larga +2", bonus: 2, control: "toggle", weapon: { dice: "1d8" } });
+    expect(itemFromMagic(w, v).textLang).toBeUndefined(); // resumen en español
     const belt = magic("Belt of Giant Strength");
     expect(magicItemName(belt, belt.variants!.find((x) => x.key.endsWith("hill")))).toBe("Cinturón de fuerza de gigante (Gigante de las colinas)");
     const wand = itemFromMagic(magic("Wand of Magic Missiles"));

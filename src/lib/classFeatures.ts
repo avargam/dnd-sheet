@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Character, ClassId } from "../types/character";
 import type { ClassFeature, ClassFeatureEn } from "../types/features";
-import { LANG_KEY, type SpellLang } from "./useSpellLang";
+import { useLangPref } from "./useSpellLang";
 
 /** Subclases cuyos rasgos están en el SRD (una por clase). */
 export const SRD_SUBCLASS: Record<ClassId, string> = {
@@ -22,16 +22,10 @@ const loadEn = () => import("../data/classFeaturesEn").then((m) => (en = m.CLASS
  */
 export function useClassFeatures() {
   const [features, setFeatures] = useState(es);
-  const [lang, setLangState] = useState<SpellLang>(() => {
-    try { return localStorage.getItem(LANG_KEY) === "en" ? "en" : "es"; } catch { return "es"; }
-  });
+  const { lang, setLang } = useLangPref();
   const [enText, setEnText] = useState(en);
   useEffect(() => { if (!features) loadEs().then(setFeatures, () => setFeatures([])); }, [features]);
   useEffect(() => { if (lang === "en" && !enText) loadEn().then(setEnText, () => setEnText(null)); }, [lang, enText]);
-  const setLang = (l: SpellLang) => {
-    setLangState(l);
-    try { localStorage.setItem(LANG_KEY, l); } catch { /* sin storage */ }
-  };
   return { features, lang, setLang, en: lang === "en" ? enText ?? undefined : undefined };
 }
 
