@@ -9,6 +9,7 @@ import { HIT_DIE } from "../lib/resources";
 import { longRest, restPreview, shortRest, spendHitDie, type RestKind } from "../lib/rest";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { useStore } from "../state/store";
+import { lookupSpell } from "../lib/spells";
 
 const TITLES: Record<RestKind, string> = { short: "Descanso corto", long: "Descanso largo" };
 const NOTES: Record<RestKind, string> = {
@@ -66,6 +67,10 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
           </div>
         ))}
       </Tile>
+
+      {kind === "long" && c.concentration && (
+        <span className="hint" role="status">Termina tu concentración en {lookupSpell(c, c.concentration)?.name ?? "el conjuro"}.</span>
+      )}
 
       {rolls.length > 0 && (
         <Tile>

@@ -57,6 +57,8 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 ### Interacciones de la hoja
 - **PG −/+**: tocar cambia 1; mantener pulsado repite y acelera (`lib/useHoldRepeat.ts`).
 - **Salvaciones contra muerte**: el recuadro aparece con 0 PG (3 éxitos / 3 fracasos, marcados a mano) y se reinicia al recuperar PG.
+- **Concentración**: mientras dura, el recuadro de HP recuerda la salvación de CON al recibir daño. Termina al caer a 0 HP y con el descanso largo (el diálogo lo avisa).
+- **Pestañas en teléfono**: Combate · Rasgos · **Clase**. Clase lista los rasgos de clase y de subclase (SRD 5.2) ganados hasta el nivel del personaje, agrupados por nivel, y pliega los de los próximos niveles; tiene ES / EN (resumen propio o el texto original). Si la subclase no es la del SRD, avisa y muestra solo los de la clase. En tablet va debajo de Rasgos. Datos: `src/data/classFeatures.ts` y `classFeaturesEn.ts` (generados por `scripts/srd/gen_features.py`, cargados aparte).
 - **Atributos → habilidades**: sin selección, el panel de habilidades muestra las que tienen competencia. Al tocar un atributo muestra la prueba de característica y todas las habilidades de ese atributo, y resalta su salvación.
   Los bonos se calculan (`skillBonus`): mod. + competencia, doble con pericia (◆) y mitad con Polivalencia del bardo (◐).
 ### Rasgos (aprobado: propuesta «Hoja completa», artboard «Hoja › Rasgos»)
@@ -86,6 +88,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Refs: `ObjetosListaV2`, `ObjetosModalCapa`, `ObjetosModalPocion`, `ObjetosModalVarita`.
 - Arriba, **Compendio** (el mismo de Reglas, en una hoja) y **+ Nuevo** (objeto propio). El detalle termina en **Editar o quitar**, que abre el mismo formulario.
 - Un objeto que se equipa puede llevarse varias veces («Daga ×4», «Jabalina ×8»): una sola fila, y el peso cuenta todas. Con el inventario vacío, **Equipo inicial** ofrece el de la clase y el trasfondo.
+- Un arma, armadura o escudo equipado sin competencia lleva la marca **Sin competencia**, y el detalle explica qué implica (2024: el arma no suma el bonificador; la armadura da desventaja en pruebas d20 de STR o DEX e impide lanzar conjuros; el escudo no da su bono a la AC, y la AC sugerida no lo cuenta).
 - **Recibir o pagar** (en las monedas): se escribe la cantidad. Al pagar se cambian monedas si hace falta (1 po = 10 pp = 100 pc).
 - Armas y armaduras guardan sus datos (daño, propiedades, maestría; AC y tipo). El detalle de un arma muestra tu ataque y daño; el de una armadura, la AC que darías con ella. Los inventarios guardados antes toman esos datos del SRD por nombre.
 - **Ataques** en la hoja: las armas equipadas con su bono de ataque (característica según el arma, competencia según las de la clase, bono mágico) y su daño. La AC de la hoja se sigue editando a mano; el editor ofrece la de la armadura equipada como sugerencia (no cuenta rasgos como Defensa sin armadura).
@@ -94,7 +97,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 ## Reglas (aprobado: buscador + categorías, opción A)
 Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir una regla se ven CD y bonos calculados con los stats del personaje y el botón para marcar la acción. Ref: `ReglasBuscador`.
 ### Compendios (aprobado: artboard «Reglas › Compendio de conjuros»)
-- La pestaña se divide en **Reglas**, **Conjuros**, **Objetos** y **Orígenes**.
+- La pestaña se divide en **Reglas**, **Conjuros**, **Objetos**, **Clases** y **Orígenes**. Clases muestra los rasgos de cada clase por nivel y los de su subclase del SRD, con ES / EN (la misma preferencia de idioma que los conjuros).
 - Conjuros: los 339 del SRD 5.2 más los propios del personaje, con búsqueda (nombre y texto) y filtros por clase (la del personaje por defecto), nivel, ritual y concentración. La ficha permite aprender un truco, añadir al libro del mago o preparar. En tablet, lista y ficha lado a lado.
 - Idioma: botones **ES / EN** junto al buscador (se recuerda). En inglés se ve el texto original del SRD (`src/data/spellsEn.ts`, generado, cargado aparte la primera vez); el buscador encuentra en ambos idiomas. Los conjuros propios y los que no son del SRD se ven en español.
 - La ficha muestra la **escena 3D del área** (la misma de las tarjetas) cuando el conjuro tiene área.

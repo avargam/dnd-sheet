@@ -1,5 +1,5 @@
 import type { AbilityKey, Character } from "../types/character";
-import type { Item, WeaponStats } from "../types/items";
+import type { ArmorStats, Item, WeaponStats } from "../types/items";
 import { abilityMod, fmt, proficiencyBonus } from "./calc";
 
 /** Un ataque con arma tal como se muestra en la hoja. */
@@ -30,6 +30,26 @@ export function weaponProficient(c: Character, it: Item, w: WeaponStats): boolea
   if (profs.includes("marciales sutiles o ligeras") && (w.light || w.finesse)) return true;
   const name = it.name.toLowerCase();
   return profs.some((p) => p.length > 3 && name.includes(p));
+}
+
+const ARMOR_TRAINING: Record<ArmorStats["kind"], string> = { light: "ligeras", medium: "medias", heavy: "pesadas", shield: "escudos" };
+
+/** Entrenamiento con una armadura o un escudo según las competencias del personaje («Ligeras», «Medias», «Pesadas», «Escudos»). */
+export const armorProficient = (c: Character, a: ArmorStats) =>
+  c.proficiencies.armor.some((p) => p.toLowerCase() === ARMOR_TRAINING[a.kind]);
+
+/**
+ * Qué pasa por llevar equipado un objeto sin competencia (2024), o null si no hay problema.
+ * Arma: no sumas el bonificador de competencia. Armadura: desventaja en pruebas d20 de STR o DEX y no puedes lanzar conjuros.
+ * Escudo: no da su bono a la AC.
+ */
+export function untrainedNote(c: Character, it: Item): string | null {
+  if (it.weapon && !weaponProficient(c, it, it.weapon)) return "Sin competencia con esta arma: el ataque no suma tu bonificador de competencia.";
+  if (it.armor && !armorProficient(c, it.armor))
+    return it.armor.kind === "shield"
+      ? "Sin entrenamiento con escudos: no te da su bono a la AC."
+      : "Sin entrenamiento con esta armadura: desventaja en las pruebas d20 de STR o DEX, y no puedes lanzar conjuros.";
+  return null;
 }
 
 /**
@@ -81,7 +101,8 @@ export function armorClassFromItems(c: Character): number | null {
   if (!worn.length) return null;
   const dex = abilityMod(c.abilities.DEX);
   const body = worn.find((it) => it.armor!.kind !== "shield");
-  const shields = worn.filter((it) => it.armor!.kind === "shield").slice(0, 1);
+  // Un escudo sin entrenamiento no da su bono (2024).
+  const shields = worn.filter((it) => it.armor!.kind === "shield" && armorProficient(c, it.armor!)).slice(0, 1);
   let ac = 10 + dex;
   if (body) {
     const a = body.armor!;

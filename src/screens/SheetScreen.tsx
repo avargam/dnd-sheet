@@ -7,6 +7,7 @@ import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { DeathSaves } from "./DeathSaves";
 import { TraitsPanel } from "./TraitsPanel";
+import { ClassFeaturesPanel } from "./ClassFeatures";
 import { RestDialog } from "./RestDialog";
 import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
@@ -14,6 +15,7 @@ import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp } from "../lib/hp";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { attacks } from "../lib/attacks";
+import { lookupSpell } from "../lib/spells";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -27,10 +29,11 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const [selected, setSelected] = useState<AbilityKey | null>(null);
   const wide = useMediaQuery(WIDE);
   const [resting, setResting] = useState<RestKind | null>(null);
-  // En teléfono, la hoja se divide en dos pestañas; en tablet cabe todo y los rasgos van al final.
-  const [view, setView] = useState<"combate" | "rasgos">("combate");
+  // En teléfono, la hoja se divide en tres pestañas; en tablet cabe todo y los rasgos van al final.
+  const [view, setView] = useState<"combate" | "rasgos" | "clase">("combate");
   const showCombat = wide || view === "combate";
   const showTraits = wide || view === "rasgos";
+  const showClass = wide || view === "clase";
   const hp = (d: number) => update((x) => changeHp(x, d));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
@@ -65,9 +68,9 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       </header>
 
       {!wide && (
-        <div className="seg-tabs" role="tablist" aria-label="Secciones de la hoja">
-          {(["combate", "rasgos"] as const).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>{v === "combate" ? "Combate" : "Rasgos"}</button>
+        <div className="seg-tabs three" role="tablist" aria-label="Secciones de la hoja">
+          {(["combate", "rasgos", "clase"] as const).map((v) => (
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>{{ combate: "Combate", rasgos: "Rasgos", clase: "Clase" }[v]}</button>
           ))}
         </div>
       )}
@@ -85,6 +88,11 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
             <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 HP (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 HP (mantén pulsado para seguir)">+</button></span>
           </div>
           <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
+          {c.concentration && (
+            <span className="hint conc-hint">
+              Concentrado en <b>{lookupSpell(c, c.concentration)?.name ?? "un conjuro"}</b>. Si recibes daño: salvación de CON, DC 10 o la mitad del daño (máx. 30). A 0 HP se pierde.
+            </span>
+          )}
         </Tile>
         {c.hp.current === 0 && <div className="sg-death"><DeathSaves c={c} /></div>}
         </div>
@@ -142,6 +150,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       </div>
       </>}
       {showTraits && <TraitsPanel c={c} />}
+      {showClass && <ClassFeaturesPanel c={c} />}
       {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
     </div>
   );

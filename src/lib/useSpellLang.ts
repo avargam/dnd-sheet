@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import type { SpellEn } from "../types/spells";
 
 export type SpellLang = "es" | "en";
-const KEY = "dnd-sheet:spell-lang";
+/** Preferencia de idioma de los compendios (conjuros y rasgos de clase). */
+export const LANG_KEY = "dnd-sheet:spell-lang";
+const KEY = LANG_KEY;
 
 // El texto en inglés (~300 kB) se carga aparte la primera vez que se elige y queda en memoria.
 let cache: Record<string, SpellEn> | null = null;
