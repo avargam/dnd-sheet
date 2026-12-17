@@ -4,3 +4,6 @@ dist
 *.local
 .env
 __pycache__/
+
+# Manuales de referencia (material con copyright, no se versiona)
+docs/*.pdf
