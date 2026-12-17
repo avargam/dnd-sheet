@@ -13,6 +13,8 @@ import { fileName } from "./CharactersSheet";
 import { saveJson } from "../../lib/native";
 import { OriginEditor } from "./OriginEditor";
 import { CLASS_PROFICIENCIES } from "../../data/origins";
+import { DEFAULT_START, addStartingGear, classOptions, type StartChoice } from "../../lib/startingEquipment";
+import { StartingGearPicker } from "../StartingGear";
 
 type Training = "none" | "proficient" | "expertise";
 const TRAINING: { id: Training; glyph: string; label: string }[] = [
@@ -69,6 +71,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   // En un personaje nuevo, los atributos (matriz estándar), los HP y la AC siguen a la clase hasta que se tocan a mano.
   const [auto, setAuto] = useState({ abilities: isNew, hp: isNew, ac: isNew });
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Personaje nuevo: equipo inicial de clase y trasfondo (se agrega al crear).
+  const [start, setStart] = useState<StartChoice>(DEFAULT_START);
   const [tried, setTried] = useState(false);
   const error = editError(d);
   const nameInput = useRef<HTMLInputElement>(null);
@@ -96,6 +100,12 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       spells: { known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
       ...(auto.abilities ? { abilities: standardAbilities(classId) } : {}),
     });
+    // Equipo inicial: si se eligió solo oro, sigue siendo solo oro; si no, la opción A de la nueva clase.
+    setStart((x) => {
+      if (x.classOption == null) return x;
+      const goldOnly = !classOptions(d.classId)[x.classOption]?.items.length;
+      return { ...x, classOption: goldOnly ? classOptions(classId).length - 1 : 0 };
+    });
     onClassChange(classId);
   };
   const training = (n: SkillName): Training => {
@@ -114,7 +124,13 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const save = () => {
     setTried(true);
     if (error) nameInput.current?.focus();
-    else onSave(applyEdit(initial, d));
+    else if (!isNew) onSave(applyEdit(initial, d));
+    else {
+      const withGear = { ...d, inventory: addStartingGear(d.inventory, d.classId, d.background, start) };
+      // Si la AC sigue la automática, pasa a la de la armadura y el escudo del equipo inicial.
+      const gearAc = auto.ac ? armorClassFromItems(withGear) : null;
+      onSave(applyEdit(initial, gearAc != null ? { ...withGear, armorClass: gearAc } : withGear));
+    }
   };
 
   const caster = canCast(d);
@@ -248,6 +264,14 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
               </div>
             </div>
           ))}
+        </Tile>
+      )}
+
+      {isNew && (
+        <Tile>
+          <Label>Equipo inicial</Label>
+          <StartingGearPicker classId={d.classId} background={d.background} value={start} onChange={setStart} />
+          <span className="hint">Se agrega a Objetos al crear el personaje, con las armas y la armadura equipadas.</span>
         </Tile>
       )}
 

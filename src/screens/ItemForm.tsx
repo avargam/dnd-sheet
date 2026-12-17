@@ -66,7 +66,7 @@ export function ItemForm({ initial, onClose }: { initial?: Item; onClose: () => 
   const setControl = (control: ItemControl) =>
     set({
       control,
-      quantity: control === "counter" ? it.quantity ?? 1 : it.quantity,
+      quantity: control === "counter" ? it.quantity ?? 1 : it.quantity || undefined,
       charges: control === "charges" ? it.charges ?? { current: 3, max: 3, reset: "long" } : it.charges,
     });
 
@@ -80,7 +80,8 @@ export function ItemForm({ initial, onClose }: { initial?: Item; onClose: () => 
       text: it.text.trim(),
       weight: decimal(weightText),
       weapon,
-      quantity: it.control === "counter" ? it.quantity ?? 0 : undefined,
+      // Los consumibles cuentan desde 0; el resto solo guarda la cantidad si lleva varios («Jabalina ×8»).
+      quantity: it.control === "counter" ? it.quantity ?? 0 : it.control !== "charges" && (it.quantity ?? 1) > 1 ? it.quantity : undefined,
       charges: it.control === "charges" && it.charges ? { ...it.charges, current: Math.min(it.charges.current, it.charges.max), recharge: it.charges.recharge?.trim() || undefined } : undefined,
       equipped: it.control === "toggle" ? !!it.equipped : undefined,
       attuned: it.attunement ? it.attuned : undefined,
@@ -132,6 +133,9 @@ export function ItemForm({ initial, onClose }: { initial?: Item; onClose: () => 
       <Chips label="Control en la lista" options={CONTROLS} value={it.control} onPick={setControl} />
       {it.control === "counter" && (
         <div className="edit-row"><span className="label">Cantidad</span><Stepper value={it.quantity ?? 0} label="cantidad" onStep={(d) => set({ quantity: Math.max(0, (it.quantity ?? 0) + d) })} /></div>
+      )}
+      {(it.control === "toggle" || it.control === "none") && (
+        <div className="edit-row"><span className="label">Cuántos llevas</span><Stepper value={it.quantity ?? 1} min={1} label="cuántos llevas" onStep={(d) => set({ quantity: Math.max(1, (it.quantity ?? 1) + d) })} /></div>
       )}
       {it.control === "charges" && it.charges && (
         <>

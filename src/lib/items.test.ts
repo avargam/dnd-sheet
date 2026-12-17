@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyItemUse, attunedCount, canAttune, carryingCapacity, rechargeItems, rollRecharges, spendOne, totalWeight } from "./items";
+import { applyItemUse, attunedCount, canAttune, carryingCapacity, payCoins, receiveCoins, rechargeItems, rollRecharges, spendOne, totalWeight } from "./items";
 import type { Item } from "../types/items";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 
@@ -54,5 +54,24 @@ describe("recarga de objetos al descansar", () => {
   it("pide la tirada solo de los objetos con dados que no están llenos", () => {
     expect(rollRecharges(inv, "long").map((x) => x.id)).toEqual(["v"]);
     expect(rollRecharges(inv, "short")).toEqual([]);
+  });
+});
+
+describe("monedas y cantidades", () => {
+  it("pagar con cambio de monedas", () => {
+    expect(payCoins({ po: 10, pp: 5, pc: 5 }, { po: 2, pp: 1, pc: 0 })).toEqual({ po: 8, pp: 4, pc: 5 });
+    expect(payCoins({ po: 1, pp: 0, pc: 0 }, { po: 0, pp: 0, pc: 5 })).toEqual({ po: 0, pp: 9, pc: 5 });
+    expect(payCoins({ po: 0, pp: 3, pc: 75 }, { po: 1, pp: 0, pc: 0 })).toEqual({ po: 0, pp: 0, pc: 5 });
+    expect(payCoins({ po: 0, pp: 15, pc: 0 }, { po: 1, pp: 0, pc: 0 })).toEqual({ po: 0, pp: 5, pc: 0 });
+    expect(payCoins({ po: 0, pp: 0, pc: 50 }, { po: 0, pp: 2, pc: 0 })).toEqual({ po: 0, pp: 0, pc: 30 });
+    expect(payCoins({ po: 1, pp: 0, pc: 0 }, { po: 1, pp: 0, pc: 1 })).toBeNull();
+    expect(receiveCoins({ po: 1, pp: 2, pc: 3 }, { po: 10, pp: 0, pc: 1 })).toEqual({ po: 11, pp: 2, pc: 4 });
+  });
+
+  it("el peso cuenta los objetos que se llevan varios («Jabalina ×8»)", () => {
+    const jav: Item = { id: "j", name: "Jabalina", icon: "sword", category: "equipo", control: "toggle", text: "", weight: 2, quantity: 8 };
+    const inv = { coins: { po: 0, pp: 0, pc: 0 }, items: [jav] };
+    expect(totalWeight(inv)).toBe(16);
+    expect(totalWeight({ ...inv, items: [{ ...jav, quantity: undefined }] })).toBe(2);
   });
 });

@@ -59,6 +59,7 @@ function Shell() {
 
   return (
     <div className="app">
+      <StorageWarning />
       <Parchment key={tab} flourish={CLASSES[active.classId].flourish}>
         {tab === "hoja" && <SheetScreen onCharacters={() => setPicker(true)} />}
         {tab === "conjuros" && (active.classId === "monje" ? <FocusScreen /> : <SpellsScreen />)}
@@ -77,4 +78,18 @@ function Shell() {
     </div>
   );
 }
+/** Aviso si lo guardado no se pudo leer entero o si no se pudo guardar (sin espacio o sin acceso). */
+function StorageWarning() {
+  const { storageIssue: { unreadable, saveFailed }, dismissStorageIssue } = useStore();
+  if (!unreadable && !saveFailed) return null;
+  return (
+    <div className="storage-warning" role="alert">
+      {saveFailed
+        ? <span>No se pudieron guardar los cambios en este dispositivo. Exporta tus personajes para no perderlos.</span>
+        : <span>Parte de lo guardado no se pudo leer y se dejó fuera. Quedó una copia intacta en este dispositivo.</span>}
+      {!saveFailed && <button className="text-btn" onClick={dismissStorageIssue}>Entendido</button>}
+    </div>
+  );
+}
+
 export default function App() { return <StoreProvider><Shell /></StoreProvider>; }

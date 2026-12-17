@@ -1,10 +1,9 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Character } from "../types/character";
-import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
-import { migrateCharacter } from "./migrate";
+import { browserStorage, loadActive, loadCharacters, saveActive, saveCharacters } from "./persist";
 
-const KEY = "dnd-sheet:v1";
-const ACTIVE_KEY = "dnd-sheet:active";
+/** Problemas con lo guardado: personajes que no se pudieron leer y si el último guardado falló. */
+export interface StorageIssue { unreadable: number; saveFailed: boolean }
 
 interface Store {
   characters: Character[];
@@ -19,22 +18,23 @@ interface Store {
   replace: (c: Character) => void;
   /** Borra un personaje. Siempre queda al menos uno. */
   remove: (id: string) => void;
+  storageIssue: StorageIssue;
+  /** Oculta el aviso de personajes ilegibles (el de guardado vuelve si falla otra vez). */
+  dismissStorageIssue: () => void;
 }
 const Ctx = createContext<Store | null>(null);
 
-const load = <T,>(key: string, fallback: T, parse: (raw: string) => T): T => {
-  try { const raw = localStorage.getItem(key); if (raw) return parse(raw); } catch { /* sin storage o dato dañado */ }
-  return fallback;
-};
-
-/** Estado con persistencia en localStorage. Sustituir por lo que haga falta (IndexedDB, backend…). */
+/** Estado con persistencia en localStorage (ver persist.ts). Sustituir por lo que haga falta (IndexedDB, backend…). */
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [characters, setCharacters] = useState<Character[]>(() =>
-    load(KEY, SAMPLE_CHARACTERS.map(migrateCharacter), (raw) => (JSON.parse(raw) as Character[]).map(migrateCharacter)),
-  );
-  const [activeId, setActiveId] = useState(() => load(ACTIVE_KEY, characters[0].id, (raw) => raw));
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(characters)); } catch { /* ignorar */ } }, [characters]);
-  useEffect(() => { try { localStorage.setItem(ACTIVE_KEY, activeId); } catch { /* ignorar */ } }, [activeId]);
+  const [loaded] = useState(() => loadCharacters(browserStorage()));
+  const [characters, setCharacters] = useState<Character[]>(loaded.characters);
+  const [activeId, setActiveId] = useState(() => loadActive(browserStorage(), loaded.characters));
+  const [issue, setIssue] = useState<StorageIssue>({ unreadable: loaded.unreadable, saveFailed: false });
+  useEffect(() => {
+    const ok = saveCharacters(browserStorage(), characters);
+    setIssue((x) => (x.saveFailed === !ok ? x : { ...x, saveFailed: !ok }));
+  }, [characters]);
+  useEffect(() => saveActive(browserStorage(), activeId), [activeId]);
 
   const active = characters.find((c) => c.id === activeId) ?? characters[0];
   const update = (patch: (c: Character) => Character) => setCharacters((cs) => cs.map((c) => (c.id === active.id ? patch(c) : c)));
@@ -50,6 +50,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCharacters(rest);
     if (id === active.id) setActiveId(rest[0].id);
   };
-  return <Ctx.Provider value={{ characters, activeId, active, setActive: setActiveId, update, add, replace, remove }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{
+    characters, activeId, active, setActive: setActiveId, update, add, replace, remove,
+    storageIssue: issue, dismissStorageIssue: () => setIssue((x) => ({ ...x, unreadable: 0 })),
+  }}>{children}</Ctx.Provider>;
 }
 export const useStore = () => { const v = useContext(Ctx); if (!v) throw new Error("StoreProvider falta"); return v; };
