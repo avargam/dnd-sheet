@@ -302,3 +302,22 @@ export const PHB_SPELL_CLASSES: Record<string, ClassId[]> = {
   "palabra-de-poder-fortalecer": ["bardo", "clerigo"],
   "telepatia": ["mago"],
 };
+
+/** Perfiles de las invocaciones del SRD que su texto generado no trae; se añaden al final de su texto (data/spells.ts). */
+export const SRD_STAT_BLOCKS: Record<string, string> = {
+  "insecto-gigante": spirit("Insecto gigante (bestia Grande)", [
+    "AC 11 + nivel del conjuro. HP 30 + 10 por nivel del conjuro.",
+    "Velocidad 40 ft, trepar 40 ft; volar 40 ft (avispa). Visión en la oscuridad 60 ft.",
+    "STR 17, DEX 13, CON 15, INT 4, WIS 14, CHA 3.",
+    "Trepar como una araña: trepa por superficies difíciles, incluso techos, sin pruebas.",
+    "Ataque múltiple: la mitad del nivel del conjuro. Aguijón venenoso: cuerpo a cuerpo, alcance 10 ft, 1d6 + 3 + nivel perforante más 1d4 de veneno. Telaraña (araña): a distancia 60 ft, 1d10 + 3 + nivel contundente y su velocidad pasa a 0 hasta el inicio del siguiente turno del insecto.",
+    "Escupitajo venenoso (ciempiés, acción adicional): una criatura que vea a 10 ft supera una salvación de CON (tu DC) o queda envenenada hasta el inicio del siguiente turno del insecto.",
+  ]),
+  "invocar-dragon": spirit("Espíritu dracónico (dragón Grande)", [
+    "AC 14 + nivel del conjuro. HP 50 + 10 por nivel por encima del 5.",
+    "Velocidad 30 ft, volar 60 ft, nadar 30 ft. Vista ciega 30 ft, visión en la oscuridad 60 ft.",
+    "STR 19, DEX 14, CON 17, INT 10, WIS 14, CHA 14. Resistencia al ácido, frío, fuego, relámpago y veneno; inmune a hechizado, asustado y envenenado.",
+    "Resistencias compartidas: al invocarlo eliges una de sus resistencias y tú también la tienes mientras dure.",
+    "Ataque múltiple: tantos Desgarros como la mitad del nivel del conjuro, y usa Arma de aliento. Desgarro: cuerpo a cuerpo, alcance 10 ft, 1d6 + 4 + nivel perforante. Arma de aliento: cada criatura en un cono de 30 ft salva DEX (tu DC): 2d6 de un tipo al que el espíritu resiste (a tu elección al lanzarlo), la mitad si la supera.",
+  ]),
+};

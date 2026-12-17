@@ -7,6 +7,7 @@ import { CLASSES } from "../../data/classes";
 import { SPELLS, SPELL_CLASSES } from "../../data/spells";
 import { areaWithAlt } from "../../lib/aoe";
 import { canCast } from "../../lib/character";
+import { casting } from "../../lib/resources";
 import { TIME_LABEL, isPrepared, preparedCount, preparedMax, togglePrepared } from "../../lib/spells";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { useSpellLang } from "../../lib/useSpellLang";
@@ -23,7 +24,8 @@ type Level = "todos" | number;
 /** Estado del conjuro para el personaje activo y la acción que se le ofrece en el compendio. */
 function relation(c: Character, s: Spell) {
   const custom = c.customSpells?.some((x) => x.id === s.id);
-  const ofClass = custom || SPELL_CLASSES[s.id]?.includes(c.classId);
+  // Caballero y Embaucador arcanos usan la lista del mago.
+  const ofClass = custom || SPELL_CLASSES[s.id]?.includes(casting(c)?.list ?? c.classId);
   const known = c.spells.known.includes(s.id);
   if (!canCast(c) || !ofClass) return { tag: custom ? "Propio" : undefined };
   if (s.level === 0) return { tag: known ? "Truco conocido" : undefined, action: known ? "Quitar truco" : "+ Truco", toggle: "known" as const };
@@ -47,7 +49,7 @@ export function SpellCompendium() {
   const { active: c, update } = useStore();
   const wide = useMediaQuery(WIDE);
   const [q, setQ] = useState("");
-  const [cls, setCls] = useState<ClassId | "todas">(canCast(c) ? c.classId : "todas");
+  const [cls, setCls] = useState<ClassId | "todas">(casting(c)?.list ?? "todas");
   const [level, setLevel] = useState<Level>("todos");
   const [ritual, setRitual] = useState(false);
   const [noConc, setNoConc] = useState(false);

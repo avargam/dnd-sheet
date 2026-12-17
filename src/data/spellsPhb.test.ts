@@ -58,4 +58,11 @@ describe("conjuros del Manual 2024 fuera del SRD", () => {
     for (const id of ids) expect(SPELLS_BY_ID[id], id).toBeDefined();
     expect(SUBCLASS_SPELLS["Dominio de la Guerra"].levels[9]).toContain("golpe-del-viento-de-acero");
   });
+  it("las invocaciones del SRD llevan el perfil de su criatura, en español y en inglés", async () => {
+    expect(SPELLS_BY_ID["invocar-dragon"].text).toContain("**Espíritu dracónico (dragón Grande)**");
+    expect(SPELLS_BY_ID["insecto-gigante"].text).toContain("Aguijón venenoso");
+    const { SRD_STAT_BLOCKS_EN } = await import("./spellsPhbEn");
+    expect(SRD_STAT_BLOCKS_EN["invocar-dragon"]).toContain("**Shared Resistances.**");
+    for (const id of Object.keys(SRD_STAT_BLOCKS_EN)) expect(SPELLS_EN[id], id).toBeDefined();
+  });
 });

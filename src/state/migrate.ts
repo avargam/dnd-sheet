@@ -58,7 +58,11 @@ export function migrateCharacter(raw: Character): Character {
   const known = savedSpells.known.filter(exists);
   const always = (savedSpells.always ?? []).filter(exists);
   const land = LANDS.includes(savedSpells.land as Land) ? savedSpells.land : undefined;
-  const spells = { known, prepared: savedSpells.prepared.filter((id) => known.includes(id)), ...(always.length ? { always } : {}), ...(land ? { land } : {}) };
+  const picks = savedSpells.picks && Object.fromEntries(Object.entries(savedSpells.picks).map(([k, ids]) => [k, ids.filter(exists)]));
+  const spells = {
+    known, prepared: savedSpells.prepared.filter((id) => known.includes(id)), ...(always.length ? { always } : {}), ...(land ? { land } : {}),
+    ...(picks && Object.keys(picks).length ? { picks } : {}),
+  };
   // Personajes anteriores a la pestaña Rasgos: los de ejemplo reciben su origen; el resto, el de su clase y Común.
   const sample = raw.background === undefined ? SAMPLE_ORIGINS[raw.id as ClassId] : undefined;
   const bg = backgroundOf(sample?.background ?? raw.background ?? "");

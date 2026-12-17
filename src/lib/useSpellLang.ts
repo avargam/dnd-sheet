@@ -20,7 +20,11 @@ export function useLangPref() {
 // El texto en inglés (~330 kB) se carga aparte la primera vez que se elige y queda en memoria: el del SRD y el del Manual.
 let cache: Record<string, SpellEn> | null = null;
 const loadEn = () =>
-  Promise.all([import("../data/spellsEn"), import("../data/spellsPhbEn")]).then(([srd, phb]) => (cache = { ...srd.SPELLS_EN, ...phb.PHB_SPELLS_EN }));
+  Promise.all([import("../data/spellsEn"), import("../data/spellsPhbEn")]).then(([srd, phb]) => {
+    // Las invocaciones del SRD llevan al final el perfil de su criatura.
+    const withBlocks = Object.fromEntries(Object.entries(phb.SRD_STAT_BLOCKS_EN).map(([id, block]) => [id, { ...srd.SPELLS_EN[id], text: `${srd.SPELLS_EN[id].text}\n\n${block}` }]));
+    return (cache = { ...srd.SPELLS_EN, ...withBlocks, ...phb.PHB_SPELLS_EN });
+  });
 
 /**
  * Idioma de los conjuros del compendio (se recuerda entre visitas). En inglés se muestra el texto original (SRD o Manual);

@@ -48,6 +48,10 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
         ? options.length ? "Sin slots de ese nivel" : "No tienes slots para este nivel"
         : chosen!.key === "pacto"
           ? "Lanzar · gasta slot de pacto"
+          : chosen!.key.startsWith("libre:")
+            ? `Lanzar sin espacio · quedan ${chosen!.current - 1}`
+          : chosen!.key === "enfoque"
+            ? "Lanzar · gasta 1 punto de enfoque"
           : <>Lanzar · gasta slot de <span className="digits">{ord(chosen!.level)}</span></>;
 
   return (
@@ -103,7 +107,7 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
               <div className="cast-options" role="radiogroup" aria-label="Slot">
                 {options.map((o) => (
                   <button key={o.key} role="radio" aria-checked={o.key === chosen?.key} className="btn cast-option" disabled={o.current <= 0} onClick={() => setSlotKey(o.key)}>
-                    {o.key === "pacto" ? "Pacto" : ord(o.level)} · {o.current}
+                    {o.key === "pacto" ? "Pacto" : o.key.startsWith("libre:") ? "Gratis" : o.key === "enfoque" ? "Enfoque" : ord(o.level)} · {o.current}
                   </button>
                 ))}
               </div>

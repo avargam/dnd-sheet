@@ -6,7 +6,7 @@ import { abilityMod, fmt, grappleDC, proficiencyBonus, saveBonus, skillBonus } f
  * TEXTO DE EJEMPLO: paráfrasis propia de las reglas 2024. Sustituir por el texto del SRD 5.2 (CC-BY-4.0) si se quiere literal.
  * Cada regla puede mostrar los números del personaje: `badge` (junto al título) y `stats` (al desplegarla).
  */
-export type RuleCategory = "acciones" | "combate" | "armas" | "condiciones" | "descanso";
+export type RuleCategory = "acciones" | "combate" | "armas" | "condiciones" | "entorno" | "magia" | "descanso";
 export type RuleIcon =
   | "hand" | "push" | "prone" | "eye" | "shield" | "bolt" | "run" | "dodge" | "help" | "search" | "book" | "speech" | "clock"
   | "swords" | "magic" | "jump" | "fall" | "breath" | "chain" | "fear" | "stun" | "blind" | "heart" | "ear" | "poison"
@@ -33,6 +33,8 @@ export const CATEGORIES: { id: RuleCategory; label: string }[] = [
   { id: "combate", label: "Combate" },
   { id: "armas", label: "Armas" },
   { id: "condiciones", label: "Condiciones" },
+  { id: "entorno", label: "Entorno" },
+  { id: "magia", label: "Magia" },
   { id: "descanso", label: "Descanso" },
 ];
 
@@ -249,6 +251,62 @@ export const RULES: Rule[] = [
     id: "agotamiento", title: "Agotamiento", category: "condiciones", icon: "tired",
     summary: "Es acumulativo (niveles 1 a 6). Cada nivel resta 2 a tus pruebas con d20 y 5 ft a tu velocidad. Con 6 niveles mueres. Un descanso largo quita un nivel.",
   },
+
+  // — Combate: daño, muerte y situaciones especiales —
+  { id: "resistencia", title: "Resistencia, vulnerabilidad e inmunidad", category: "combate", icon: "shield",
+    summary: "Con resistencia a un tipo de daño, recibes la mitad (redondeando hacia abajo); con vulnerabilidad, el doble; con inmunidad, nada. Varias resistencias o vulnerabilidades al mismo daño cuentan como una. Orden: primero los modificadores (+, −, ×), luego la resistencia y al final la vulnerabilidad." },
+  { id: "hp-temporales", title: "Puntos de golpe temporales", category: "combate", icon: "heart",
+    summary: "Un colchón que pierdes antes que tus HP. No son curación: no te suben de 0 HP ni se suman a tus HP. No se acumulan: si recibes más, eliges si te quedas con los que tenías o con los nuevos. Duran hasta que se gastan o terminas un descanso largo.",
+    stats: (c) => [{ label: "Ahora", value: String(c.hp.temp), detail: "HP temporales" }] },
+  { id: "dano-masivo", title: "Daño masivo", category: "combate", icon: "bolt",
+    summary: "Si un daño te deja a 0 HP y lo que sobra es igual o mayor que tus HP máximos, mueres al instante. Ej.: con 12 máximos y 6 actuales, recibes 18: quedas a 0 y sobran 12, así que mueres.",
+    badge: (c) => `${c.hp.max} HP`, stats: (c) => [{ label: "Umbral", value: String(c.hp.max), detail: "daño sobrante que te mata" }] },
+  { id: "dejar-inconsciente", title: "Dejar inconsciente", category: "combate", icon: "sleep",
+    summary: "Cuando ibas a dejar a una criatura a 0 HP con un ataque cuerpo a cuerpo, puedes dejarla a 1 HP e inconsciente. Empieza un descanso corto y, al terminarlo, despierta. Despierta antes si recupera HP o si alguien le da primeros auxilios con una acción y una prueba de WIS (Medicina) DC 10." },
+  { id: "sorpresa", title: "Sorpresa", category: "combate", icon: "eye",
+    summary: "Si te sorprende el inicio del combate (por ejemplo, un enemigo escondido ataca sin que lo esperes), tiras la iniciativa con desventaja. Si eres invisible al tirarla, tienes ventaja." },
+  { id: "inspiracion-heroica", title: "Inspiración heroica", category: "combate", icon: "flag",
+    summary: "Si la tienes, puedes gastarla para repetir cualquier dado justo después de tirarlo, y te quedas con el nuevo resultado. Solo puedes tener una; si ya la tienes y te dan otra, puedes dársela a otro jugador sin ella. El humano la gana al terminar cada descanso largo.",
+    badge: (c) => (c.heroicInspiration ? "Tienes" : "No") },
+  { id: "ataque-sin-armas", title: "Ataque sin armas", category: "combate", icon: "hand", turn: "action",
+    summary: "Un puñetazo, patada o cabezazo, como parte de la acción de Atacar. Eliges el efecto: daño (ataque con STR + comp., 1 + STR de daño contundente), agarrar o empujar (el objetivo salva STR o DEX contra 8 + STR + comp.).",
+    badge: (c) => fmt(weaponAttack(c, "STR")),
+    stats: (c) => [
+      { label: "Ataque", value: fmt(weaponAttack(c, "STR")), detail: "STR + comp." },
+      { label: "Daño", value: String(Math.max(0, 1 + mod(c, "STR"))), detail: "1 + STR, contundente" },
+      dcStat(c),
+    ] },
+  { id: "combate-montado", title: "Combate montado", category: "combate", icon: "run",
+    summary: "Montar o desmontar cuesta la mitad de tu velocidad; la montura debe ser al menos una talla mayor y estar a 5 ft. Una montura entrenada que controlas actúa en tu iniciativa y solo puede Correr, Destrabarse o Esquivar; una independiente actúa a su aire. Si algo mueve a tu montura contra su voluntad, o tú o ella quedáis derribados, salvas DEX DC 10 o caes derribado a 5 ft." },
+  { id: "combate-bajo-el-agua", title: "Combate bajo el agua", category: "combate", icon: "breath",
+    summary: "Sin velocidad de nado, los ataques cuerpo a cuerpo con armas tienen desventaja salvo con daño perforante. Los ataques a distancia con armas fallan más allá del alcance normal y tienen desventaja dentro de él. Todo lo que está bajo el agua tiene resistencia al fuego." },
+
+  // — Entorno —
+  { id: "luz", title: "Luz", category: "entorno", icon: "sun",
+    summary: "Luz brillante: se ve con normalidad (el día, antorchas, fuegos). Luz tenue (sombras, crepúsculo, luna llena): zona poco oscurecida. Oscuridad (noche, mazmorra sin luz, oscuridad mágica): zona muy oscurecida." },
+  { id: "oscurecido", title: "Zonas oscurecidas", category: "entorno", icon: "eye",
+    summary: "Poco oscurecida (luz tenue, niebla ligera, follaje moderado): desventaja en las pruebas de WIS (Percepción) que dependen de la vista. Muy oscurecida (oscuridad, niebla densa, follaje denso): estás cegado al intentar ver algo ahí." },
+  { id: "sentidos", title: "Sentidos especiales", category: "entorno", icon: "eye",
+    summary: "Visión en la oscuridad: en su alcance ves la luz tenue como brillante y la oscuridad como tenue, sin colores. Vista ciega: percibes lo que te rodea sin la vista. Sentido de temblores: notas lo que toca el mismo suelo que tú. Visión verdadera: ves en la oscuridad normal y mágica, lo invisible, a través de ilusiones y la forma real de los cambiaformas." },
+  { id: "terreno-dificil", title: "Terreno difícil", category: "entorno", icon: "run",
+    summary: "Cada pie de movimiento cuesta 1 pie extra (una casilla cuenta como dos). Lo es el suelo con escombros, maleza, nieve, hielo, escaleras empinadas, o el espacio de otra criatura, sea aliada o no." },
+  { id: "trepar-nadar", title: "Trepar, nadar y arrastrarse", category: "entorno", icon: "jump",
+    summary: "Sin velocidad de trepar o nadar, cada pie trepando o nadando cuesta 1 pie extra (2 en terreno difícil). Arrastrarte (por ejemplo, derribado) también cuesta 1 pie extra. Una superficie resbaladiza o con pocos asideros puede pedir una prueba de STR (Atletismo).",
+    stats: (c) => [{ label: "Trepar o nadar", value: `${Math.floor(c.speed / 2)} ft`, detail: `con tu velocidad de ${c.speed} ft` }] },
+  { id: "tamano", title: "Tamaño y espacio", category: "entorno", icon: "dice",
+    summary: "Espacio que controla cada tamaño: Diminuto 2,5 × 2,5 ft; Pequeño y Mediano 5 × 5 ft (una casilla); Grande 10 × 10 ft; Enorme 15 × 15 ft; Gargantuesco 20 × 20 ft. Puedes atravesar el espacio de un aliado, de una criatura incapacitada, o de una dos tallas más grande o más pequeña, pero cuenta como terreno difícil y no puedes acabar ahí." },
+
+  // — Magia —
+  { id: "un-conjuro-por-turno", title: "Un conjuro con espacio por turno", category: "magia", icon: "magic",
+    summary: "En un turno solo puedes gastar un espacio de conjuro. No puedes, por ejemplo, lanzar uno con espacio con la acción mágica y otro con espacio con una acción adicional en el mismo turno. Los trucos y los usos sin espacio no cuentan." },
+  { id: "rituales", title: "Rituales", category: "magia", icon: "book",
+    summary: "Un conjuro con la etiqueta Ritual se puede lanzar como ritual: tarda 10 minutos más y no gasta espacio (lanzado así no puede subir de nivel). Necesitas tenerlo preparado, salvo que un rasgo diga otra cosa (el mago lo lanza desde su libro)." },
+  { id: "componentes", title: "Componentes", category: "magia", icon: "speech",
+    summary: "V (verbal): hablar en voz alta; no se puede amordazado ni en un silencio mágico. S (somático): una mano libre para los gestos. M (material): el objeto indicado, que puede sustituir un canalizador mágico o una bolsa de componentes, salvo si tiene coste o el conjuro lo consume. La mano que sostiene el material o el canalizador sirve para los gestos." },
+  { id: "areas", title: "Áreas de efecto", category: "magia", icon: "bolt",
+    summary: "El efecto parte de un punto de origen y alcanza lo que haya en línea recta desde él (la cobertura total lo bloquea). Cono: desde ti, con el ancho igual a la distancia. Cubo y línea: desde un punto, en la dirección elegida. Cilindro, esfera y emanación: alrededor de un punto o de ti. La emanación se mueve contigo y no te afecta salvo que el conjuro lo diga." },
+  { id: "objetivos", title: "Objetivos y salvaciones de conjuros", category: "magia", icon: "eye",
+    summary: "Necesitas un camino despejado hasta el objetivo (sin cobertura total). Si eliges a una criatura que no está donde crees, el conjuro se pierde. Te puedes elegir a ti salvo que diga «una criatura que no seas tú». La DC de salvación y el bono de ataque salen de tu característica de lanzamiento." },
 
   // — Descanso —
   { id: "descanso-corto", title: "Descanso corto", category: "descanso", icon: "moon",

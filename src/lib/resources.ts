@@ -1,5 +1,7 @@
 import type { AbilityKey, Character, ClassId } from "../types/character";
 import { abilityMod } from "./calc";
+import { freeUses } from "./grants";
+import { SPELLS_BY_ID } from "../data/spells";
 
 /**
  * Recursos de clase por nivel (D&D 2024).
@@ -31,11 +33,26 @@ const FULL_CASTER_SLOTS: number[][] = [
 const CASTER: Partial<Record<ClassId, "full" | "half">> = {
   bardo: "full", clerigo: "full", druida: "full", hechicero: "full", mago: "full", paladin: "half", explorador: "half",
 };
-/** Espacios por nivel de conjuro. Los semilanzadores 2024 (paladín, explorador) usan la tabla completa a la mitad del nivel, redondeando hacia arriba. */
+/** Subclases que lanzan conjuros de mago con INT desde nivel 3 (un tercio de lanzador). */
+const THIRD_CASTER: Partial<Record<ClassId, string>> = { guerrero: "Caballero Arcano", picaro: "Embaucador Arcano" };
+
+/** Cómo lanza conjuros el personaje: característica, lista de clase de la que prepara y tipo de lanzador. */
+export interface Casting { ability: AbilityKey; list: ClassId; kind: "full" | "half" | "third" | "pact" }
+export function casting(c: Character): Casting | undefined {
+  const ability = SPELL_ABILITY[c.classId];
+  if (ability) return { ability, list: c.classId, kind: c.classId === "brujo" ? "pact" : CASTER[c.classId]! };
+  if (THIRD_CASTER[c.classId] === c.subclass && c.level >= 3) return { ability: "INT", list: "mago", kind: "third" };
+  return undefined;
+}
+
+/**
+ * Espacios por nivel de conjuro. Los semilanzadores 2024 (paladín, explorador) usan la tabla completa a la mitad del nivel,
+ * y el Caballero y el Embaucador arcanos a un tercio, redondeando hacia arriba.
+ */
 export const spellSlots = (c: Character): number[] => {
-  const kind = CASTER[c.classId];
-  if (!kind) return [];
-  const lvl = kind === "full" ? c.level : Math.ceil(c.level / 2);
+  const kind = casting(c)?.kind;
+  if (!kind || kind === "pact") return [];
+  const lvl = kind === "full" ? c.level : Math.ceil(c.level / (kind === "half" ? 2 : 3));
   return FULL_CASTER_SLOTS[Math.min(20, Math.max(1, lvl)) - 1];
 };
 
@@ -91,6 +108,8 @@ const CLASS_RULES: Record<ClassId, Record<string, Rule>> = {
 export function resourceRules(c: Character): Record<string, Rule> {
   const rules: Record<string, Rule> = { ...CLASS_RULES[c.classId] };
   spellSlots(c).forEach((n, i) => { rules[`slot${i + 1}`] = { max: () => n, recovery: fixed("long") }; });
+  // Conjuros de la especie y las dotes que se lanzan sin espacio, una vez (o tantas como el PB) por descanso largo.
+  for (const [id, n] of Object.entries(freeUses(c))) rules[`libre:${id}`] = { max: () => n, recovery: fixed("long") };
   // Dados de golpe: tantos como el nivel; el descanso largo los devuelve todos (2024).
   rules.dadosGolpe = { max: (c2) => c2.level, recovery: fixed("long") };
   return rules;
@@ -117,4 +136,6 @@ const LABELS: Record<string, string> = {
   dadosGolpe: "Dados de golpe",
 };
 export const resourceLabel = (key: string) =>
-  key.startsWith("slot") ? `Slots de nivel ${key.slice(4)}` : LABELS[key] ?? key;
+  key.startsWith("slot") ? `Slots de nivel ${key.slice(4)}`
+    : key.startsWith("libre:") ? `${SPELLS_BY_ID[key.slice(6)]?.name ?? key.slice(6)} sin espacio`
+      : LABELS[key] ?? key;

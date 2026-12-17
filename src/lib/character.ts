@@ -5,7 +5,7 @@ import { emptyInventory } from "../data/sampleInventories";
 import { emptySpells } from "../data/sampleSpells";
 import { migrateCharacter } from "../state/migrate";
 import { abilityMod } from "./calc";
-import { HIT_DIE, SPELL_ABILITY, pactMagic, spellSlots } from "./resources";
+import { HIT_DIE, casting, pactMagic, spellSlots } from "./resources";
 
 /** Salvaciones con competencia de cada clase (D&D 2024). */
 export const CLASS_SAVES: Record<ClassId, [AbilityKey, AbilityKey]> = {
@@ -41,7 +41,8 @@ export const suggestedMaxHp = (c: Pick<Character, "classId" | "level" | "abiliti
 
 /** Nivel de conjuro más alto al que accede el personaje (0: solo trucos o ninguno). */
 export const maxSpellLevel = (c: Character) => (c.classId === "brujo" ? pactMagic(c).level : spellSlots(c).length);
-export const canCast = (c: Character) => c.classId in SPELL_ABILITY;
+/** Lanza conjuros por su clase o subclase (Caballero y Embaucador arcanos desde nivel 3). */
+export const canCast = (c: Character) => !!casting(c);
 
 const newId = () => `pj-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -91,7 +92,8 @@ export function applyEdit(before: Character, draft: Character): Character {
   const abilities = Object.fromEntries(ABILITIES.map((a) => [a, clamp(draft.abilities[a], 1, 30)])) as Record<AbilityKey, number>;
   const max = clamp(draft.hp.max, 1, 999);
   const current = clamp(before.hp.current + (max - before.hp.max), 0, max);
-  const spells = canCast(draft) ? draft.spells : emptySpells();
+  // Sin lanzamiento de clase solo se conservan los conjuros elegidos para la especie y las dotes.
+  const spells = canCast(draft) ? draft.spells : { ...emptySpells(), ...(draft.spells.picks ? { picks: draft.spells.picks } : {}) };
   return migrateCharacter({
     ...draft,
     name: draft.name.trim(),

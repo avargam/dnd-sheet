@@ -40,7 +40,15 @@ export function OriginCompendium() {
             <Tile key={name} className="traits-tile">
               <b className="origin-name">{name}</b>
               <span className="hint">{sp.size} · {sp.speed} ft</span>
-              {sp.traits.map((t) => <div key={t.name} className="trait"><b>{t.name}</b><span>{t.text}</span></div>)}
+              {sp.traits.map((t) => <div key={t.name} className="trait"><b>{t.name}</b><RichText text={t.text} className="feature-text" /></div>)}
+              {sp.options && (
+                <div className="trait">
+                  <b>{sp.options.label}</b>
+                  {sp.options.choices.every((o) => o.text.length < 90)
+                    ? <RichText text={sp.options.choices.map((o) => `- **${o.name}:** ${o.text}`).join("\n")} className="feature-text" />
+                    : sp.options.choices.map((o) => <RichText key={o.name} text={`**${o.name}.** ${o.text}`} className="feature-text" />)}
+                </div>
+              )}
             </Tile>
           );
         })}
