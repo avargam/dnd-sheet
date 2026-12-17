@@ -1,16 +1,48 @@
 import type { Character } from "../types/character";
-import type { Inventory, Item } from "../types/items";
+import type { Coins, Inventory, Item } from "../types/items";
 
 export const MAX_ATTUNED = 3;
 
 /** Capacidad de carga (2024, criatura Mediana): STR × 15 lb. */
 export const carryingCapacity = (c: Character) => c.abilities.STR * 15;
 
+/** Unidades de un objeto: los consumibles cuentan desde 0; el resto es 1 salvo que lleve varios («Jabalina ×8»). */
+export const itemUnits = (it: Item) => it.quantity ?? (it.control === "counter" ? 0 : 1);
+
 /** Peso total: objetos (por cantidad) + monedas (50 monedas = 1 lb). */
 export function totalWeight(inv: Inventory) {
-  const items = inv.items.reduce((sum, it) => sum + (it.weight ?? 0) * (it.control === "counter" ? it.quantity ?? 0 : 1), 0);
+  const items = inv.items.reduce((sum, it) => sum + (it.weight ?? 0) * itemUnits(it), 0);
   const coins = (inv.coins.po + inv.coins.pp + inv.coins.pc) / 50;
   return Math.round((items + coins) * 10) / 10;
+}
+
+const PC = { po: 100, pp: 10, pc: 1 } as const;
+/** Valor de unas monedas en piezas de cobre. */
+export const coinValue = (c: Coins) => c.po * PC.po + c.pp * PC.pp + c.pc * PC.pc;
+
+/** Suma monedas recibidas. */
+export const receiveCoins = (have: Coins, got: Coins): Coins => ({ po: have.po + got.po, pp: have.pp + got.pp, pc: have.pc + got.pc });
+
+/**
+ * Paga un precio. Cada moneda se paga con las de su tipo; si no alcanzan, se cambian monedas mayores
+ * (1 po = 10 pp = 100 pc) y, si faltan po, se pagan con menores. Devuelve null si no alcanza en total.
+ */
+export function payCoins(have: Coins, cost: Coins): Coins | null {
+  if (coinValue(have) < coinValue(cost)) return null;
+  const n = { po: have.po - cost.po, pp: have.pp - cost.pp, pc: have.pc - cost.pc };
+  // Faltan monedas menores: se cambia una mayor (lo justo, redondeando hacia arriba).
+  if (n.pc < 0) { const pp = Math.ceil(-n.pc / 10); n.pp -= pp; n.pc += pp * 10; }
+  if (n.pp < 0) { const po = Math.ceil(-n.pp / 10); n.po -= po; n.pp += po * 10; }
+  // Faltan po: se pagan con pp y luego con pc (con vuelto en pc si sobra).
+  if (n.po < 0) {
+    let owed = -n.po * PC.po;
+    n.po = 0;
+    const pp = Math.min(n.pp, Math.ceil(owed / PC.pp));
+    n.pp -= pp;
+    owed -= pp * PC.pp;
+    n.pc -= owed; // owed < 0 es vuelto
+  }
+  return n;
 }
 
 export const attunedCount = (inv: Inventory) => inv.items.filter((it) => it.attuned).length;

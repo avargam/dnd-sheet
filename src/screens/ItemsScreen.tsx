@@ -10,6 +10,8 @@ import { ItemForm } from "./ItemForm";
 import { ItemCompendium } from "./compendium/ItemCompendium";
 import { BottomSheet } from "../components/ui/BottomSheet";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
+import { CoinsForm } from "./CoinsForm";
+import { StartingGearSheet } from "./StartingGear";
 
 const COINS: { key: keyof Coins; name: string }[] = [
   { key: "po", name: "Piezas de oro" },
@@ -35,6 +37,7 @@ export function ItemsScreen() {
   // Formulario de objeto: nuevo («new») o el objeto a editar.
   const [editing, setEditing] = useState<Item | "new" | null>(null);
   const [browsing, setBrowsing] = useState(false);
+  const [sheet, setSheet] = useState<"coins" | "start" | null>(null);
   const wide = useMediaQuery(WIDE);
   const inv = c.inventory;
   const patch = (id: string, f: (it: Item) => Item) => update((x) => ({ ...x, inventory: patchItem(x.inventory, id, f) }));
@@ -56,7 +59,7 @@ export function ItemsScreen() {
       </header>
 
       <Tile>
-        <Label>Monedas</Label>
+        <div className="row between"><Label>Monedas</Label><button className="text-btn" onClick={() => setSheet("coins")}>Recibir o pagar</button></div>
         <div className="coins">
         {COINS.map(({ key, name }) => (
           <div key={key} className="row between coin-row">
@@ -80,9 +83,10 @@ export function ItemsScreen() {
 
       {items.length === 0 && (
         <p className="hint" style={{ textAlign: "center" }}>
-          {inv.items.length ? "No hay objetos en esta categoría." : "Aún no tienes objetos. Agrégalos desde el compendio o crea uno propio."}
+          {inv.items.length ? "No hay objetos en esta categoría." : "Aún no tienes objetos. Agrega el equipo inicial de tu clase y trasfondo, búscalos en el compendio o crea uno propio."}
         </p>
       )}
+      {inv.items.length === 0 && <button className="btn" style={{ alignSelf: "center" }} onClick={() => setSheet("start")}>Equipo inicial</button>}
       {wide ? (
         <WideItems items={items} openId={open} onPick={setOpen} patch={patch} onEdit={setEditing} />
       ) : (
@@ -91,6 +95,8 @@ export function ItemsScreen() {
 
       {open && !wide && <ItemDetail id={open} onClose={() => setOpen(null)} onEdit={(it) => { setOpen(null); setEditing(it); }} />}
       {editing && <ItemForm initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {sheet === "coins" && <CoinsForm onClose={() => setSheet(null)} />}
+      {sheet === "start" && <StartingGearSheet onClose={() => setSheet(null)} />}
       {browsing && <BottomSheet title="Compendio de objetos" onClose={() => setBrowsing(false)} wide><ItemCompendium /></BottomSheet>}
     </div>
   );
@@ -105,6 +111,7 @@ function ItemRow({ it, onOpen, patch, current }: { it: Item; onOpen: () => void;
       <Glyph name={it.icon} active={it.equipped} />
       <button className="item-name" onClick={onOpen} aria-current={current ? "true" : undefined} aria-label={`${it.name}: ver detalle`}>
         <span>{it.name}</span>
+        {it.control !== "counter" && (it.quantity ?? 1) > 1 && <span className="item-count digits">×{it.quantity}</span>}
         {it.attunement && <span className={`attune-gem ${it.attuned ? "on" : ""}`} title={it.attuned ? "Sintonizado" : "Requiere sintonía"} />}
       </button>
       {it.control === "toggle" && <Switch on={!!it.equipped} label={`Equipar ${it.name}`} onChange={(on) => patch(it.id, (x) => ({ ...x, equipped: on }))} />}

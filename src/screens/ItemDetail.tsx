@@ -35,6 +35,7 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
   if (it.charges) stats.push(["Cargas", `${it.charges.current} / ${it.charges.max}`]);
   if (it.charges?.recharge) stats.push(["Recupera", it.charges.recharge]);
   if (it.control === "counter") stats.push(["Cantidad", String(it.quantity ?? 0)]);
+  else if ((it.quantity ?? 1) > 1) stats.push(["Llevas", String(it.quantity)]);
   if (it.weight) stats.push(["Peso", `${it.weight} lb`]);
   // Arma: el ataque con tus números; armadura: la AC que darían si la equipas.
   const atk = it.weapon && attacks({ ...c, inventory: { ...c.inventory, items: [{ ...it, equipped: true }] } })[0];

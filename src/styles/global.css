@@ -267,6 +267,11 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .pane-header { align-items: center; justify-content: flex-start; gap: 10px; padding-bottom: 8px; }
 .pane-header h2 { font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; }
 .coins { display: flex; flex-direction: column; gap: 4px; }
+.item-count { font-weight: 600; font-size: 13px; color: var(--muted); flex: none; }
+.coin-inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.coin-input { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.coin-input .field { width: 100%; text-align: center; font-size: 18px; }
+.start-summary { line-height: 1.4; }
 .picked-tile { background: var(--container-strong); box-shadow: inset 3px 0 0 var(--lapis), 0 0 0 1px var(--gold); }
 .rule-text { white-space: pre-line; color: var(--ink); }
 .split-pane .rule-summary, .split-pane p { font-size: 15px; }

@@ -7,7 +7,8 @@
 - [x] Exportar/importar personajes en JSON.
 - [ ] Persistencia en IndexedDB. Hoy se guarda en localStorage, que alcanza mientras no haya imágenes ni muchos personajes.
 - [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
-- [ ] Editar el inventario desde la app (agregar y quitar objetos). Hoy un personaje nuevo empieza sin objetos.
+- [x] Editar el inventario desde la app (agregar, editar y quitar objetos) y equipo inicial de clase y trasfondo al crear un personaje.
+- [x] localStorage: un personaje dañado ya no borra a los demás (queda copia de respaldo) y hay aviso si no se puede guardar.
 - [x] Catálogo completo de conjuros del SRD 5.2 (339), con listas de clase del SRD.
 - [x] Nomenclatura fija en inglés en toda la app: atributos (STR, DEX, CON, INT, WIS, CHA), Slots, DC, AC, HP, etc.
 

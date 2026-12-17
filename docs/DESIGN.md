@@ -28,6 +28,8 @@
 - El editor define el personaje (identidad, nivel, atributos, PG máximos, CA, velocidad, salvaciones, habilidades y conjuros conocidos). Lo que cambia en la mesa (PG actuales, recursos, objetos, preparados) se maneja en las pestañas.
 - Un personaje nuevo empieza en nivel 1 con la matriz estándar repartida según la clase; los PG sugeridos son el dado entero a nivel 1 y la media hacia arriba después. Al subir de nivel los recursos se recalculan solos.
 - La subclase (desde nivel 3) y la especie se eligen de las listas del Manual 2024 y se guardan aparte; el subtítulo se compone con la clase. Las opciones del editor son botones del estilo de la página, no menús nativos.
+- Al crear, **Equipo inicial**: una opción de la clase (A, B… o solo oro) y el equipo del trasfondo o sus 50 po (Manual 2024). Las armas, la armadura y el escudo quedan equipados, y si la AC sigue la automática pasa a la de esa armadura. Lo que el Manual deja elegir (instrumento, juego, herramientas de artesano) entra como «(a elegir)» para editarlo. Datos: `src/data/startingEquipment.ts`.
+- Se guardan en localStorage (`src/state/persist.ts`). Un personaje guardado que no se pueda leer se deja fuera sin perder a los demás, y lo guardado se copia antes en `dnd-sheet:v1:respaldo` (la lista de personajes ofrece exportarlo). Si guardar falla (sin espacio), un aviso pide exportar.
 - Lógica: `src/lib/character.ts`; pantallas: `src/screens/character/`.
 
 ## Tablet (vertical)
@@ -83,6 +85,8 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - El peso y la sintonía (gema junto al nombre) y las cargas se ven en la lista.
 - Refs: `ObjetosListaV2`, `ObjetosModalCapa`, `ObjetosModalPocion`, `ObjetosModalVarita`.
 - Arriba, **Compendio** (el mismo de Reglas, en una hoja) y **+ Nuevo** (objeto propio). El detalle termina en **Editar o quitar**, que abre el mismo formulario.
+- Un objeto que se equipa puede llevarse varias veces («Daga ×4», «Jabalina ×8»): una sola fila, y el peso cuenta todas. Con el inventario vacío, **Equipo inicial** ofrece el de la clase y el trasfondo.
+- **Recibir o pagar** (en las monedas): se escribe la cantidad. Al pagar se cambian monedas si hace falta (1 po = 10 pp = 100 pc).
 - Armas y armaduras guardan sus datos (daño, propiedades, maestría; AC y tipo). El detalle de un arma muestra tu ataque y daño; el de una armadura, la AC que darías con ella. Los inventarios guardados antes toman esos datos del SRD por nombre.
 - **Ataques** en la hoja: las armas equipadas con su bono de ataque (característica según el arma, competencia según las de la clase, bono mágico) y su daño. La AC de la hoja se sigue editando a mano; el editor ofrece la de la armadura equipada como sugerencia (no cuenta rasgos como Defensa sin armadura).
 - **Cargas**: se recuperan al descansar según el objeto (descanso corto, largo o al amanecer; el largo incluye el amanecer). Si la recarga es una tirada («1d6+1»), el diálogo de descanso pide anotar cuántas recupera: la app no tira dados.
