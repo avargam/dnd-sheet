@@ -3,7 +3,7 @@ import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { migrateCharacter } from "../state/migrate";
 import type { Character } from "../types/character";
 import {
-  applyLevelUp, autoChanges, compose, decisions, featAbilityBoost, hpGain, improvementAt, improvementFeats, meetsPrereq, pending, startLevelUp, undoLevelUp,
+  applyLevelUp, autoChanges, bookOptions, cantripOptions, compose, decisions, featAbilityBoost, hpGain, improvementAt, newBookSpells, improvementFeats, meetsPrereq, pending, startLevelUp, undoLevelUp,
   type LevelUpState,
 } from "./levelUp";
 import { applyEdit } from "./character";
@@ -17,6 +17,18 @@ const ids = (s: LevelUpState, before: Character) => decisions(before, s).filter(
 const withDraft = (s: LevelUpState, patch: Partial<Character>): LevelUpState => ({ ...s, draft: { ...s.draft, ...patch } });
 
 describe("subir de nivel: decisiones", () => {
+  it("mago 3 → 4: el truco nuevo no ocupa cupo del libro", () => {
+    const mago = char("mago", { level: 3 });
+    const s = startLevelUp(mago);
+    expect(ids(s, mago)).toEqual(expect.arrayContaining(["trucos", "libro"]));
+    const truco = cantripOptions(compose(mago, s)).find((o) => !mago.spells.known.includes(o.id))!.id;
+    const nuevos = bookOptions(compose(mago, s)).filter((o) => !mago.spells.known.includes(o.id)).slice(0, 2).map((o) => o.id);
+    const draft = withDraft({ ...s, hp: { mode: "avg" } }, { spells: { ...s.draft.spells, known: [...s.draft.spells.known, truco, ...nuevos] } });
+    expect(newBookSpells(mago, compose(mago, draft))).toEqual(nuevos);
+    const open = decisions(mago, draft).filter((d) => d.id === "trucos" || d.id === "libro");
+    expect(open.map((d) => d.done)).toEqual([true, true]);
+  });
+
   it("maga 4 → 5: HP y dos conjuros para el libro; preparar es opcional", () => {
     const mago = char("mago", { level: 4, hp: { current: 25, max: 25, temp: 0 } });
     const s = startLevelUp(mago);

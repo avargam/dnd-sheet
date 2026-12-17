@@ -135,6 +135,8 @@ export function compose(before: Character, s: LevelUpState): Character {
 
 const classCantrips = (c: Character) => c.spells.known.filter((id) => lookupSpell(c, id)?.level === 0).length;
 const bookSpells = (c: Character) => c.spells.known.filter((id) => (lookupSpell(c, id)?.level ?? 0) >= 1);
+/** Conjuros de nivel 1+ que se añadieron al libro en esta subida (sin trucos). */
+export const newBookSpells = (before: Character, after: Character) => bookSpells(after).filter((id) => !before.spells.known.includes(id));
 const expertiseCount = (c: Character) => c.skills.filter((s) => s.expertise).length;
 
 // ——— Decisiones ———
@@ -178,7 +180,7 @@ export function decisions(before: Character, s: LevelUpState): Decision[] {
       done: classCantrips(after) >= classCantrips(before) + cantripGain });
   }
   if (after.classId === "mago" && level >= 2) {
-    const added = bookSpells(after).filter((id) => !before.spells.known.includes(id)).length;
+    const added = newBookSpells(before, after).length;
     out.push({ id: "libro", label: "Añade 2 conjuros a tu libro", required: true, count: 2, done: added >= 2 });
   }
   const expertise = EXPERTISE[after.classId]?.[level];

@@ -6,7 +6,7 @@ import { FEAT_CATEGORIES } from "../../data/feats";
 import { fmt } from "../../lib/calc";
 import { useClassFeatures } from "../../lib/classFeatures";
 import {
-  applyLevelUp, autoChanges, bookOptions, cantripOptions, compose, decisions, expertiseOptions, featAbilityBoost, hitDie, hpAverage, hpBonus, hpGain,
+  applyLevelUp, autoChanges, bookOptions, cantripOptions, compose, decisions, expertiseOptions, featAbilityBoost, hitDie, hpAverage, hpBonus, hpGain, newBookSpells,
   improvementAt, improvementFeats, pending, prepareOptions, startLevelUp, undoLevelUp, type Decision, type ImprovementChoice, type LevelUpState,
 } from "../../lib/levelUp";
 import { lookupSpell, ord, togglePrepared } from "../../lib/spells";
@@ -225,7 +225,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
           {levels.map((l) => (
             <div key={l} className="spell-pick-group">
               <span className="label">{ord(l)} nivel</span>
-              <PickChips label={`Conjuros de nivel ${l}`} options={opts.filter((x) => x.level === l)} picked={known.filter((id) => !before.spells.known.includes(id))} max={2}
+              <PickChips label={`Conjuros de nivel ${l}`} options={opts.filter((x) => x.level === l)} picked={newBookSpells(before, after)} max={2}
                 onToggle={toggleKnown} />
             </div>
           ))}
