@@ -4,9 +4,10 @@ import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
 import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
-import { cantripsMax } from "../../lib/spells";
+import { cantripsMax, toggleKnown } from "../../lib/spells";
 import { casting } from "../../lib/resources";
-import { originChoicesMissing } from "../../lib/grants";
+import { grantedSpells, originChoicesMissing } from "../../lib/grants";
+import { speciesGivesFeat } from "../../data/feats";
 import { SpellGrantsEditor } from "./SpellGrantsEditor";
 import { abilityMod, fmt } from "../../lib/calc";
 import { armorClassFromItems } from "../../lib/attacks";
@@ -81,6 +82,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const knownCantrips = d.spells.known.filter((id) => SPELLS_BY_ID[id]?.level === 0).length;
   const missing = [
     ...originChoicesMissing(d),
+    ...(speciesGivesFeat(d.species) && !d.speciesFeat ? ["la dote de origen de Versátil"] : []),
     ...(canCast(d) && knownCantrips < cantripsMax(d) ? [`${cantripsMax(d) - knownCantrips} truco${cantripsMax(d) - knownCantrips > 1 ? "s" : ""} de clase`] : []),
   ];
   const nameError = editError(d);
@@ -108,7 +110,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       saveProficiencies: [...CLASS_SAVES[classId]],
       // Las competencias de armadura y armas pasan a las de la nueva clase; las herramientas se quedan.
       proficiencies: { ...structuredClone(CLASS_PROFICIENCIES[classId]), tools: d.proficiencies.tools },
-      spells: { known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
+      // Lo elegido para la especie y las dotes (spells.picks) no depende de la clase: se conserva.
+      spells: { ...d.spells, known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
       ...(auto.abilities ? { abilities: standardAbilities(classId) } : {}),
     });
     // Equipo inicial: si se eligió solo oro, sigue siendo solo oro; si no, la opción A de la nueva clase.
@@ -127,10 +130,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     set({ skills: [...d.skills.filter((x) => x.name !== name), ...(t === "none" ? [] : [{ name, proficient: true, ...(t === "expertise" ? { expertise: true } : {}) }])] });
   const toggleSave = (a: AbilityKey) =>
     set({ saveProficiencies: d.saveProficiencies.includes(a) ? d.saveProficiencies.filter((x) => x !== a) : ABILITIES.filter((x) => x === a || d.saveProficiencies.includes(x)) });
-  const toggleSpell = (id: string) => {
-    const known = d.spells.known.includes(id) ? d.spells.known.filter((x) => x !== id) : [...d.spells.known, id];
-    set({ spells: { known, prepared: d.spells.prepared.filter((x) => known.includes(x)) } });
-  };
+  const toggleSpell = (id: string) => set({ spells: toggleKnown(d, id) });
 
   const save = () => {
     setTried(true);
@@ -161,9 +161,15 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   /** Elegir especie u opción ajusta la velocidad a la suya (elfo silvano 35 ft, goliat 35 ft). */
   const pickSpecies = (species: string, option?: string) => {
     const info = SPECIES_INFO[species];
-    set({ species, speciesOption: option, speed: speciesOptionOf(species, option)?.speed ?? info?.speed ?? d.speed });
+    set({
+      species, speciesOption: option, speed: speciesOptionOf(species, option)?.speed ?? info?.speed ?? d.speed,
+      // Versátil: vacía hasta elegirla; otra especie no da dote.
+      speciesFeat: speciesGivesFeat(species) ? d.speciesFeat ?? "" : undefined,
+    });
   };
   const hpHint = suggestedMaxHp(d);
+  // Los que ya da el origen (especie, dotes, opción de clase) no se eligen otra vez como de clase.
+  const fromOrigin = new Map(grantedSpells(d).map((g) => [g.id, g.source]));
   const classSaves = CLASS_SAVES[d.classId];
 
   return (
@@ -295,9 +301,15 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             <div key={g.level} className="spell-pick-group">
               <span className="label">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
               <div className="spell-pick">
-                {g.spells.map((s) => (
-                  <button key={s.id} className="chip-filter" aria-pressed={d.spells.known.includes(s.id)} onClick={() => toggleSpell(s.id)}>{s.name}</button>
-                ))}
+                {g.spells.map((s) => {
+                  const on = d.spells.known.includes(s.id);
+                  const origin = on ? undefined : fromOrigin.get(s.id);
+                  return (
+                    <button key={s.id} className="chip-filter" aria-pressed={on} disabled={!!origin} onClick={() => toggleSpell(s.id)}>
+                      {s.name}{origin ? ` · ya lo tienes (${origin})` : ""}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ))}

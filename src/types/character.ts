@@ -53,8 +53,13 @@ export interface Character {
   classOption?: string;
   /** Trasfondo 2024 («Sabio»), o vacío. */
   background: string;
-  /** Dotes: la de origen del trasfondo, la del humano, las de nivel 4, 8… («Alerta»). */
+  /** Dotes: la de origen del trasfondo, las de nivel 4, 8… («Alerta»). La de la especie va aparte, en `speciesFeat`. */
   feats: string[];
+  /**
+   * Dote de origen que da la especie (Versátil del humano). Vacía si aún no se eligió; sin definir si la especie no da
+   * ninguna. Va aparte de `feats` para que cambiar de trasfondo no la toque. Todas juntas: allFeats (data/feats.ts).
+   */
+  speciesFeat?: string;
   languages: string[];
   /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
   proficiencies: { armor: string[]; weapons: string[]; tools: string[] };

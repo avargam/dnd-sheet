@@ -1,6 +1,7 @@
 import { withGearStats } from "../lib/itemCompendium";
 import { syncResources } from "../lib/resources";
 import { alwaysPrepared } from "../lib/spells";
+import { featOf, speciesGivesFeat } from "../data/feats";
 import { CLASS_PROFICIENCIES, backgroundOf, normalizeSpecies, normalizeSubclass } from "../data/origins";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
@@ -67,7 +68,20 @@ export function migrateCharacter(raw: Character): Character {
   const sample = raw.background === undefined ? SAMPLE_ORIGINS[raw.id as ClassId] : undefined;
   const bg = backgroundOf(sample?.background ?? raw.background ?? "");
   const background = bg?.name ?? (typeof raw.background === "string" ? raw.background.trim() : "");
-  const feats = Array.isArray(raw.feats) ? raw.feats : [...(bg ? [bg.feat] : []), ...(sample?.feats ?? [])];
+  let feats = Array.isArray(raw.feats) ? raw.feats : [...(bg ? [bg.feat] : []), ...(sample?.feats ?? [])];
+  // Versátil: la dote de origen del humano va aparte. Antes iba en `feats`: es la primera de origen que no da el trasfondo.
+  let speciesFeat = speciesGivesFeat(species) ? raw.speciesFeat : undefined;
+  let levelUndo = raw.levelUndo;
+  if (speciesGivesFeat(species) && typeof speciesFeat !== "string") {
+    const fromBg = bg ? feats.indexOf(bg.feat) : -1;
+    const i = feats.findIndex((f, j) => j !== fromBg && featOf(f)?.category === "origen");
+    speciesFeat = i >= 0 ? feats[i] : "";
+    if (i >= 0) {
+      feats = feats.filter((_, j) => j !== i);
+      // Deshacer la subida de nivel no debe devolverla a `feats`.
+      if (levelUndo) { const k = levelUndo.feats.indexOf(speciesFeat); if (k >= 0) levelUndo = { ...levelUndo, feats: levelUndo.feats.filter((_, j) => j !== k) }; }
+    }
+  }
   const languages = Array.isArray(raw.languages) ? raw.languages : sample?.languages ?? ["Común"];
   const profs = raw.proficiencies;
   const proficiencies = {
@@ -76,7 +90,7 @@ export function migrateCharacter(raw: Character): Character {
     tools: profs?.tools ?? (bg ? [bg.tool] : []),
   };
   const c = syncResources({
-    ...rest, abilities, saveProficiencies, subclass, species, background, feats, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
+    ...rest, abilities, saveProficiencies, subclass, species, background, feats, speciesFeat, levelUndo, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
     ...(customSpells.length ? { customSpells } : {}),
   });
   // Concentración: en un conjuro conocido o siempre preparado (los de clase y subclase no se guardan en la lista).

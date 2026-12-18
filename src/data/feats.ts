@@ -119,6 +119,23 @@ export const FEATS: Feat[] = [
 /** Dotes de origen por nombre (para el trasfondo y el editor). */
 export const ORIGIN_FEAT_NAMES = FEATS.filter((f) => f.category === "origen").map((f) => f.name);
 
+/** «Iniciado en la magia» se elige con su lista, como la da el trasfondo. */
+export const featChoices = (names: string[]) =>
+  names.flatMap((n) => (n === "Iniciado en la magia" ? ["Clérigo", "Druida", "Mago"].map((l) => `${n} (${l})`) : [n]));
+
+/** Especies que dan una dote de origen a elección (el humano, por Versátil). */
+export const speciesGivesFeat = (species: string) => species === "Humano";
+
+/** Todas las dotes del personaje: las de `feats` (trasfondo, nivel…) y la de su especie. */
+export const allFeats = (c: { feats?: string[]; speciesFeat?: string }) => [...(c.feats ?? []), ...(c.speciesFeat ? [c.speciesFeat] : [])];
+
+/**
+ * Dotes de origen que puede tomar con Versátil: todas menos las que ya tiene y no se repiten
+ * («Hábil» sí; «Iniciado en la magia» solo con otra lista).
+ */
+export const speciesFeatOptions = (c: { feats: string[] }) =>
+  featChoices(ORIGIN_FEAT_NAMES).filter((n) => !c.feats.includes(n) || (featOf(n)?.repeatable && !n.startsWith("Iniciado en la magia")));
+
 const byName = new Map(FEATS.map((f) => [f.name, f]));
 /** Clave del texto en inglés: el nombre en español sin la lista de «Iniciado en la magia (Mago)». */
 export const featKey = (name: string) => featOf(name)?.name;

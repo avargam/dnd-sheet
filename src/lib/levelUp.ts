@@ -1,5 +1,5 @@
 import { CLASS_OPTIONS, SUBCLASS_LEVEL } from "../data/origins";
-import { FEATS, featOf, type Feat } from "../data/feats";
+import { FEATS, allFeats, featOf, type Feat } from "../data/feats";
 import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
 import { attacksPerAction } from "../data/rules";
 import { ABILITIES, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type LevelSnapshot, type SkillName } from "../types/character";
@@ -98,7 +98,7 @@ export function improvementFeats(c: Character, kind: Improvement): (Feat & { ava
     && (f.category === "general" || f.category === "origen" || (f.category === "estilo" && FIGHTING_STYLE.includes(c.classId)) || (f.category === "epica" && kind === "epic")))
     // Iniciado en la magia se repite con otra lista: una opción por lista, cada una con sus propios conjuros.
     .flatMap((f) => (f.name === INITIATE ? INITIATE_LISTS.map((l) => ({ ...f, name: `${INITIATE} (${l})` })) : [f]))
-    .map((f) => ({ ...f, available: meetsPrereq(c, f.prereq) && (f.name.startsWith(INITIATE) ? !c.feats.includes(f.name) : f.repeatable || !c.feats.includes(f.name)) }));
+    .map((f) => ({ ...f, available: meetsPrereq(c, f.prereq) && (f.name.startsWith(INITIATE) ? !allFeats(c).includes(f.name) : f.repeatable || !allFeats(c).includes(f.name)) }));
 }
 
 /** Aplica la mejora o la dote a las características y las dotes. */
@@ -120,7 +120,7 @@ function withImprovement(c: Character, imp: ImprovementChoice | null, kind: Impr
 export const hitDie = (c: Character) => HIT_DIE[c.classId];
 export const hpAverage = (c: Character) => hitDie(c) / 2 + 1;
 /** HP extra por nivel: Dureza enana (+1) y la dote Duro (+2). */
-const hpPerLevel = (c: Character) => (c.species === "Enano" ? 1 : 0) + (c.feats.includes("Duro") ? 2 : 0);
+const hpPerLevel = (c: Character) => (c.species === "Enano" ? 1 : 0) + (allFeats(c).includes("Duro") ? 2 : 0);
 /** Lo que se suma al dado: CON (del nivel nuevo) más los extras por nivel. */
 export const hpBonus = (c: Character) => abilityMod(c.abilities.CON) + hpPerLevel(c);
 

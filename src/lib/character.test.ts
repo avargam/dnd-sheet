@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { applyEdit, editError, exportCharacters, importCharacters, maxSpellLevel, newCharacter, suggestedMaxHp } from "./character";
 import { migrateCharacter } from "../state/migrate";
+import { allFeats, speciesFeatOptions } from "../data/feats";
+import { spellGrants } from "./grants";
+import { toggleKnown } from "./spells";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 
 const sample = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
@@ -109,5 +112,50 @@ describe("origen: trasfondo, dotes, idiomas y competencias", () => {
     const e = applyEdit(c, { ...c, languages: ["Común", " élfico ", "Élfico", ""], feats: ["Alerta", "alerta"] });
     expect(e.languages).toEqual(["Común", "élfico"]);
     expect(e.feats).toEqual(["Alerta"]);
+  });
+});
+
+describe("Versátil: la dote de origen del humano", () => {
+  it("los humanos guardados con la dote en `feats` la pasan a `speciesFeat`, una sola vez", () => {
+    const g = sample("guerrero");
+    expect(g.species).toBe("Humano");
+    expect(g.speciesFeat).toBe("Duro");
+    expect(g.feats).not.toContain("Duro");
+    expect(allFeats(g)).toContain("Duro");
+    expect(migrateCharacter(structuredClone(g))).toEqual(g);
+    // Mago Sabio: la del trasfondo (Iniciado en la magia) se queda; la de Versátil es Alerta.
+    const m = sample("mago");
+    expect(m.feats).toEqual(["Iniciado en la magia (Mago)"]);
+    expect(m.speciesFeat).toBe("Alerta");
+  });
+
+  it("un humano sin dote extra queda con la elección pendiente; otra especie no tiene ninguna", () => {
+    const g = sample("guerrero");
+    const sinDote = migrateCharacter({ ...g, feats: ["Atacante salvaje"], speciesFeat: undefined });
+    expect(sinDote.speciesFeat).toBe("");
+    expect(migrateCharacter({ ...g, species: "Orco" }).speciesFeat).toBeUndefined();
+  });
+
+  it("las opciones no repiten la del trasfondo, salvo Hábil o Iniciado en la magia con otra lista", () => {
+    const m = sample("mago");
+    const opts = speciesFeatOptions(m);
+    expect(opts).not.toContain("Iniciado en la magia (Mago)");
+    expect(opts).toContain("Iniciado en la magia (Clérigo)");
+    expect(speciesFeatOptions({ feats: ["Hábil"] })).toContain("Hábil");
+    expect(speciesFeatOptions({ feats: ["Alerta"] })).not.toContain("Alerta");
+  });
+
+  it("cuenta para los conjuros de origen", () => {
+    const g = sample("guerrero");
+    const c = { ...g, speciesFeat: "Iniciado en la magia (Clérigo)" };
+    expect(spellGrants(c).map((x) => x.source)).toContain("Iniciado en la magia (Clérigo)");
+  });
+
+  it("marcar trucos de clase no borra los elegidos para las dotes", () => {
+    const m = sample("mago");
+    const [trucos] = spellGrants(m).find((g) => g.source === "Iniciado en la magia (Mago)")!.picks;
+    const c = { ...m, spells: { ...m.spells, picks: { [trucos.key]: ["luz", "mano-mago"] } } };
+    const next = toggleKnown(c, "rayo-de-escarcha");
+    expect(next.picks?.[trucos.key]).toEqual(["luz", "mano-mago"]);
   });
 });

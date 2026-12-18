@@ -1,3 +1,4 @@
+import { allFeats } from "../data/feats";
 import { CLASS_OPTIONS, SPECIES_INFO, classOptionOf, speciesOptionOf } from "../data/origins";
 import { SPELLS, SPELLS_BY_ID, SPELL_CLASSES } from "../data/spells";
 import type { AbilityKey, Character, ClassId } from "../types/character";
@@ -102,7 +103,7 @@ export function spellGrants(c: Character): SpellGrant[] {
     if (c.subclass === "Guerrero de los Elementos") grants.push({ source: c.subclass, fixed: ["elementalismo"], picks: [], ability: "WIS" });
   }
   if (c.classId === "guerrero" && c.subclass === "Guerrero Psiónico" && c.level >= 18) grants.push({ source: c.subclass, fixed: ["telequinesis"], picks: [], free: "one", ability: "INT" });
-  for (const f of c.feats ?? []) {
+  for (const f of allFeats(c)) {
     const g = featGrant(c, f);
     if (g) grants.push(g);
   }

@@ -1,6 +1,7 @@
 import { RichText } from "../components/RichText";
 import { Label, Tile } from "../components/ui/Primitives";
 import { CLASS_OPTIONS, SPECIES_INFO, backgroundOf, classOptionOf, featText, speciesOptionOf } from "../data/origins";
+import { allFeats, speciesGivesFeat } from "../data/feats";
 import type { Character } from "../types/character";
 
 /**
@@ -12,6 +13,7 @@ export function TraitsPanel({ c }: { c: Character }) {
   const bg = backgroundOf(c.background);
   const species = SPECIES_INFO[c.species];
   const { armor, weapons, tools } = c.proficiencies;
+  const feats = allFeats(c);
 
   return (
     <div className="traits-grid">
@@ -49,18 +51,23 @@ export function TraitsPanel({ c }: { c: Character }) {
 
       <Tile className="traits-tile">
         <Label>Dotes</Label>
-        {c.feats.length
-          ? c.feats.map((f) => {
+        {feats.length
+          ? feats.map((f, i) => {
               // Siempre en español en la hoja (el original en inglés queda en el compendio). Plegadas: el texto completo es largo.
               const text = featText(f);
               return (
-                <details key={f} className="trait trait-fold">
-                  <summary><b>{f}</b>{bg?.feat === f && <span className="tag">de origen</span>}</summary>
+                <details key={`${f}-${i}`} className="trait trait-fold">
+                  <summary>
+                    <b>{f}</b>
+                    {/* La de la especie va al final de la lista. */}
+                    {c.speciesFeat && i === feats.length - 1 ? <span className="tag">Versátil</span> : bg?.feat === f && <span className="tag">de origen</span>}
+                  </summary>
                   {text && <RichText text={text} className="feature-text" />}
                 </details>
               );
             })
           : <span className="hint">Sin dotes. Se agregan en el editor.</span>}
+        {speciesGivesFeat(c.species) && !c.speciesFeat && <span className="hint">Elige la dote de origen de Versátil en el editor de personaje.</span>}
       </Tile>
 
       <Tile className="traits-tile">
