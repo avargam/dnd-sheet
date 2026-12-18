@@ -35,13 +35,14 @@ export const shortRest = (c: Character, rolled?: Record<string, number>): Charac
 export const inspirationTrait = (c: Character) => SPECIES_INFO[c.species]?.traits.find((t) => t.name === "Ingenioso")?.name;
 
 /**
- * Descanso largo: HP al máximo, sin HP temporales, todos los recursos, cargas de objetos y salvaciones contra muerte reiniciadas.
+ * Descanso largo: HP al máximo, sin HP temporales ni modificador temporal de AC, todos los recursos, cargas de objetos y salvaciones contra muerte reiniciadas.
  * La concentración termina (8 horas, durmiendo la mayor parte). Con Ingenioso (humano) gana Inspiración heroica.
  */
 export const longRest = (c: Character, rolled?: Record<string, number>): Character => ({
   ...c,
   concentration: undefined,
   hp: { ...c.hp, current: c.hp.max, temp: 0 },
+  acBonus: undefined,
   resources: restoredResources(c, "long"),
   inventory: rechargeItems(c.inventory, "long", rolled),
   deathSaves: { successes: 0, failures: 0 },

@@ -134,6 +134,13 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .sg-primary > .tile, .sg-secondary > .tile { height: 100%; }
 .hp-value { font-size: 26px; }
 .hp-max { font-size: 13px; color: var(--muted); }
+/* HP temporales junto a los HP (el + pasado el máximo los suma; el − los gasta primero). */
+.hp-temp { font-family: var(--font-body); font-size: 12px; font-weight: 700; color: var(--lapis); white-space: nowrap; }
+/* AC tocable para un modificador temporal: misma casilla que SPEED; el aviso va en la esquina para no cambiar la altura. */
+.tile.ac-tile { position: relative; font: inherit; color: inherit; touch-action: manipulation; }
+.tile.ac-tile:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+.ac-modified { color: var(--lapis); }
+.ac-temp { position: absolute; top: 4px; right: 6px; font-size: 10px; font-weight: 700; color: var(--lapis); line-height: 1; }
 .ability-mod, .stat-value { font-size: 22px; }
 .saves-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
 .save-row, .skill-row { font-size: 12px; }

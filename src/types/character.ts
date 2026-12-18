@@ -75,6 +75,8 @@ export interface Character {
   /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 HP; se reinician al recuperar HP. */
   deathSaves: { successes: number; failures: number };
   armorClass: number;
+  /** Modificador temporal de AC (Escudo, Escudo de la fe, cobertura…), sobre `armorClass`. Se quita con un descanso largo. */
+  acBonus?: number;
   speed: number;
   skills: SkillEntry[];
   /** Estado de recursos de clase: pips usados/disponibles, espacios, etc. Ver data/classes.ts */

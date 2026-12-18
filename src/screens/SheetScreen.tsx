@@ -13,7 +13,8 @@ import { LevelUpSheet } from "./character/LevelUpSheet";
 import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
-import { changeHp } from "../lib/hp";
+import { changeHp, effectiveAc } from "../lib/hp";
+import { AcDialog } from "./AcDialog";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { attacks } from "../lib/attacks";
 import { lookupSpell } from "../lib/spells";
@@ -36,7 +37,9 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const showCombat = wide || view === "combate";
   const showTraits = wide || view === "rasgos";
   const showClass = wide || view === "clase";
-  const hp = (d: number) => update((x) => changeHp(x, d));
+  const [editingAc, setEditingAc] = useState(false);
+  // El + pasado el máximo suma HP temporales; el − (daño) los gasta primero.
+  const hp = (d: number) => update((x) => changeHp(x, d, { overflowToTemp: true }));
   const hpDown = useHoldRepeat(() => hp(-1));
   const hpUp = useHoldRepeat(() => hp(1));
   const turn = (k: keyof typeof c.turn) => update((x) => ({ ...x, turn: { ...x.turn, [k]: !x.turn[k] } }));
@@ -89,8 +92,14 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         <Tile className="sg-hp-tile">
           <Label>HP</Label>
           <div className="row between">
-            <span className="num hp-value">{c.hp.current} <span className="hp-max">/ {c.hp.max}</span></span>
-            <span className="row"><button className="btn icon" {...hpDown} aria-label="Quitar 1 HP (mantén pulsado para seguir)">−</button><button className="btn icon" {...hpUp} aria-label="Sumar 1 HP (mantén pulsado para seguir)">+</button></span>
+            <span className="num hp-value">
+              {c.hp.current} <span className="hp-max">/ {c.hp.max}</span>
+              {c.hp.temp > 0 && <span className="hp-temp" aria-label={`y ${c.hp.temp} HP temporales`}> +{c.hp.temp} temp</span>}
+            </span>
+            <span className="row">
+              <button className="btn icon" {...hpDown} aria-label={`Quitar 1 HP${c.hp.temp > 0 ? " (primero los temporales)" : ""} (mantén pulsado para seguir)`}>−</button>
+              <button className="btn icon" {...hpUp} aria-label={`Sumar 1 HP${c.hp.current === c.hp.max ? " temporal" : ""} (mantén pulsado para seguir)`}>+</button>
+            </span>
           </div>
           <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
           {c.concentration && (
@@ -121,9 +130,14 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         </div>
         <div className="sg-side">
           <div className="row sg-stats" style={{ gap: 5 }}>
-            {([["AC", c.armorClass], ["SPEED", c.speed]] as const).map(([l, v]) => (
-              <Tile key={l} style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>{l}</Label><span className="num stat-value">{v}</span></Tile>
-            ))}
+            {/* AC: al tocarla se ajusta un modificador temporal (Escudo, cobertura…). */}
+            <button className="tile ac-tile" style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}
+              onClick={() => setEditingAc(true)} aria-label={`AC ${effectiveAc(c)}${c.acBonus ? `, con ${fmt(c.acBonus)} temporal` : ""}. Ajustar temporalmente`}>
+              <Label>AC</Label>
+              <span className={`num stat-value ${c.acBonus ? "ac-modified" : ""}`}>{effectiveAc(c)}</span>
+              {!!c.acBonus && <span className="ac-temp">{fmt(c.acBonus)} temp</span>}
+            </button>
+            <Tile style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>SPEED</Label><span className="num stat-value">{c.speed}</span></Tile>
           </div>
           <div className="sg-secondary"><ClassPanel spec={def.secondary} c={c} /></div>
           <Tile className="sg-saves">
@@ -157,6 +171,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       {showTraits && <TraitsPanel c={c} />}
       {showClass && <ClassFeaturesPanel c={c} />}
       {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
+      {editingAc && <AcDialog onClose={() => setEditingAc(false)} />}
       {levelingUp && <LevelUpSheet onClose={() => setLevelingUp(false)} />}
     </div>
   );

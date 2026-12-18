@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeHp } from "./hp";
+import { changeHp, effectiveAc } from "./hp";
 import { longRest, shortRest } from "./rest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 
@@ -24,5 +24,31 @@ describe("concentración", () => {
     expect(changeHp(c, -1000).concentration).toBeUndefined();
     expect(longRest(c).concentration).toBeUndefined();
     expect(shortRest(c).concentration).toBe("x");
+  });
+});
+
+describe("HP temporales y AC temporal", () => {
+  it("con el + pasado el máximo se suman como temporales; sin la opción, no", () => {
+    const full = changeHp(mago, 100);
+    expect(changeHp(full, 1).hp.temp).toBe(0);
+    const t = changeHp(changeHp(full, 3, { overflowToTemp: true }), 2, { overflowToTemp: true });
+    expect(t.hp).toMatchObject({ current: 31, temp: 5 });
+    // Desde 28/31, +5 cura 3 y deja 2 temporales.
+    expect(changeHp(mago, 5, { overflowToTemp: true }).hp).toMatchObject({ current: 31, temp: 2 });
+  });
+
+  it("el daño gasta primero los temporales", () => {
+    const t = { ...mago, hp: { current: 28, max: 31, temp: 4 } };
+    expect(changeHp(t, -1).hp).toMatchObject({ current: 28, temp: 3 });
+    expect(changeHp(t, -6).hp).toMatchObject({ current: 26, temp: 0 });
+    // Curar no los toca.
+    expect(changeHp(t, 2).hp).toMatchObject({ current: 30, temp: 4 });
+  });
+
+  it("el modificador de AC se suma a la base y el descanso largo lo quita", () => {
+    const c = { ...mago, acBonus: 5 };
+    expect(effectiveAc(c)).toBe(mago.armorClass + 5);
+    expect(longRest(c).acBonus).toBeUndefined();
+    expect(shortRest(c).acBonus).toBe(5);
   });
 });
