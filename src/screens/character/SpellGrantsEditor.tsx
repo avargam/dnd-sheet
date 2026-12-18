@@ -1,4 +1,6 @@
 import { Label, Tile } from "../../components/ui/Primitives";
+import { ChipWithInfo } from "../../components/ui/Pickers";
+import { useInfoSheet } from "../InfoSheets";
 import { SPELLS_BY_ID } from "../../data/spells";
 import { pickOptions, picked, spellGrants, type SpellPick } from "../../lib/grants";
 import type { Character } from "../../types/character";
@@ -13,6 +15,7 @@ export function SpellGrantsEditor({ d, set, embedded }: {
   embedded?: boolean;
 }) {
   const grants = spellGrants(d);
+  const info = useInfoSheet();
   if (!grants.length) return null;
 
   /** Dónde más lo tiene (sus conjuros de clase, lo fijo u otra elección), para no elegirlo dos veces. */
@@ -43,7 +46,9 @@ export function SpellGrantsEditor({ d, set, embedded }: {
           </span>
           {g.fixed.length > 0 && (
             <div className="spell-pick">
-              {g.fixed.map((id) => <span key={id} className="chip">{SPELLS_BY_ID[id]?.name ?? id}</span>)}
+              {g.fixed.map((id) => (
+                <ChipWithInfo key={id} name={SPELLS_BY_ID[id]?.name ?? id} pressed disabled onToggle={() => {}} onInfo={() => info.showSpell(id)}>{SPELLS_BY_ID[id]?.name ?? id}</ChipWithInfo>
+              ))}
             </div>
           )}
           {g.picks.map((p) => {
@@ -56,8 +61,8 @@ export function SpellGrantsEditor({ d, set, embedded }: {
                     const on = cur.includes(s.id);
                     const other = on ? undefined : elsewhere(p.key, s.id);
                     return (
-                      <button key={s.id} className="chip-filter" aria-pressed={on} disabled={!!other || (!on && cur.length >= p.count && p.count > 1)}
-                        onClick={() => toggle(p, s.id)}>{s.name}{other ? ` · ya lo tienes (${other})` : ""}</button>
+                      <ChipWithInfo key={s.id} name={s.name} pressed={on} disabled={!!other || (!on && cur.length >= p.count && p.count > 1)}
+                        onToggle={() => toggle(p, s.id)} onInfo={() => info.showSpell(s.id)}>{s.name}{other ? ` · ya lo tienes (${other})` : ""}</ChipWithInfo>
                     );
                   })}
                 </div>
@@ -66,6 +71,7 @@ export function SpellGrantsEditor({ d, set, embedded }: {
           })}
         </div>
       ))}
+      {info.sheet}
     </Tile>
   );
 }

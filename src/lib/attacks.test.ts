@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { armorClassFromItems, attacks, untrainedNote } from "./attacks";
+import { armorClassFromItems, attacks, unarmedStrike, untrainedNote } from "./attacks";
 import { migrateCharacter } from "../state/migrate";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { GEAR_BY_KEY, itemFromGear } from "./itemCompendium";
@@ -73,5 +73,40 @@ describe("competencia con lo equipado", () => {
     expect(untrainedNote(wiz, equipped("shield"))).toMatch(/no te da su bono/);
     expect(untrainedNote(wiz, equipped("dagger"))).toBeNull();
     for (const k of ["longsword", "chain-mail", "shield"]) expect(untrainedNote(ftr, equipped(k))).toBeNull();
+  });
+});
+
+describe("golpe sin armas", () => {
+  const set = (c: Character, patch: Partial<Character>) => ({ ...c, ...patch });
+  const abil = (c: Character, STR: number, DEX: number) => set(c, { abilities: { ...c.abilities, STR, DEX } });
+
+  it("básico: STR + PB al ataque, 1 + STR de daño y DC 8 + STR + PB para Agarrar y Empujar", () => {
+    const g = abil(set(get("guerrero"), { level: 1, feats: [], speciesFeat: "" }), 16, 14);
+    const u = unarmedStrike(g);
+    expect(u).toMatchObject({ ability: "STR", toHit: 5, damage: "4 contundente", dc: 13, dcAbility: "STR", notes: [], grappleNotes: [] });
+    expect(u.source).toBeUndefined();
+  });
+
+  it("monje: dado de Artes marciales con la mejor entre STR y DEX, también para la DC; desde nivel 6, de fuerza", () => {
+    const m = abil(set(get("monje"), { level: 5, feats: [], speciesFeat: "" }), 10, 16);
+    const u = unarmedStrike(m);
+    expect(u).toMatchObject({ ability: "DEX", toHit: 6, damage: "1d8+3 contundente", source: "Artes marciales", dc: 14, dcAbility: "DEX" });
+    expect(unarmedStrike({ ...m, level: 6 }).damage).toBe("1d8+3 contundente o de fuerza");
+    expect(unarmedStrike({ ...m, level: 1 }).damage).toBe("1d6+3 contundente");
+  });
+
+  it("Bravucón de taberna (1d4) y Combate sin armas (1d8, 1d6 con arma o escudo); se queda el de más daño", () => {
+    const g = abil(set(get("guerrero"), { level: 1, feats: ["Bravucón de taberna"], speciesFeat: "" }), 16, 10);
+    expect(unarmedStrike(g)).toMatchObject({ damage: "1d4+3 contundente", source: "Bravucón de taberna" });
+    expect(unarmedStrike(g).notes[0]).toMatch(/repites los 1/);
+    const both = unarmedStrike({ ...g, feats: ["Bravucón de taberna", "Combate sin armas"] });
+    expect(both).toMatchObject({ damage: "1d8+3 contundente", alt: "1d6+3 con arma o escudo", source: "Combate sin armas" });
+    expect(both.notes).toHaveLength(2);
+  });
+
+  it("Forcejeador permite daño y agarre a la vez; la dote de especie también cuenta", () => {
+    const g = set(get("guerrero"), { feats: [], speciesFeat: "Bravucón de taberna" });
+    expect(unarmedStrike(g).source).toBe("Bravucón de taberna");
+    expect(unarmedStrike({ ...g, feats: ["Forcejeador"] }).grappleNotes[0]).toMatch(/daño y agarras/);
   });
 });

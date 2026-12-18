@@ -1,21 +1,19 @@
 import { useMemo, useState } from "react";
-import { RichText } from "../../components/RichText";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { CLASSES } from "../../data/classes";
 import { SPELLS, SPELL_CLASSES } from "../../data/spells";
-import { areaWithAlt } from "../../lib/aoe";
 import { canCast } from "../../lib/character";
 import { casting } from "../../lib/resources";
-import { TIME_LABEL, isPrepared, preparedCount, preparedMax, togglePrepared } from "../../lib/spells";
+import { isPrepared, preparedCount, preparedMax, togglePrepared } from "../../lib/spells";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { useSpellLang } from "../../lib/useSpellLang";
 import { useStore } from "../../state/store";
 import type { Character, ClassId } from "../../types/character";
 import type { Spell, SpellEn } from "../../types/spells";
-import { LazyAoeScene } from "../spells/LazyAoeScene";
 import { CustomSpellForm } from "./CustomSpellForm";
+import { SpellBody } from "../InfoSheets";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const CASTERS = (Object.keys(CLASSES) as ClassId[]).filter((k) => CLASSES[k].caster !== "none");
@@ -153,58 +151,13 @@ export function SpellCompendium() {
   );
 }
 
-/** Filas de datos de la ficha, en español o (con `en`) como en el SRD en inglés. */
-function detailRows(s: Spell, en?: SpellEn): [string, string][] {
-  if (en) {
-    const rows: [string, string][] = [
-      ["Casting Time", en.time + (s.ritual ? " or Ritual" : "")],
-      ["Range", en.range],
-      ["Components", en.components],
-      ["Duration", s.concentration ? `Concentration, up to ${en.duration.toLowerCase()}` : en.duration],
-    ];
-    if (s.save) rows.push(["Saving Throw", s.save]);
-    if (s.attack) rows.push(["Attack", "Spell attack"]);
-    if (s.area) rows.push(["Area", areaWithAlt(s.area, s.areaAlt, "en")]);
-    return rows;
-  }
-  const comps = [s.components.v && "V", s.components.s && "S", s.components.m && "M"].filter(Boolean).join(", ");
-  const rows: [string, string][] = [
-    ["Lanzamiento", s.castTime ?? TIME_LABEL[s.time]],
-    ["Alcance", s.range],
-    ["Componentes", comps + (typeof s.components.m === "string" ? ` (${s.components.m})` : "")],
-    ["Duración", (s.concentration ? "Concentración, " : "") + s.duration],
-  ];
-  if (s.save) rows.push(["Salvación", s.save]);
-  if (s.attack) rows.push(["Ataque", "Ataque de conjuro"]);
-  if (s.area) rows.push(["Área", areaWithAlt(s.area, s.areaAlt)]);
-  return rows;
-}
-
 /** Ficha de un conjuro del compendio: datos, escena 3D del área, texto completo y la acción para el personaje activo. */
 function SpellDetail({ spell: s, en, onAct, onEdit }: { spell: Spell; en?: SpellEn; onAct: () => void; onEdit?: () => void }) {
   const { active: c } = useStore();
   const r = relation(c, s);
-  const classes = (SPELL_CLASSES[s.id] ?? []).map((k) => CLASSES[k].name).join(", ");
-  const rows = detailRows(s, en);
-  const sub = en
-    ? (s.level === 0 ? `${en.school} Cantrip` : `Level ${s.level} ${en.school}`) // el ritual va en Casting Time, como en el SRD
-    : `${s.level === 0 ? "Truco" : `Nivel ${s.level}`} · ${s.school}${s.ritual ? " · Ritual" : ""}`;
   return (
     <div className="spell-detail">
-      <div className="spell-sub">{sub}{classes ? ` · ${classes}` : " · Propio"}</div>
-      <dl className="prof-list">{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
-      {s.area && <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} lang={en ? "en" : "es"} />}
-      {en ? (
-        <div className="spell-detail" lang="en">
-          <RichText text={en.text} className="rule-summary" />
-          {en.higher && <RichText text={en.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Cantrip Upgrade." : "Using a Higher-Level Spell Slot."}</b>} />}
-        </div>
-      ) : (
-        <>
-          <RichText text={s.text} className="rule-summary" />
-          {s.higher && <p className="rule-summary"><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
-        </>
-      )}
+      <SpellBody spell={s} en={en} />
       {r.action && <button className={`btn ${r.action === "Preparar" || r.action.startsWith("+") ? "primary" : ""}`} disabled={r.full} onClick={onAct}>{r.full ? `Ya tienes ${preparedMax(c)} preparados` : r.action}</button>}
       {onEdit && <button className="btn" onClick={onEdit}>Editar conjuro propio</button>}
     </div>

@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
+/** Paneles abiertos, del de más abajo al de arriba. */
+const open: symbol[] = [];
+
 /**
  * Panel modal (descansos, detalle de objetos, reglas…).
  * Se cierra con Escape, tocando fuera o con la ×; devuelve el foco al elemento que lo abrió.
@@ -22,10 +25,14 @@ export function BottomSheet({ title, onClose, children, variant = "sheet", icon,
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     panel.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    // Con un panel encima de otro (la ficha de un conjuro sobre Subir de nivel), Escape cierra solo el de arriba.
+    const me = Symbol();
+    open.push(me);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && open[open.length - 1] === me && close.current();
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
+      open.splice(open.indexOf(me), 1);
       opener?.focus();
     };
   }, []);

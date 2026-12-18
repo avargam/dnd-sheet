@@ -16,7 +16,7 @@ import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp, effectiveAc } from "../lib/hp";
 import { AcDialog } from "./AcDialog";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
-import { attacks } from "../lib/attacks";
+import { attacks, unarmedStrike } from "../lib/attacks";
 import { lookupSpell } from "../lib/spells";
 
 /**
@@ -181,7 +181,10 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
 function AttacksTile() {
   const { active: c } = useStore();
   const list = attacks(c);
-  if (!list.length) return null;
+  // El golpe sin armas siempre está: con su daño y las opciones de Agarrar y Empujar.
+  const u = unarmedStrike(c);
+  // El monje puede usar DEX para la DC (Artes marciales).
+  const save = `Salvación STR o DEX${u.dcAbility === "DEX" ? " · DC con DEX" : ""}`;
   return (
     <Tile className="attacks">
       <Label>Ataques</Label>
@@ -197,6 +200,22 @@ function AttacksTile() {
           <span className="attack-dmg">{a.damage}{a.twoHanded && <small>{a.twoHanded} a dos manos</small>}</span>
         </div>
       ))}
+      <div className="attack-row">
+        <span className="attack-name">Golpe sin armas<small>{u.ability}{u.source ? ` · ${u.source}` : ""}</small></span>
+        <b className="num attack-hit" aria-label={`ataque ${fmt(u.toHit)}`}>{fmt(u.toHit)}</b>
+        <span className="attack-dmg">{u.damage}{u.alt && <small>{u.alt}</small>}</span>
+      </div>
+      <div className="attack-row">
+        <span className="attack-name">Agarrar<small>{save}</small></span>
+        <b className="num attack-hit attack-dc" aria-label={`DC ${u.dc}`}>DC {u.dc}</b>
+        <span className="attack-dmg">Agarrado<small>Hasta una talla más que tú</small></span>
+      </div>
+      <div className="attack-row">
+        <span className="attack-name">Empujar<small>{save}</small></span>
+        <b className="num attack-hit attack-dc" aria-label={`DC ${u.dc}`}>DC {u.dc}</b>
+        <span className="attack-dmg">5 ft o derribado<small>Hasta una talla más que tú</small></span>
+      </div>
+      {[...u.notes, ...u.grappleNotes].map((n) => <span key={n} className="hint attack-note">{n}</span>)}
     </Tile>
   );
 }

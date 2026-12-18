@@ -1,5 +1,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
+import { ChipWithInfo, Select } from "../../components/ui/Pickers";
+import { FeatInfoSheet, useInfoSheet } from "../InfoSheets";
 import {
   ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf, speciesGivesSkill,
 } from "../../data/origins";
@@ -43,6 +45,7 @@ function TagPicker({ label, options, value, onChange, placeholder }: {
 function FeatPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const id = useId();
   const [text, setText] = useState("");
+  const info = useInfoSheet();
   const add = (name: string) => {
     const t = name.trim();
     if (t && !value.some((v) => v.toLowerCase() === t.toLowerCase())) onChange([...value, t]);
@@ -53,18 +56,17 @@ function FeatPicker({ value, onChange }: { value: string[]; onChange: (v: string
       {value.length > 0 && (
         <div className="tag-pick" role="group" aria-labelledby={id}>
           {value.map((f) => (
-            <button key={f} className="chip-filter" aria-pressed onClick={() => onChange(value.filter((x) => x !== f))} aria-label={`Quitar ${f}`}>{f} ×</button>
+            <ChipWithInfo key={f} name={f} pressed onToggle={() => onChange(value.filter((x) => x !== f))} onInfo={() => info.showFeat(f)} label={`Quitar ${f}`}>{f} ×</ChipWithInfo>
           ))}
         </div>
       )}
-      <select className="field" value="" onChange={(e) => add(e.target.value)} aria-label="Añadir una dote">
-        <option value="">Añadir dote…</option>
-        {FEAT_CATEGORIES.map((cat) => (
-          <optgroup key={cat.id} label={cat.label}>
-            {featChoices(FEATS.filter((f) => f.category === cat.id).map((f) => f.name)).filter((n) => !value.includes(n)).map((n) => <option key={n} value={n}>{n}</option>)}
-          </optgroup>
-        ))}
-      </select>
+      {info.sheet}
+      <Select value="" onChange={add} label="Añadir una dote" placeholder="Añadir dote…"
+        groups={FEAT_CATEGORIES.map((cat) => ({
+          label: cat.label,
+          options: featChoices(FEATS.filter((f) => f.category === cat.id).map((f) => f.name)).filter((n) => !value.includes(n)).map((n) => ({ value: n, label: n })),
+        }))}
+        info={(name, close) => <FeatInfoSheet name={name} onClose={close} />} />
       <form className="tag-add" onSubmit={(e) => { e.preventDefault(); add(text); setText(""); }}>
         <input className="field" value={text} onChange={(e) => setText(e.target.value)} placeholder="Otra dote (de otro libro)" aria-label="Dotes: añadir otra" />
         <button className="btn" type="submit" disabled={!text.trim()}>Añadir</button>
@@ -80,12 +82,11 @@ function SpeciesFeatPicker({ d, set }: { d: Character; set: (patch: Partial<Char
   return (
     <div className="field-wrap">
       <label className="label" htmlFor={id}>Versátil · dote de origen</label>
-      <select id={id} className="field" value={d.speciesFeat ?? ""} onChange={(e) => set({ speciesFeat: e.target.value })}>
-        <option value="">Elige una dote…</option>
-        {/* La elegida se mantiene en la lista aunque ahora coincida con otra. */}
-        {[...new Set([...(d.speciesFeat ? [d.speciesFeat] : []), ...options])].map((n) => <option key={n} value={n}>{n}</option>)}
-      </select>
-      <span className="hint">Además de la del trasfondo; cambiar de trasfondo no la toca. Su texto se ve en la hoja, pestaña Rasgos.</span>
+      {/* La elegida se mantiene en la lista aunque ahora coincida con otra. */}
+      <Select id={id} value={d.speciesFeat ?? ""} onChange={(v) => set({ speciesFeat: v })} placeholder="Elige una dote…"
+        groups={[{ options: [...new Set([...(d.speciesFeat ? [d.speciesFeat] : []), ...options])].map((n) => ({ value: n, label: n })) }]}
+        info={(name, close) => <FeatInfoSheet name={name} onClose={close} />} />
+      <span className="hint">Además de la del trasfondo; cambiar de trasfondo no la toca. Toca «i» para leer cada dote.</span>
     </div>
   );
 }
@@ -98,10 +99,8 @@ function SpeciesSkillPicker({ d, set }: { d: Character; set: (patch: Partial<Cha
   return (
     <div className="field-wrap">
       <label className="label" htmlFor={id}>Hábil · habilidad</label>
-      <select id={id} className="field" value={d.speciesSkill ?? ""} onChange={(e) => set(withSpeciesSkill(d, e.target.value as SkillName | ""))}>
-        <option value="">Elige una habilidad…</option>
-        {options.map((n) => <option key={n} value={n}>{n} ({SKILLS[n]})</option>)}
-      </select>
+      <Select id={id} value={d.speciesSkill ?? ""} onChange={(v) => set(withSpeciesSkill(d, v as SkillName | ""))} placeholder="Elige una habilidad…"
+        groups={[{ options: options.map((n) => ({ value: n, label: `${n} (${SKILLS[n]})` })) }]} />
       <span className="hint">Solo las que aún no tienes. Queda marcada en Habilidades.</span>
     </div>
   );
