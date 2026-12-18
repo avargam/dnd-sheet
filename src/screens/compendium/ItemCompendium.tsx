@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { RichText } from "../../components/RichText";
 import { BottomSheet } from "../../components/ui/BottomSheet";
+import { Select } from "../../components/ui/Pickers";
 import { Glyph } from "../../components/ui/Glyph";
 import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
@@ -185,12 +186,11 @@ function MagicDetail({ m, en, loadingEn, onAdd, added }: {
     <div className="spell-detail">
       <div className="spell-sub" lang="en">{m.nameEn}</div>
       {m.variants && (
-        <label className="field-wrap">
+        <div className="field-wrap">
           <span className="label">Variante</span>
-          <select className="field" value={v?.key} onChange={(e) => setVKey(e.target.value)}>
-            {m.variants.map((x) => <option key={x.key} value={x.key}>{x.label}{x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` · ${x.rarity}` : ""}</option>)}
-          </select>
-        </label>
+          <Select value={v?.key ?? ""} onChange={setVKey} label="Variante" placeholder="Elige una variante…"
+            groups={[{ options: m.variants.map((x) => ({ value: x.key, label: `${x.label}${x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` · ${x.rarity}` : ""}` })) }]} />
+        </div>
       )}
       <dl className="prof-list">{rows.map(([k, val]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>
       {loadingEn && <span className="hint">Cargando el texto en inglés…</span>}

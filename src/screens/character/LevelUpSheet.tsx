@@ -14,6 +14,8 @@ import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { useStore } from "../../state/store";
 import { ABILITIES, type AbilityKey, type Character, type SkillName } from "../../types/character";
 import { SpellGrantsEditor } from "./SpellGrantsEditor";
+import { ChipWithInfo } from "../../components/ui/Pickers";
+import { useInfoSheet } from "../InfoSheets";
 
 /**
  * Subir de nivel (propuesta aprobada, artefacto «Subir de nivel — propuesta»). En tablet, dos columnas: lo que cambia
@@ -138,22 +140,26 @@ function Radios({ label, options, value, onChange, columns = 2 }: {
   );
 }
 
-/** Chips que se marcan hasta `max`; los de `locked` vienen marcados y no se tocan. */
-function PickChips({ label, options, picked, locked = [], max, onToggle }: {
+/** Chips que se marcan hasta `max`; los de `locked` vienen marcados y no se tocan. Con `spells`, cada uno lleva su explicación. */
+function PickChips({ label, options, picked, locked = [], max, onToggle, spells }: {
   label: string; options: { id: string; name: string }[]; picked: string[]; locked?: string[]; max: number; onToggle: (id: string) => void;
+  spells?: boolean;
 }) {
   const fresh = picked.filter((id) => !locked.includes(id));
+  const info = useInfoSheet();
   return (
     <div className="spell-pick" role="group" aria-label={label}>
       {options.map((o) => {
         const lock = locked.includes(o.id);
         const on = lock || picked.includes(o.id);
-        return (
-          <button key={o.id} className="chip-filter" aria-pressed={on} disabled={lock || (!on && fresh.length >= max)} onClick={() => onToggle(o.id)}>
-            {o.name}{lock ? " · ya lo tienes" : ""}
-          </button>
-        );
+        const text = <>{o.name}{lock ? " · ya lo tienes" : ""}</>;
+        return spells
+          ? <ChipWithInfo key={o.id} name={o.name} pressed={on} disabled={lock || (!on && fresh.length >= max)} onToggle={() => onToggle(o.id)} onInfo={() => info.showSpell(o.id)}>{text}</ChipWithInfo>
+          : (
+            <button key={o.id} className="chip-filter" aria-pressed={on} disabled={lock || (!on && fresh.length >= max)} onClick={() => onToggle(o.id)}>{text}</button>
+          );
       })}
+      {info.sheet}
     </div>
   );
 }
@@ -213,7 +219,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
       return <SpellGrantsEditor d={after} set={(patch) => setDraft(patch)} embedded />;
     case "trucos": {
       const mine = before.spells.known.filter((id) => lookupSpell(before, id)?.level === 0);
-      return <PickChips label="Trucos nuevos" options={cantripOptions(after)} picked={known.filter((id) => lookupSpell(after, id)?.level === 0)} locked={mine} max={d.count ?? 1} onToggle={toggleKnown} />;
+      return <PickChips spells label="Trucos nuevos" options={cantripOptions(after)} picked={known.filter((id) => lookupSpell(after, id)?.level === 0)} locked={mine} max={d.count ?? 1} onToggle={toggleKnown} />;
     }
     case "libro": {
       const opts = bookOptions(after).filter((x) => !before.spells.known.includes(x.id));
@@ -225,7 +231,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
           {levels.map((l) => (
             <div key={l} className="spell-pick-group">
               <span className="label">{ord(l)} nivel</span>
-              <PickChips label={`Conjuros de nivel ${l}`} options={opts.filter((x) => x.level === l)} picked={newBookSpells(before, after)} max={2}
+              <PickChips spells label={`Conjuros de nivel ${l}`} options={opts.filter((x) => x.level === l)} picked={newBookSpells(before, after)} max={2}
                 onToggle={toggleKnown} />
             </div>
           ))}
@@ -264,7 +270,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
       return (
         <>
           <span className="hint">Puedes hacerlo ahora o después desde Conjuros › Preparar.</span>
-          <PickChips label="Preparar" options={opts} picked={s.draft.spells.prepared.filter((id) => !before.spells.prepared.includes(id))} max={d.count ?? 1}
+          <PickChips spells label="Preparar" options={opts} picked={s.draft.spells.prepared.filter((id) => !before.spells.prepared.includes(id))} max={d.count ?? 1}
             onToggle={(id) => setS((x) => ({ ...x, draft: togglePrepared(x.draft, id) }))} />
         </>
       );
@@ -280,6 +286,7 @@ function ImprovementPicker({ before, s, setS }: { before: Character; s: LevelUpS
   const max = imp.mode === "two" ? 1 : 2;
   const feats = improvementFeats(before, kind);
   const chosen = feats.find((f) => f.name === imp.feat);
+  const info = useInfoSheet();
   const boost = imp.feat ? featAbilityBoost(imp.feat, before) : undefined;
   const toggleAbility = (a: AbilityKey) => {
     const cur = imp.abilities;
@@ -319,13 +326,14 @@ function ImprovementPicker({ before, s, setS }: { before: Character; s: LevelUpS
                 <span className="label">{cat.label}</span>
                 <div className="spell-pick" role="radiogroup" aria-label={cat.label}>
                   {inCat.map((f) => (
-                    <button key={f.name} role="radio" className="chip-filter" aria-checked={imp.feat === f.name} aria-pressed={imp.feat === f.name} disabled={!f.available}
-                      title={f.prereq ? `Requisito: ${f.prereq}` : undefined} onClick={() => set({ mode: "feat", abilities: [], feat: f.name })}>{f.name}</button>
+                    <ChipWithInfo key={f.name} role="radio" name={f.name} pressed={imp.feat === f.name} disabled={!f.available}
+                      onToggle={() => set({ mode: "feat", abilities: [], feat: f.name })} onInfo={() => info.showFeat(f.name)}>{f.name}</ChipWithInfo>
                   ))}
                 </div>
               </div>
             );
           })}
+          {info.sheet}
           {chosen && (
             <div className="levelup-feat">
               {chosen.prereq && <span className="hint">Requisito: {chosen.prereq}</span>}

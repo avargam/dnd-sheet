@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
+import { InfoButton } from "../../components/ui/Pickers";
+import { useInfoSheet } from "../InfoSheets";
 import { Switch } from "../../components/ui/Controls";
 import { maxSpellLevel } from "../../lib/character";
 import { SUBCLASS_LEVEL } from "../../data/origins";
@@ -27,6 +29,7 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
   const { active: c, update } = useStore();
   const [filter, setFilter] = useState<Filter>("todos");
   const [query, setQuery] = useState("");
+  const info = useInfoSheet();
 
   const max = preparedMax(c);
   const count = preparedCount(c);
@@ -102,17 +105,19 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
                 disabled={full}
                 onToggle={() => update((x) => togglePrepared(x, s.id))}
                 onLock={() => update((x) => toggleAlways(x, s.id))}
+                onInfo={() => info.showSpell(s.id)}
               />
             ))}
           </section>
         ))}
       </div>
+      {info.sheet}
     </BottomSheet>
   );
 }
 
-function PrepRow({ spell: s, on, locked, disabled, onToggle, onLock }: {
-  spell: Spell; on: boolean; locked?: string; disabled: boolean; onToggle: () => void; onLock: () => void;
+function PrepRow({ spell: s, on, locked, disabled, onToggle, onLock, onInfo }: {
+  spell: Spell; on: boolean; locked?: string; disabled: boolean; onToggle: () => void; onLock: () => void; onInfo: () => void;
 }) {
   const meta = [s.school, s.concentration && "Concentración", s.ritual && "Ritual"].filter(Boolean).join(" · ");
   const fromClass = locked && locked !== "Marcado por ti";
@@ -122,6 +127,7 @@ function PrepRow({ spell: s, on, locked, disabled, onToggle, onLock }: {
         <div className="prep-name">{s.name}</div>
         <div className="prep-meta">{meta}{locked && <span className="prep-badge">Siempre · {locked}</span>}</div>
       </div>
+      <InfoButton label={`Ver ${s.name}`} onClick={onInfo} />
       {!fromClass && (
         <button className="lock-btn" aria-pressed={!!locked} onClick={onLock}
           aria-label={locked ? `${s.name}: quitar de siempre preparados` : `${s.name}: marcar como siempre preparado (subclase, dote…)`}

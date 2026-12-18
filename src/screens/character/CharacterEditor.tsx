@@ -9,6 +9,8 @@ import { casting } from "../../lib/resources";
 import { grantedSpells, originChoicesMissing } from "../../lib/grants";
 import { speciesGivesFeat } from "../../data/feats";
 import { SpellGrantsEditor } from "./SpellGrantsEditor";
+import { ChipWithInfo } from "../../components/ui/Pickers";
+import { useInfoSheet } from "../InfoSheets";
 import { abilityMod, fmt } from "../../lib/calc";
 import { armorClassFromItems } from "../../lib/attacks";
 import { CLASS_SAVES, withSpeciesSkill, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
@@ -89,6 +91,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const nameError = editError(d);
   const error = nameError ?? (isNew && missing.length ? `Falta elegir: ${missing.join(", ")}.` : null);
   const nameInput = useRef<HTMLInputElement>(null);
+  const info = useInfoSheet();
 
   const set = (patch: Partial<Character>) =>
     setD((x) => {
@@ -311,14 +314,15 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
                   const on = d.spells.known.includes(s.id);
                   const origin = on ? undefined : fromOrigin.get(s.id);
                   return (
-                    <button key={s.id} className="chip-filter" aria-pressed={on} disabled={!!origin} onClick={() => toggleSpell(s.id)}>
+                    <ChipWithInfo key={s.id} name={s.name} pressed={on} disabled={!!origin} onToggle={() => toggleSpell(s.id)} onInfo={() => info.showSpell(s.id)}>
                       {s.name}{origin ? ` · ya lo tienes (${origin})` : ""}
-                    </button>
+                    </ChipWithInfo>
                   );
                 })}
               </div>
             </div>
           ))}
+          {info.sheet}
         </Tile>
       )}
 
