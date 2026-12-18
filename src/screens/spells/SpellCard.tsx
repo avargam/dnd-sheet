@@ -3,7 +3,7 @@ import { RichText } from "../../components/RichText";
 import { areaWithAlt } from "../../lib/aoe";
 import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
-import type { Spell } from "../../types/spells";
+import type { Spell, SpellEn } from "../../types/spells";
 import { LazyAoeScene } from "./LazyAoeScene";
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
@@ -13,8 +13,11 @@ const COMPONENTS = [
   { key: "m", letter: "M", name: "Material" },
 ] as const;
 
-/** Una tarjeta de la baraja: datos calculados con tus stats, texto plegable y botón de lanzar. */
-export function SpellCard({ spell: s, active, position }: { spell: Spell; active: boolean; position: string }) {
+/**
+ * Una tarjeta de la baraja: datos calculados con tus stats, texto plegable y botón de lanzar.
+ * Con `en`, el conjuro (nombre, datos y texto) se ve como en el original en inglés; los controles siguen en español.
+ */
+export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en?: SpellEn; active: boolean; position: string }) {
   const { active: c, update } = useStore();
   const options = castOptions(c, s);
   const firstAvailable = options.find((o) => o.current > 0) ?? options[0];
@@ -31,13 +34,21 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
   const noSlot = s.level > 0 && (!chosen || chosen.current <= 0);
   const breaksConcentration = s.concentration && c.concentration && c.concentration !== s.id ? lookupSpell(c, c.concentration)?.name : undefined;
 
-  const subtitle = [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(" · ");
+  const name = en?.name ?? s.name;
+  const subtitle = en
+    ? [en.school, s.level === 0 ? "Cantrip" : `Level ${s.level}`, en.time].join(" · ")
+    : [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(" · ");
+  const range = en?.range ?? s.range;
+  const area = s.area && (en ? areaWithAlt(s.area, s.areaAlt, "en") + (s.areaFrom === "self" ? " from you" : "") : areaWithAlt(s.area, s.areaAlt) + (s.areaFrom === "self" ? " desde ti" : ""));
+  const material = en ? /\bM \((.+)\)$/.exec(en.components)?.[1] : typeof s.components.m === "string" ? s.components.m : undefined;
+  const text = en?.text ?? s.text;
+  const higher = en ? en.higher : s.higher;
   const stats: [string, string, boolean?][] = [];
   if (roll) stats.push([s.save ? "Salvación" : "Ataque", roll.replace(/^ATK /, ""), true]);
   if (effect) stats.push([s.heal ? "Curación" : "Daño", effect]);
-  stats.push(s.area ? ["Área", areaWithAlt(s.area, s.areaAlt) + (s.areaFrom === "self" ? " desde ti" : "")] : ["Alcance", s.range]);
-  if (s.area && s.areaFrom === "point") stats.push(["Alcance", s.range]);
-  stats.push(["Duración", (s.concentration ? "Conc., " : "") + s.duration]);
+  stats.push(area ? ["Área", area] : ["Alcance", range]);
+  if (s.area && s.areaFrom === "point") stats.push(["Alcance", range]);
+  stats.push(["Duración", (s.concentration ? "Conc., " : "") + (en?.duration ?? s.duration)]);
 
   const cast = (ritual = false) => update((x) => castSpell(x, s, chosen?.key, { ritual }));
   const castLabel = turnUsed
@@ -55,10 +66,10 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
           : <>Lanzar · gasta slot de <span className="digits">{ord(chosen!.level)}</span></>;
 
   return (
-    <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${s.name}, ${position}`}>
+    <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${name}, ${position}`} lang={en ? "en" : undefined}>
       <header className="spell-head">
         <div style={{ minWidth: 0 }}>
-          <h2 className="spell-name">{s.name}</h2>
+          <h2 className="spell-name">{name}</h2>
           <div className="spell-sub">{subtitle}</div>
         </div>
         <span className="spell-level num" aria-label={s.level === 0 ? "Truco" : `Nivel ${s.level}`}>{s.level === 0 ? "T" : s.level}</span>
@@ -70,9 +81,9 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
         ))}
         {s.ritual && <span className="chip">Ritual</span>}
       </div>
-      {typeof s.components.m === "string" && <div className="spell-sub">M: {s.components.m}.</div>}
+      {material && <div className="spell-sub">M: {material}{/[.)]$/.test(material) ? "" : "."}</div>}
 
-      {s.area && (active ? <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} /> : <div className="aoe-scene" aria-hidden />)}
+      {s.area && (active ? <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} lang={en ? "en" : "es"} /> : <div className="aoe-scene" aria-hidden />)}
 
       <div className="spell-stats">
         {stats.map(([k, v, accent]) => (
@@ -82,9 +93,11 @@ export function SpellCard({ spell: s, active, position }: { spell: Spell; active
 
       <div className={`spell-text ${expanded ? "open" : ""}`}>
         {/* Cerrado, solo el primer párrafo (las invocaciones traen después el perfil del espíritu). */}
-        <RichText text={expanded ? s.text : s.text.split(/\n{2,}/)[0]} />
-        {expanded && s.higher && <p><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
-        {(s.higher || s.text.length > 150) && (
+        <RichText text={expanded ? text : text.split(/\n{2,}/)[0]} />
+        {expanded && higher && (en
+          ? <RichText text={higher} lead={<b>{s.level === 0 ? "Cantrip Upgrade." : "Using a Higher-Level Spell Slot."}</b>} />
+          : <p><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {higher}</p>)}
+        {(higher || text.length > 150) && (
           <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
             {expanded ? "Ocultar texto ▴" : "Leer texto completo ▾"}
           </button>

@@ -9,6 +9,7 @@ import { DeathSaves } from "./DeathSaves";
 import { TraitsPanel } from "./TraitsPanel";
 import { ClassFeaturesPanel } from "./ClassFeatures";
 import { RestDialog } from "./RestDialog";
+import { LevelUpSheet } from "./character/LevelUpSheet";
 import type { RestKind } from "../lib/rest";
 import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
@@ -29,6 +30,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const [selected, setSelected] = useState<AbilityKey | null>(null);
   const wide = useMediaQuery(WIDE);
   const [resting, setResting] = useState<RestKind | null>(null);
+  const [levelingUp, setLevelingUp] = useState(false);
   // En teléfono, la hoja se divide en tres pestañas; en tablet cabe todo y los rasgos van al final.
   const [view, setView] = useState<"combate" | "rasgos" | "clase">("combate");
   const showCombat = wide || view === "combate";
@@ -61,9 +63,12 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
           >
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
           </button>
-          <div className="tile" style={{ width: 44, height: 44, background: "var(--lapis)", color: "var(--on-lapis)", alignItems: "center", justifyContent: "center", padding: 0, gap: 0 }}>
+          {wide && c.level < 20 && <button className="btn level-up-btn" onClick={() => setLevelingUp(true)}>Subir a nivel {c.level + 1}</button>}
+          <button className="tile level-badge" onClick={() => setLevelingUp(true)}
+            aria-label={c.level < 20 ? `Nivel ${c.level}. Subir a nivel ${c.level + 1}` : `Nivel ${c.level}`}>
             <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
-          </div>
+            {c.level < 20 && <span className="level-badge-plus" aria-hidden>+</span>}
+          </button>
         </div>
       </header>
 
@@ -152,6 +157,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       {showTraits && <TraitsPanel c={c} />}
       {showClass && <ClassFeaturesPanel c={c} />}
       {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
+      {levelingUp && <LevelUpSheet onClose={() => setLevelingUp(false)} />}
     </div>
   );
 }

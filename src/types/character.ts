@@ -88,4 +88,9 @@ export interface Character {
   concentration?: string;
   /** Acciones usadas este turno (la app no tira dados ni resuelve combate). */
   turn: { action: boolean; bonus: boolean; reaction: boolean };
+  /** Cómo deshacer la última subida de nivel (lib/levelUp.ts). Se borra al editar el personaje. */
+  levelUndo?: LevelSnapshot;
 }
+
+/** Lo que cambia el asistente de subir de nivel, para deshacerlo. */
+export type LevelSnapshot = Pick<Character, "level" | "abilities" | "saveProficiencies" | "subclass" | "classOption" | "feats" | "skills" | "spells"> & { hpMax: number };

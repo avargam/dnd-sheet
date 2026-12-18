@@ -41,6 +41,17 @@ describe("conjuros", () => {
     expect(damageText(mago, spell("proyectil-magico"), 3)).toBe("5 × 1d4+1 fuerza");
   });
 
+  it("dos daños, HP temporales y bono fijo por nivel de slot", () => {
+    const mago = char("mago");
+    expect(damageText(mago, spell("tormenta-de-hielo"), 5)).toBe("3d10 contundente + 4d6 frío");
+    expect(damageText(mago, spell("columna-flamigera"), 6)).toBe("6d6 fuego + 6d6 radiante");
+    expect(damageText(mago, spell("cuchillo-de-hielo"), 2)).toBe("1d10 perforante + 3d6 frío");
+    expect(healText(mago, spell("falsa-vida"), 1)).toBe("2d4+4 HP temporales");
+    expect(healText(mago, spell("falsa-vida"), 3)).toBe("2d4+14 HP temporales");
+    // Escudo de fuego no es un ataque de conjuro: no muestra bono de ataque.
+    expect(rollText(mago, spell("escudo-de-fuego"))).toBeUndefined();
+  });
+
   it("los trucos escalan con el nivel del personaje", () => {
     const mago = char("mago");
     expect(damageText({ ...mago, level: 4 }, spell("rayo-fuego"), 0)).toBe("1d10 fuego");

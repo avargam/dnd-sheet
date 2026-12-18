@@ -10,6 +10,8 @@ export interface SpellDice {
   cantripScales?: boolean;   // trucos: ×2 a nivel 5, ×3 a 11, ×4 a 17
   addMod?: boolean;          // suma el modificador de lanzamiento
   flat?: number;             // bono fijo (Proyectil mágico: +1)
+  perSlotFlat?: number;      // bono fijo por cada nivel de slot por encima (Falsa vida: +5)
+  temp?: boolean;            // curación: son HP temporales
 }
 
 export interface Spell {
@@ -31,7 +33,8 @@ export interface Spell {
   save?: AbilityKey;
   /** Requiere tirada de ataque de conjuro (se muestra tu bono). */
   attack?: boolean;
-  damage?: SpellDice & { type: string };
+  /** Daño; `extra` es un segundo daño que se suma (Tormenta de hielo: 2d10 contundente + 4d6 frío). */
+  damage?: SpellDice & { type: string; extra?: SpellDice & { type: string } };
   heal?: SpellDice;
   /** Varios proyectiles o rayos: "3 dardos", "+1 por nivel de slot". */
   count?: { base: number; perSlot?: number; cantripScales?: boolean; unit: string };
