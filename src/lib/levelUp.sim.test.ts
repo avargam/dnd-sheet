@@ -13,7 +13,7 @@ import { proficiencyBonus } from "./calc";
 import { pickOptions, picked, spellGrants } from "./grants";
 import {
   applyLevelUp, autoChanges, bookOptions, cantripOptions, compose, decisions, expertiseOptions, featAbilityBoost, hitDie, hpGain,
-  improvementAt, improvementFeats, newBookSpells, pending, startLevelUp, undoLevelUp,
+  improvementAt, improvementFeats, newBookSpells, skillOptions, CAPSTONE, pending, startLevelUp, undoLevelUp,
   type HpChoice, type ImprovementChoice, type LevelUpState,
 } from "./levelUp";
 
@@ -64,6 +64,12 @@ function resolve(before: Character, st: Strategy): LevelUpState {
         const opts = firstNew(bookOptions(after).map((x) => x.id).reverse(), known, need);
         expect(opts.length, `${where}: no quedan conjuros para el libro`).toBe(need);
         setDraft({ spells: { ...s.draft.spells, known: [...known, ...opts] } });
+        break;
+      }
+      case "habilidades": {
+        const opts = skillOptions(before).filter((n) => !s.draft.skills.find((k) => k.name === n)?.proficient).slice(0, d.count!);
+        expect(opts.length, `${where}: no quedan habilidades`).toBe(d.count);
+        setDraft({ skills: [...s.draft.skills.filter((k) => !opts.includes(k.name)), ...opts.map((name) => ({ name, proficient: true }))] });
         break;
       }
       case "pericia": {
@@ -129,7 +135,7 @@ function step(before: Character, st: Strategy): Character {
   expect(proficiencyBonus(up.level), where).toBe(Math.ceil(up.level / 4) + 1);
   for (const a of ABILITIES) {
     expect(up.abilities[a], `${where}: ${a}`).toBeGreaterThanOrEqual(before.abilities[a]);
-    expect(up.abilities[a], `${where}: ${a}`).toBeLessThanOrEqual(Math.max(before.abilities[a], improvementAt(up.classId, up.level) === "epic" ? 30 : 20));
+    expect(up.abilities[a], `${where}: ${a}`).toBeLessThanOrEqual(Math.max(before.abilities[a], improvementAt(up.classId, up.level) === "epic" ? 30 : up.level === 20 && CAPSTONE[up.classId] ? 25 : 20));
   }
   for (const [k, r] of Object.entries(up.resources)) {
     expect(Number.isFinite(r.max) && r.max >= 0, `${where}: recurso ${k} max=${r.max}`).toBe(true);
@@ -224,4 +230,52 @@ describe("subir de nivel: simulación 1 → 20", () => {
       while (c.level < 20) c = step(c, st);
     });
   }
+
+  it("bárbaro 19 → 20: Campeón primigenio sube STR y CON 4 (máx. 25) y los HP por la CON", () => {
+    const c = fresh("barbaro", { level: 19, subclass: SUBCLASSES.barbaro[0], abilities: { STR: 23, DEX: 14, CON: 16, INT: 8, WIS: 12, CHA: 10 }, hp: { current: 200, max: 200, temp: 0 } });
+    const s = { ...startLevelUp(c), hp: { mode: "avg" } as HpChoice };
+    expect(pending(c, s)).toEqual([]);
+    const after = compose(c, s);
+    expect(after.abilities.STR).toBe(25);
+    expect(after.abilities.CON).toBe(20);
+    // d12: 7 + CON 20 (+5), y +2 retroactivo por cada uno de los 19 niveles anteriores.
+    expect(hpGain(c, after, s.hp)).toBe(7 + 5 + 19 * 2);
+    const rows = autoChanges(c, s).filter((x) => x.note?.startsWith("Campeón primigenio"));
+    expect(rows.map((x) => `${x.label} ${x.from}→${x.to}`)).toEqual(["STR 23→25", "CON 16→20"]);
+    const up = applyLevelUp(c, s);
+    expect(up.abilities.STR).toBe(25);
+    expect(undoLevelUp(up).abilities).toEqual(c.abilities);
+  });
+
+  it("monje 19 → 20: Cuerpo y mente sube DEX y WIS; otras clases no cambian", () => {
+    const m = fresh("monje", { level: 19, subclass: SUBCLASSES.monje[0] });
+    const s = { ...startLevelUp(m), hp: { mode: "avg" } as HpChoice };
+    expect(compose(m, s).abilities.DEX).toBe(Math.min(25, m.abilities.DEX + 4));
+    expect(compose(m, s).abilities.WIS).toBe(Math.min(25, m.abilities.WIS + 4));
+    const g = fresh("guerrero", { level: 19, subclass: SUBCLASSES.guerrero[0] });
+    expect(compose(g, { ...startLevelUp(g), hp: { mode: "avg" } }).abilities).toEqual(g.abilities);
+  });
+
+  it("Experto en habilidades: pide una competencia y una pericia (que puede ir en la nueva)", () => {
+    const c = fresh("guerrero", { level: 3, subclass: SUBCLASSES.guerrero[0] });
+    let s: LevelUpState = { ...startLevelUp(c), hp: { mode: "avg" }, improvement: { mode: "feat", abilities: [], feat: "Experto en habilidades", featAbility: "DEX" } };
+    const ds = decisions(c, s);
+    expect(ds.filter((d) => d.id === "habilidades" || d.id === "pericia").map((d) => `${d.id}:${d.count}:${d.required}`)).toEqual(["habilidades:1:true", "pericia:1:true"]);
+    const nueva = skillOptions(c)[0];
+    s = { ...s, draft: { ...s.draft, skills: [...s.draft.skills, { name: nueva, proficient: true }] } };
+    expect(expertiseOptions(c, compose(c, s))).toContain(nueva);
+    s = { ...s, draft: { ...s.draft, skills: s.draft.skills.map((k) => (k.name === nueva ? { ...k, expertise: true } : k)) } };
+    expect(pending(c, s)).toEqual([]);
+    const up = applyLevelUp(c, s);
+    expect(up.skills.find((k) => k.name === nueva)).toMatchObject({ proficient: true, expertise: true });
+    expect(undoLevelUp(up).skills).toEqual(c.skills);
+  });
+
+  it("Hábil: las tres competencias son opcionales (pueden ser herramientas)", () => {
+    const c = fresh("mago", { level: 3, subclass: SUBCLASSES.mago[0] });
+    const s: LevelUpState = { ...startLevelUp(c), hp: { mode: "avg" }, improvement: { mode: "feat", abilities: [], feat: "Hábil" } };
+    const d = decisions(c, s).find((x) => x.id === "habilidades");
+    expect(d).toMatchObject({ required: false, count: 3 });
+    expect(decisions(c, s).filter((x) => x.required && !x.done).map((x) => x.id)).not.toContain("habilidades");
+  });
 });

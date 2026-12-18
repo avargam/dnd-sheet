@@ -6,7 +6,7 @@ import { FEAT_CATEGORIES } from "../../data/feats";
 import { fmt } from "../../lib/calc";
 import { useClassFeatures } from "../../lib/classFeatures";
 import {
-  applyLevelUp, autoChanges, bookOptions, cantripOptions, compose, decisions, expertiseOptions, featAbilityBoost, hitDie, hpAverage, hpBonus, hpGain, newBookSpells,
+  applyLevelUp, autoChanges, bookOptions, cantripOptions, compose, decisions, expertiseOptions, featAbilityBoost, hitDie, hpAverage, hpBonus, hpGain, newBookSpells, skillOptions,
   improvementAt, improvementFeats, pending, prepareOptions, startLevelUp, undoLevelUp, type Decision, type ImprovementChoice, type LevelUpState,
 } from "../../lib/levelUp";
 import { lookupSpell, ord, togglePrepared } from "../../lib/spells";
@@ -229,6 +229,24 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
                 onToggle={toggleKnown} />
             </div>
           ))}
+        </>
+      );
+    }
+    case "habilidades": {
+      const was = (name: string) => !!before.skills.find((x) => x.name === name)?.proficient;
+      const picked = s.draft.skills.filter((x) => x.proficient && !was(x.name)).map((x) => x.name);
+      const toggle = (name: SkillName) => {
+        const on = picked.includes(name);
+        // Quitar una recién elegida también quita la pericia que se le hubiera puesto ahora.
+        const skills = s.draft.skills.some((x) => x.name === name)
+          ? s.draft.skills.map((x) => (x.name === name ? { ...x, proficient: !on, expertise: on ? undefined : x.expertise } : x))
+          : [...s.draft.skills, { name, proficient: true }];
+        setDraft({ skills });
+      };
+      return (
+        <>
+          <PickChips label="Habilidades" options={skillOptions(before).map((n) => ({ id: n, name: n }))} picked={picked} max={d.count ?? 1} onToggle={(id) => toggle(id as SkillName)} />
+          {s.improvement?.feat === "Hábil" && <span className="hint">Si prefieres herramientas, anótalas después en el editor.</span>}
         </>
       );
     }

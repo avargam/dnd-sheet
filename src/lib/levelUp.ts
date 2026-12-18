@@ -2,7 +2,7 @@ import { CLASS_OPTIONS, SUBCLASS_LEVEL } from "../data/origins";
 import { FEATS, featOf, type Feat } from "../data/feats";
 import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
 import { attacksPerAction } from "../data/rules";
-import { ABILITIES, type AbilityKey, type Character, type ClassId, type LevelSnapshot, type SkillName } from "../types/character";
+import { ABILITIES, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type LevelSnapshot, type SkillName } from "../types/character";
 import type { ClassFeature } from "../types/features";
 import type { Spell } from "../types/spells";
 import { abilityMod, fmt, proficiencyBonus, spellAttack, spellSaveDC } from "./calc";
@@ -140,8 +140,21 @@ export function hpGain(before: Character, after: Character, choice: HpChoice | n
 // ——— El personaje resultante ———
 
 /** El borrador con la mejora aplicada y los HP máximos nuevos (si ya se eligieron). */
+/** Rasgos de nivel 20 que suben características: +4, hasta 25. */
+export const CAPSTONE: Partial<Record<ClassId, { feature: string; abilities: AbilityKey[]; max: number }>> = {
+  barbaro: { feature: "Campeón primigenio", abilities: ["STR", "CON"], max: 25 },
+  monje: { feature: "Cuerpo y mente", abilities: ["DEX", "WIS"], max: 25 },
+};
+function withCapstone(before: Character, c: Character): Character {
+  const cap = CAPSTONE[c.classId];
+  if (!cap || c.level !== 20 || before.level >= 20) return c;
+  const abilities = { ...c.abilities };
+  for (const a of cap.abilities) abilities[a] = Math.max(abilities[a], Math.min(cap.max, abilities[a] + 4));
+  return { ...c, abilities };
+}
+
 export function compose(before: Character, s: LevelUpState): Character {
-  const after = withImprovement(s.draft, s.improvement, improvementAt(s.draft.classId, s.draft.level));
+  const after = withCapstone(before, withImprovement(s.draft, s.improvement, improvementAt(s.draft.classId, s.draft.level)));
   const gain = hpGain(before, after, s.hp);
   return gain == null ? after : { ...after, hp: { ...after.hp, max: before.hp.max + gain } };
 }
@@ -150,11 +163,20 @@ const classCantrips = (c: Character) => c.spells.known.filter((id) => lookupSpel
 const bookSpells = (c: Character) => c.spells.known.filter((id) => (lookupSpell(c, id)?.level ?? 0) >= 1);
 /** Conjuros de nivel 1+ que se añadieron al libro en esta subida (sin trucos). */
 export const newBookSpells = (before: Character, after: Character) => bookSpells(after).filter((id) => !before.spells.known.includes(id));
+const proficientCount = (c: Character) => c.skills.filter((s) => s.proficient).length;
+/** Dotes que dan competencias o pericias en habilidades (Hábil: tres; Experto en habilidades: una y una pericia). */
+export const SKILL_FEATS: Record<string, { proficiencies: number; expertise: number; tools?: boolean }> = {
+  "Hábil": { proficiencies: 3, expertise: 0, tools: true },
+  "Experto en habilidades": { proficiencies: 1, expertise: 1 },
+};
+/** Lo que pide en habilidades la dote elegida en esta subida, si pide algo. */
+export const skillFeatOf = (s: LevelUpState) =>
+  (s.improvement?.mode === "feat" && improvementAt(s.draft.classId, s.draft.level) ? SKILL_FEATS[s.improvement.feat ?? ""] : undefined);
 const expertiseCount = (c: Character) => c.skills.filter((s) => s.expertise).length;
 
 // ——— Decisiones ———
 
-export type DecisionId = "hp" | "subclase" | "opcionClase" | "mejora" | "origen" | "trucos" | "libro" | "pericia" | "preparar";
+export type DecisionId = "hp" | "subclase" | "opcionClase" | "mejora" | "origen" | "trucos" | "libro" | "habilidades" | "pericia" | "preparar";
 export interface Decision {
   id: DecisionId;
   label: string;
@@ -196,7 +218,14 @@ export function decisions(before: Character, s: LevelUpState): Decision[] {
     const added = newBookSpells(before, after).length;
     out.push({ id: "libro", label: "Añade 2 conjuros a tu libro", required: true, count: 2, done: added >= 2 });
   }
-  const expertise = EXPERTISE[after.classId]?.[level];
+  const sf = skillFeatOf(s);
+  if (sf?.proficiencies) {
+    const n = sf.proficiencies;
+    // Hábil también admite herramientas (se anotan en el editor): por eso no bloquea la subida.
+    out.push({ id: "habilidades", label: n === 1 ? "Competencia en una habilidad" : `Competencia en ${n} habilidades o herramientas`, required: !sf.tools, count: n,
+      done: proficientCount(after) >= proficientCount(before) + n });
+  }
+  const expertise = (EXPERTISE[after.classId]?.[level] ?? 0) + (sf?.expertise ?? 0);
   if (expertise) out.push({ id: "pericia", label: `Pericia en ${expertise === 1 ? "una habilidad" : `${expertise} habilidades`}`, required: true, count: expertise, done: expertiseCount(after) >= expertiseCount(before) + expertise });
 
   const prepGain = preparedMax(after) - preparedMax(before);
@@ -219,6 +248,9 @@ export const bookOptions = (c: Character): Spell[] =>
   spellsForClass("mago").filter((x) => x.level >= 1 && x.level <= maxSpellLevel(c)).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
 /** Conjuros que puede preparar y aún no tiene preparados. */
 export const prepareOptions = (c: Character): Spell[] => preparableSpells(c, maxSpellLevel(c));
+/** Habilidades sin competencia antes de subir (las elegidas ahora siguen en la lista para poder quitarlas). */
+export const skillOptions = (before: Character): SkillName[] =>
+  SKILL_NAMES.filter((n) => !before.skills.find((s) => s.name === n)?.proficient).sort();
 /** Habilidades con competencia y sin pericia (o con la pericia elegida ahora). */
 export const expertiseOptions = (before: Character, after: Character): SkillName[] =>
   after.skills.filter((s) => s.proficient && (!s.expertise || !before.skills.find((b) => b.name === s.name)?.expertise)).map((s) => s.name).sort();
@@ -241,6 +273,8 @@ export function autoChanges(before: Character, s: LevelUpState, features: ClassF
   const gain = hpGain(before, after, s.hp);
   out.push({ label: "HP máximos", from: String(before.hp.max), to: gain == null ? "?" : String(before.hp.max + gain), note: gain == null ? "Según lo que elijas." : "También suben tus HP actuales." });
   push("Bono de competencia", fmt(proficiencyBonus(before.level)), fmt(proficiencyBonus(after.level)), "Ataques, salvaciones y habilidades competentes.");
+  const cap = CAPSTONE[after.classId];
+  if (cap && after.level === 20) for (const a of cap.abilities) push(a, before.abilities[a], after.abilities[a], `${cap.feature}: +4, hasta ${cap.max}.`);
 
   const a0 = castingAbility(before);
   const a1 = castingAbility(after);
