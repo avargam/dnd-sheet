@@ -232,6 +232,8 @@ const UNIT = 10; // px por unidad de física
 const TRAY = 150; // medio lado interior de la bandeja, px
 const FPS = 60;
 const MAX_TIME = 6;
+/** Fotogramas con los que se mira si un dado se desplazó (un sexto de segundo). */
+const SETTLE_WINDOW = 10;
 /**
  * Gravedad en px/s². A esta escala (un d20 mide ~80 px) la real serían ~30 000: se usa menos para que la
  * tirada se pueda seguir con la vista sin parecer flotar. Las velocidades del lanzamiento escalan con √g.
@@ -413,12 +415,28 @@ export class DiceSim {
       world.step(1 / 120, 1 / FPS, 4);
       frame++;
       record();
-      const still = bodies.every((b) => b.sleepState === CANNON.Body.SLEEPING || (b.velocity.length() < 0.8 * THROW && b.angularVelocity.length() < 0.9 * THROW));
+      const still = bodies.every((b, i) => b.sleepState === CANNON.Body.SLEEPING
+        || (b.velocity.length() < 0.8 * THROW && b.angularVelocity.length() < 0.9 * THROW)
+        || this.barelyMoved(this.dice[i]));
       calm = still ? calm + 1 : 0;
       if (frame > 20 && calm >= 6) break;
     }
     this.duration = frame / FPS;
     return this.dice.every((d) => this.flatness(d, d.frames[d.frames.length - 1].q) > 0.9);
+  }
+
+  /**
+   * ¿El dado casi no se movió en el último sexto de segundo? Un dado apoyado sobre otro tiembla: su velocidad
+   * instantánea tiene picos, pero no se desplaza. Sin esto la tirada podía alargarse hasta MAX_TIME.
+   */
+  private barelyMoved(d: Die) {
+    const f = d.frames;
+    if (f.length <= SETTLE_WINDOW) return false;
+    const a = f[f.length - 1], b = f[f.length - 1 - SETTLE_WINDOW];
+    const moved = Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]);
+    const dot = Math.abs(a.q[0] * b.q[0] + a.q[1] * b.q[1] + a.q[2] * b.q[2] + a.q[3] * b.q[3]);
+    const turned = 2 * Math.acos(Math.min(1, dot));
+    return moved < 2 && turned < 0.06;
   }
 
   /** Avanza la reproducción `dt` segundos. Devuelve true al terminar. */
