@@ -37,7 +37,7 @@ export function diceAt(c: Character, spell: Spell, sd: SpellDice, slot: number):
   if (spell.level === 0 && sd.cantripScales) n *= cantripTier(c.level);
   if (sd.perSlot && slot > spell.level) n += parse(sd.perSlot).n * (slot - spell.level);
   const ability = abilityFor(c, spell);
-  const bonus = (sd.flat ?? 0) + (sd.addMod && ability ? abilityMod(c.abilities[ability]) : 0);
+  const bonus = (sd.flat ?? 0) + (sd.perSlotFlat ?? 0) * Math.max(0, slot - spell.level) + (sd.addMod && ability ? abilityMod(c.abilities[ability]) : 0);
   return `${n}d${faces}${bonus ? fmt(bonus).replace("−", "-") : ""}`;
 }
 
@@ -49,15 +49,17 @@ export function countAt(c: Character, spell: Spell, slot: number): number {
   return k.base + (k.perSlot ?? 0) * Math.max(0, slot - spell.level);
 }
 
-/** Texto de daño: "8d6 fuego", "3 × 1d4+1 fuerza". */
+/** Texto de daño: "8d6 fuego", "3 × 1d4+1 fuerza", "2d10 contundente + 4d6 frío". */
 export function damageText(c: Character, spell: Spell, slot: number): string | undefined {
   if (!spell.damage) return undefined;
   const count = countAt(c, spell, slot);
   const dice = diceAt(c, spell, spell.damage, slot);
-  return `${count > 1 ? `${count} × ` : ""}${dice} ${spell.damage.type}`;
+  const extra = spell.damage.extra ? ` + ${diceAt(c, spell, spell.damage.extra, slot)} ${spell.damage.extra.type}` : "";
+  return `${count > 1 ? `${count} × ` : ""}${dice} ${spell.damage.type}${extra}`;
 }
 
-export const healText = (c: Character, spell: Spell, slot: number) => (spell.heal ? `${diceAt(c, spell, spell.heal, slot)} HP` : undefined);
+export const healText = (c: Character, spell: Spell, slot: number) =>
+  (spell.heal ? `${diceAt(c, spell, spell.heal, slot)} ${spell.heal.temp ? "HP temporales" : "HP"}` : undefined);
 
 /** "DEX DC 15" o "ATK +7" según el conjuro. */
 export function rollText(c: Character, spell: Spell): string | undefined {

@@ -102,7 +102,7 @@ ${spirit("Espíritu bestial (bestia Pequeña)", [
     text: "Blandes el arma y salen disparadas copias espectrales (o su munición). Cada criatura que elijas y veas en un cono de 60 ft hace una salvación de DEX: 5d8 de daño de fuerza si falla, la mitad si la supera.",
     higher: "+1d8 por cada nivel de slot por encima del 3." },
   { id: "manto-del-cruzado", name: "Manto del cruzado", level: 3, school: "Evocación", time: "action", range: "Personal", components: { v: V }, duration: "1 minuto", concentration: true,
-    area: { kind: "emanation", radius: 30 }, areaFrom: "self",
+    area: { kind: "emanation", radius: 30 }, areaFrom: "self", damage: { dice: "1d4", type: "radiante extra" },
     text: "Irradias un aura en una emanación de 30 ft. Dentro, tú y tus aliados hacéis 1d4 de daño radiante adicional al acertar con un arma o un ataque sin armas." },
   { id: "arma-elemental", name: "Arma elemental", level: 3, school: "Transmutación", time: "action", range: "Toque", components: { v: V, s: S }, duration: "1 hora", concentration: true,
     text: "Un arma no mágica que tocas se vuelve mágica. Elige ácido, frío, fuego, relámpago o trueno: mientras dure, tiene +1 a las tiradas de ataque y hace 1d4 de daño adicional de ese tipo al acertar.",

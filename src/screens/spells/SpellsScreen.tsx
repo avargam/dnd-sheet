@@ -5,6 +5,8 @@ import { fmt, spellAttack, spellSaveDC } from "../../lib/calc";
 import { castingAbility, knownSpells, isPrepared, lookupSpell, ord, preparedCount, preparedMax, spellAbility } from "../../lib/spells";
 import { PrepareSheet } from "./PrepareSheet";
 import { useStore } from "../../state/store";
+import { LangToggle } from "../../components/ui/LangToggle";
+import { useSpellLang } from "../../lib/useSpellLang";
 import { SpellCard } from "./SpellCard";
 
 type Filter = "preparados" | "todos" | number;
@@ -22,7 +24,10 @@ export function SpellsScreen({ tabs }: { tabs?: ReactNode } = {}) {
   const [filter, setFilter] = useState<Filter>("preparados");
   const [preparing, setPreparing] = useState(false);
 
-  const all = useMemo(() => knownSpells(c).sort((a, b) => a.level - b.level || a.name.localeCompare(b.name)), [c]);
+  // El mismo idioma que el compendio: en inglés, todas las tarjetas muestran el texto original.
+  const { lang, setLang, en } = useSpellLang();
+  const nameOf = (id: string, name: string) => en?.[id]?.name ?? name;
+  const all = useMemo(() => knownSpells(c).sort((a, b) => a.level - b.level || nameOf(a.id, a.name).localeCompare(nameOf(b.id, b.name))), [c, en]);
   const levels = [...new Set(all.map((s) => s.level))];
   const list = all.filter((s) => (filter === "todos" ? true : filter === "preparados" ? isPrepared(c, s) : s.level === filter));
 
@@ -73,24 +78,27 @@ export function SpellsScreen({ tabs }: { tabs?: ReactNode } = {}) {
 
       {concentrating && (
         <div className="tile concentration" role="status">
-          <span><span className="label">Concentración</span> <b>{concentrating.name}</b></span>
+          <span><span className="label">Concentración</span> <b>{en?.[concentrating.id]?.name ?? concentrating.name}</b></span>
           <button className="text-btn" onClick={() => update((x) => ({ ...x, concentration: undefined }))}>Terminar</button>
         </div>
       )}
 
-      <div className="chips-scroll" role="group" aria-label="Filtrar conjuros">
-        {(["preparados", "todos", ...levels] as Filter[]).map((f) => (
-          <button key={String(f)} className="chip-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-            {f === "preparados" ? "Preparados" : f === "todos" ? "Todos" : f === 0 ? "Trucos" : ord(f)}
-          </button>
-        ))}
+      <div className="row" style={{ gap: 6 }}>
+        <div className="chips-scroll" role="group" aria-label="Filtrar conjuros" style={{ flex: 1, minWidth: 0 }}>
+          {(["preparados", "todos", ...levels] as Filter[]).map((f) => (
+            <button key={String(f)} className="chip-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {f === "preparados" ? "Preparados" : f === "todos" ? "Todos" : f === 0 ? "Trucos" : ord(f)}
+            </button>
+          ))}
+        </div>
+        <LangToggle lang={lang} setLang={setLang} label="Idioma de los conjuros" />
       </div>
 
       {list.length === 0 ? (
         <p className="hint" style={{ textAlign: "center" }}>No hay conjuros con este filtro.</p>
       ) : (
         <Deck items={list} label="Baraja de conjuros" resetKey={`${c.id}:${filter}`}
-          renderCard={(s, active, position) => <SpellCard spell={s} active={active} position={position} />} />
+          renderCard={(s, active, position) => <SpellCard spell={s} en={en?.[s.id]} active={active} position={position} />} />
       )}
       {preparing && <PrepareSheet onClose={() => setPreparing(false)} />}
     </div>

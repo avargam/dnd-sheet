@@ -423,14 +423,23 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .trait { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; border-top: 1px solid rgba(184, 134, 43, 0.3); }
 .trait b { font-size: 13px; }
 .trait span { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.trait .feature-text { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.trait .rich-list { padding-left: 16px; font-size: 12px; color: var(--muted); }
+.trait-fold > summary { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; list-style: none; }
+.trait-fold > summary::-webkit-details-marker { display: none; }
+.trait-fold > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: 12px; }
+.trait-fold[open] > summary::after { content: "▴"; }
+.trait-fold .tag { min-height: 20px; padding: 0 8px; font-size: 11px; }
 .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(39, 64, 122, 0.1); color: var(--lapis-text); font-size: 12px; font-weight: 600; }
 .prof-list { display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; margin: 0; font-size: 13px; }
 .prof-list dd { margin: 0; }
 @media (min-width: 600px) {
-  .traits-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; margin-top: 6px; }
+  /* Dos columnas que se reparten como mampostería: un bloque largo no deja un hueco junto a uno corto. */
+  .traits-grid { display: block; columns: 2; column-gap: 10px; margin-top: 6px; }
+  .traits-grid > .traits-tile { break-inside: avoid; margin-bottom: 10px; }
   .trait b { font-size: 14px; }
-  .trait span { font-size: 13px; }
+  .trait span, .trait .feature-text, .trait .rich-list { font-size: 13px; }
 }
 
 /* Editor › Origen */
