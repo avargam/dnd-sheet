@@ -2,7 +2,7 @@ import { withGearStats } from "../lib/itemCompendium";
 import { syncResources } from "../lib/resources";
 import { alwaysPrepared } from "../lib/spells";
 import { featOf, speciesGivesFeat } from "../data/feats";
-import { CLASS_PROFICIENCIES, backgroundOf, normalizeSpecies, normalizeSubclass } from "../data/origins";
+import { CLASS_PROFICIENCIES, backgroundOf, speciesGivesSkill, normalizeSpecies, normalizeSubclass } from "../data/origins";
 import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
 import { SAMPLE_ORIGINS } from "../data/sampleOrigins";
@@ -82,6 +82,12 @@ export function migrateCharacter(raw: Character): Character {
       if (levelUndo) { const k = levelUndo.feats.indexOf(speciesFeat); if (k >= 0) levelUndo = { ...levelUndo, feats: levelUndo.feats.filter((_, j) => j !== k) }; }
     }
   }
+  // Hábil: los humanos guardados antes de existir la eligen (los de ejemplo ya tienen la suya entre sus competencias).
+  let speciesSkill = speciesGivesSkill(species) ? raw.speciesSkill : undefined;
+  if (speciesGivesSkill(species) && typeof speciesSkill !== "string") {
+    const fromSample = SAMPLE_ORIGINS[raw.id as ClassId]?.speciesSkill;
+    speciesSkill = fromSample && skills.some((s) => s.name === fromSample && s.proficient) ? fromSample : "";
+  }
   const languages = Array.isArray(raw.languages) ? raw.languages : sample?.languages ?? ["Común"];
   const profs = raw.proficiencies;
   const proficiencies = {
@@ -90,7 +96,7 @@ export function migrateCharacter(raw: Character): Character {
     tools: profs?.tools ?? (bg ? [bg.tool] : []),
   };
   const c = syncResources({
-    ...rest, abilities, saveProficiencies, subclass, species, background, feats, speciesFeat, levelUndo, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
+    ...rest, abilities, saveProficiencies, subclass, species, background, feats, speciesFeat, speciesSkill, levelUndo, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
     ...(customSpells.length ? { customSpells } : {}),
   });
   // Concentración: en un conjuro conocido o siempre preparado (los de clase y subclase no se guardan en la lista).

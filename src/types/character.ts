@@ -60,6 +60,11 @@ export interface Character {
    * ninguna. Va aparte de `feats` para que cambiar de trasfondo no la toque. Todas juntas: allFeats (data/feats.ts).
    */
   speciesFeat?: string;
+  /**
+   * Habilidad que da la especie (Hábil del humano): también se marca competente en `skills`; aquí queda cuál fue, para
+   * mostrarla y quitarla al cambiarla. Vacía si aún no se eligió; sin definir si la especie no da ninguna.
+   */
+  speciesSkill?: SkillName | "";
   languages: string[];
   /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
   proficiencies: { armor: string[]; weapons: string[]; tools: string[] };

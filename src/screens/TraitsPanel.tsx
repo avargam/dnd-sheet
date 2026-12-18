@@ -35,7 +35,15 @@ export function TraitsPanel({ c }: { c: Character }) {
       <Tile className="traits-tile">
         <Label>{c.species ? `Rasgos de especie · ${c.species}` : "Rasgos de especie"}</Label>
         {species
-          ? species.traits.map((t) => <div key={t.name} className="trait"><b>{t.name}</b><RichText text={t.text} className="feature-text" /></div>)
+          ? species.traits.map((t) => (
+              <div key={t.name} className="trait">
+                <b>{t.name}</b>
+                <RichText text={t.text} className="feature-text" />
+                {/* Lo elegido para Hábil y Versátil (la dote se ve también en Dotes). */}
+                {t.name === "Hábil" && c.speciesSkill !== undefined && <span className={c.speciesSkill ? undefined : "hint"}>{c.speciesSkill || "Elígela en el editor de personaje."}</span>}
+                {t.name === "Versátil" && c.speciesFeat !== undefined && <span className={c.speciesFeat ? undefined : "hint"}>{c.speciesFeat || "Elígela en el editor de personaje."}</span>}
+              </div>
+            ))
           : <span className="hint">Elige la especie en el editor de personaje.</span>}
         {species?.options && (() => {
           const opt = speciesOptionOf(c.species, c.speciesOption);
@@ -67,7 +75,7 @@ export function TraitsPanel({ c }: { c: Character }) {
               );
             })
           : <span className="hint">Sin dotes. Se agregan en el editor.</span>}
-        {speciesGivesFeat(c.species) && !c.speciesFeat && <span className="hint">Elige la dote de origen de Versátil en el editor de personaje.</span>}
+        {speciesGivesFeat(c.species) && !c.speciesFeat && <span className="hint">Falta la dote de Versátil: elígela en el editor de personaje.</span>}
       </Tile>
 
       <Tile className="traits-tile">

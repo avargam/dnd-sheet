@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyEdit, editError, exportCharacters, importCharacters, maxSpellLevel, newCharacter, suggestedMaxHp } from "./character";
+import { applyEdit, editError, exportCharacters, importCharacters, maxSpellLevel, newCharacter, suggestedMaxHp, withSpeciesSkill } from "./character";
 import { migrateCharacter } from "../state/migrate";
 import { allFeats, speciesFeatOptions } from "../data/feats";
 import { spellGrants } from "./grants";
@@ -157,5 +157,31 @@ describe("Versátil: la dote de origen del humano", () => {
     const c = { ...m, spells: { ...m.spells, picks: { [trucos.key]: ["luz", "mano-mago"] } } };
     const next = toggleKnown(c, "rayo-de-escarcha");
     expect(next.picks?.[trucos.key]).toEqual(["luz", "mano-mago"]);
+  });
+});
+
+describe("Hábil: la habilidad del humano", () => {
+  it("los humanos de ejemplo tienen la suya entre sus competencias; otros guardados quedan por elegir", () => {
+    const g = sample("guerrero");
+    expect(g.speciesSkill).toBe("Percepción");
+    expect(g.skills.find((s) => s.name === "Percepción")?.proficient).toBe(true);
+    expect(migrateCharacter({ ...g, id: "pj-x", speciesSkill: undefined }).speciesSkill).toBe("");
+    expect(migrateCharacter({ ...g, species: "Orco" }).speciesSkill).toBeUndefined();
+    expect(sample("barbaro").speciesSkill).toBeUndefined();
+  });
+
+  it("cambiarla quita la competencia de la anterior y marca la nueva; quitar la especie la quita", () => {
+    const g = sample("guerrero");
+    const prof = (c: Pick<typeof g, "skills">, n: string) => !!c.skills.find((s) => s.name === n)?.proficient;
+    const otra = withSpeciesSkill(g, "Sigilo");
+    expect(otra.speciesSkill).toBe("Sigilo");
+    expect(prof(otra, "Sigilo")).toBe(true);
+    expect(prof(otra, "Percepción")).toBe(false);
+    // Las demás competencias no se tocan.
+    expect(otra.skills.filter((s) => s.proficient).length).toBe(g.skills.filter((s) => s.proficient).length);
+    const orco = withSpeciesSkill(g, undefined);
+    expect(orco.speciesSkill).toBeUndefined();
+    expect(prof(orco, "Percepción")).toBe(false);
+    expect(withSpeciesSkill(g, "Percepción").skills).toEqual(g.skills);
   });
 });

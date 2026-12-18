@@ -188,6 +188,9 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
 };
 
 /** La opción de especie elegida, si es de la lista. */
+/** Especies que dan una habilidad a elección (el humano, por Hábil). */
+export const speciesGivesSkill = (species: string) => species === "Humano";
+
 export const speciesOptionOf = (species: string, option?: string) => SPECIES_INFO[species]?.options?.choices.find((o) => o.name === option);
 
 // ——— Opciones de clase de nivel 1–2 que dan trucos ———
