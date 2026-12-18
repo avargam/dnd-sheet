@@ -1,4 +1,4 @@
-import { ABILITIES, SKILLS, type AbilityKey, type Character, type ClassId } from "../types/character";
+import { ABILITIES, SKILLS, type AbilityKey, type Character, type ClassId, type SkillName } from "../types/character";
 import { CLASSES } from "../data/classes";
 import { CLASS_PROFICIENCIES } from "../data/origins";
 import { emptyInventory } from "../data/sampleInventories";
@@ -112,6 +112,17 @@ export function applyEdit(before: Character, draft: Character): Character {
     speed: clamp(draft.speed, 0, 200),
     spells,
   });
+}
+
+/**
+ * Cambia la habilidad de Hábil (humano): la anterior deja de ser competente (se eligió entre las que no lo eran) y la
+ * nueva pasa a serlo. `undefined` la quita del todo (otra especie); "" la deja por elegir.
+ */
+export function withSpeciesSkill(c: Character, skill: SkillName | "" | undefined): Pick<Character, "skills" | "speciesSkill"> {
+  const prev = c.speciesSkill;
+  let skills = prev && prev !== skill ? c.skills.filter((s) => s.name !== prev) : c.skills;
+  if (skill && !skills.some((s) => s.name === skill && s.proficient)) skills = [...skills.filter((s) => s.name !== skill), { name: skill, proficient: true }];
+  return { skills, speciesSkill: skill };
 }
 
 /** Mensaje si falta algo para guardar; null si se puede guardar. */

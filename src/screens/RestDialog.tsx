@@ -6,7 +6,7 @@ import { abilityMod, fmt } from "../lib/calc";
 import { changeHp } from "../lib/hp";
 import { rollRecharges } from "../lib/items";
 import { HIT_DIE } from "../lib/resources";
-import { longRest, restPreview, shortRest, spendHitDie, type RestKind } from "../lib/rest";
+import { inspirationTrait, longRest, restPreview, shortRest, spendHitDie, type RestKind } from "../lib/rest";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { useStore } from "../state/store";
 import { lookupSpell } from "../lib/spells";
@@ -21,6 +21,8 @@ const NOTES: Record<RestKind, string> = {
 export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => void }) {
   const { active: c, update } = useStore();
   const changes = restPreview(c, kind);
+  // Ingenioso (humano): Inspiración heroica al terminar el descanso largo, si no la tiene ya.
+  const inspiration = kind === "long" && !c.heroicInspiration ? inspirationTrait(c) : undefined;
   const hd = c.resources.dadosGolpe;
   const con = abilityMod(c.abilities.CON);
   const hpDown = useHoldRepeat(() => update((x) => changeHp(x, -1)));
@@ -59,13 +61,19 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
 
       <Tile>
         <Label>Se recupera</Label>
-        {changes.length === 0 && <span className="hint">Nada: ya está todo al máximo.</span>}
+        {changes.length === 0 && !inspiration && <span className="hint">Nada: ya está todo al máximo.</span>}
         {changes.map((ch) => (
           <div key={ch.key} className="row between" style={{ fontSize: 13 }}>
             <span>{ch.label}</span>
             <span><span style={{ color: "var(--muted)" }}>{ch.from} → </span><b>{ch.to}</b><span style={{ color: "var(--muted)" }}> / {ch.max}</span></span>
           </div>
         ))}
+        {inspiration && (
+          <div className="row between" style={{ fontSize: 13 }}>
+            <span>Inspiración heroica <span style={{ color: "var(--muted)" }}>({inspiration})</span></span>
+            <span><span style={{ color: "var(--muted)" }}>No → </span><b>Sí</b></span>
+          </div>
+        )}
       </Tile>
 
       {kind === "long" && c.concentration && (

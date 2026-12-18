@@ -15,6 +15,16 @@ export function SpellGrantsEditor({ d, set, embedded }: {
   const grants = spellGrants(d);
   if (!grants.length) return null;
 
+  /** Dónde más lo tiene (sus conjuros de clase, lo fijo u otra elección), para no elegirlo dos veces. */
+  const elsewhere = (key: string, id: string): string | undefined => {
+    if (d.spells.known.includes(id)) return "de clase";
+    for (const g of grants) {
+      if (g.fixed.includes(id)) return g.source;
+      for (const p of g.picks) if (p.key !== key && picked(d, p).includes(id)) return g.source;
+    }
+    return undefined;
+  };
+
   const toggle = (p: SpellPick, id: string) => {
     const cur = picked(d, p);
     const next = cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < p.count ? [...cur, id] : p.count === 1 ? [id] : cur;
@@ -42,10 +52,14 @@ export function SpellGrantsEditor({ d, set, embedded }: {
               <div key={p.key} className="field-wrap">
                 <span className="hint">{p.label}: <b className="digits">{cur.length}</b> de {p.count}</span>
                 <div className="spell-pick" role="group" aria-label={`${g.source}: ${p.label}`}>
-                  {pickOptions(p).map((s) => (
-                    <button key={s.id} className="chip-filter" aria-pressed={cur.includes(s.id)} disabled={!cur.includes(s.id) && cur.length >= p.count && p.count > 1}
-                      onClick={() => toggle(p, s.id)}>{s.name}</button>
-                  ))}
+                  {pickOptions(p).map((s) => {
+                    const on = cur.includes(s.id);
+                    const other = on ? undefined : elsewhere(p.key, s.id);
+                    return (
+                      <button key={s.id} className="chip-filter" aria-pressed={on} disabled={!!other || (!on && cur.length >= p.count && p.count > 1)}
+                        onClick={() => toggle(p, s.id)}>{s.name}{other ? ` · ya lo tienes (${other})` : ""}</button>
+                    );
+                  })}
                 </div>
               </div>
             );

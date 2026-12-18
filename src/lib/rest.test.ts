@@ -55,3 +55,17 @@ describe("descansos", () => {
     expect(restPreview(spent, "long").some((ch) => ch.key.startsWith("item:"))).toBe(false); // la de tirada se anota aparte
   });
 });
+
+describe("Ingenioso (humano)", () => {
+  it("el descanso largo da Inspiración heroica al humano; el corto no, ni a otras especies", () => {
+    const humano = { ...get("mago"), heroicInspiration: false };
+    expect(humano.species).toBe("Humano");
+    expect(longRest(humano).heroicInspiration).toBe(true);
+    expect(shortRest(humano).heroicInspiration).toBe(false);
+    const orco = { ...get("barbaro"), heroicInspiration: false };
+    expect(orco.species).not.toBe("Humano");
+    expect(longRest(orco).heroicInspiration).toBe(false);
+    // La que ya tenía no se pierde.
+    expect(longRest({ ...orco, heroicInspiration: true }).heroicInspiration).toBe(true);
+  });
+});

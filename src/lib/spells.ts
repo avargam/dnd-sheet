@@ -233,6 +233,15 @@ export function togglePrepared(c: Character, id: string): Character {
   return { ...c, spells: { ...c.spells, known, prepared: [...c.spells.prepared, id] } };
 }
 
+/**
+ * Añade o quita un conjuro de clase de los conocidos (editor de personaje). Quitarlo también lo quita de preparados; lo demás
+ * (lo elegido para la especie y las dotes, la tierra…) se conserva.
+ */
+export function toggleKnown(c: Character, id: string): Character["spells"] {
+  const known = c.spells.known.includes(id) ? c.spells.known.filter((x) => x !== id) : [...c.spells.known, id];
+  return { ...c.spells, known, prepared: c.spells.prepared.filter((x) => known.includes(x)) };
+}
+
 /** Marca o desmarca un conjuro como siempre preparado (por la subclase, una dote…). */
 export function toggleAlways(c: Character, id: string): Character {
   const always = c.spells.always ?? [];

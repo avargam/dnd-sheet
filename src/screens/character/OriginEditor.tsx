@@ -1,10 +1,11 @@
 import { useId, useState, type CSSProperties } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
 import {
-  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf,
+  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf, speciesGivesSkill,
 } from "../../data/origins";
-import { FEATS, FEAT_CATEGORIES } from "../../data/feats";
-import type { Character } from "../../types/character";
+import { withSpeciesSkill } from "../../lib/character";
+import { FEATS, FEAT_CATEGORIES, featChoices, speciesFeatOptions, speciesGivesFeat } from "../../data/feats";
+import { SKILLS, SKILL_NAMES, type Character, type SkillName } from "../../types/character";
 
 const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
@@ -37,10 +38,6 @@ function TagPicker({ label, options, value, onChange, placeholder }: {
     </div>
   );
 }
-
-/** «Iniciado en la magia» se elige con su lista, como la da el trasfondo. */
-const featChoices = (names: string[]) =>
-  names.flatMap((n) => (n === "Iniciado en la magia" ? ["Clérigo", "Druida", "Mago"].map((l) => `${n} (${l})`) : [n]));
 
 /** Dotes elegidas como fichas (tocar para quitar) y un desplegable por categoría para añadir, más una propia. */
 function FeatPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
@@ -76,6 +73,40 @@ function FeatPicker({ value, onChange }: { value: string[]; onChange: (v: string
   );
 }
 
+/** Versátil (humano): una dote de origen a elección, aparte de la del trasfondo. */
+function SpeciesFeatPicker({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
+  const id = useId();
+  const options = speciesFeatOptions(d);
+  return (
+    <div className="field-wrap">
+      <label className="label" htmlFor={id}>Versátil · dote de origen</label>
+      <select id={id} className="field" value={d.speciesFeat ?? ""} onChange={(e) => set({ speciesFeat: e.target.value })}>
+        <option value="">Elige una dote…</option>
+        {/* La elegida se mantiene en la lista aunque ahora coincida con otra. */}
+        {[...new Set([...(d.speciesFeat ? [d.speciesFeat] : []), ...options])].map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <span className="hint">Además de la del trasfondo; cambiar de trasfondo no la toca. Su texto se ve en la hoja, pestaña Rasgos.</span>
+    </div>
+  );
+}
+
+/** Hábil (humano): competencia en una habilidad a elección, de las que aún no tiene. */
+function SpeciesSkillPicker({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
+  const id = useId();
+  const has = (n: SkillName) => d.skills.some((s) => s.name === n && s.proficient);
+  const options = SKILL_NAMES.filter((n) => n === d.speciesSkill || !has(n));
+  return (
+    <div className="field-wrap">
+      <label className="label" htmlFor={id}>Hábil · habilidad</label>
+      <select id={id} className="field" value={d.speciesSkill ?? ""} onChange={(e) => set(withSpeciesSkill(d, e.target.value as SkillName | ""))}>
+        <option value="">Elige una habilidad…</option>
+        {options.map((n) => <option key={n} value={n}>{n} ({SKILLS[n]})</option>)}
+      </select>
+      <span className="hint">Solo las que aún no tienes. Queda marcada en Habilidades.</span>
+    </div>
+  );
+}
+
 /**
  * Sección «Origen» del editor (propuesta aprobada, artboard «Editor › Origen»).
  * Elegir un trasfondo marca sus dos habilidades y añade su herramienta y su dote de origen (y quita las del anterior);
@@ -96,7 +127,14 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
       if (!tools.includes(next.tool)) tools = [...tools, next.tool];
       skills = [...skills.filter((s) => !next.skills.includes(s.name)), ...next.skills.map((name) => skills.find((s) => s.name === name) ?? { name, proficient: true })];
     }
-    set({ background: next?.name ?? "", feats, skills, proficiencies: { ...d.proficiencies, tools } });
+    // Si el nuevo trasfondo da la misma dote que se eligió con Versátil (y no se repite), o la misma habilidad que con
+    // Hábil, hay que elegir otra (la competencia se queda: ahora la da el trasfondo).
+    const clash = !!next && d.speciesFeat === next.feat && !speciesFeatOptions({ feats }).includes(next.feat);
+    const skillClash = !!next && !!d.speciesSkill && next.skills.includes(d.speciesSkill);
+    set({
+      background: next?.name ?? "", feats, skills, proficiencies: { ...d.proficiencies, tools },
+      ...(clash ? { speciesFeat: "" } : {}), ...(skillClash ? { speciesSkill: "" } : {}),
+    });
   };
   const setProf = (k: keyof Character["proficiencies"], v: string[]) => set({ proficiencies: { ...d.proficiencies, [k]: v } });
 
@@ -120,6 +158,8 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
           <span className="hint">{species.size} · {species.speed} ft · {species.traits.map((t) => t.name).join(", ")}. Los rasgos se ven en la hoja, pestaña Rasgos.</span>
         </div>
       )}
+      {speciesGivesFeat(d.species) && <SpeciesFeatPicker d={d} set={set} />}
+      {speciesGivesSkill(d.species) && <SpeciesSkillPicker d={d} set={set} />}
       <FeatPicker value={d.feats} onChange={(feats) => set({ feats })} />
       <TagPicker label="Idiomas" options={[...STANDARD_LANGUAGES, ...RARE_LANGUAGES]} value={d.languages} onChange={(languages) => set({ languages })} placeholder="Otro idioma" />
       <TagPicker label="Armaduras" options={ARMOR_OPTIONS} value={d.proficiencies.armor} onChange={(v) => setProf("armor", v)} />

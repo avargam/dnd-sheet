@@ -53,8 +53,18 @@ export interface Character {
   classOption?: string;
   /** Trasfondo 2024 («Sabio»), o vacío. */
   background: string;
-  /** Dotes: la de origen del trasfondo, la del humano, las de nivel 4, 8… («Alerta»). */
+  /** Dotes: la de origen del trasfondo, las de nivel 4, 8… («Alerta»). La de la especie va aparte, en `speciesFeat`. */
   feats: string[];
+  /**
+   * Dote de origen que da la especie (Versátil del humano). Vacía si aún no se eligió; sin definir si la especie no da
+   * ninguna. Va aparte de `feats` para que cambiar de trasfondo no la toque. Todas juntas: allFeats (data/feats.ts).
+   */
+  speciesFeat?: string;
+  /**
+   * Habilidad que da la especie (Hábil del humano): también se marca competente en `skills`; aquí queda cuál fue, para
+   * mostrarla y quitarla al cambiarla. Vacía si aún no se eligió; sin definir si la especie no da ninguna.
+   */
+  speciesSkill?: SkillName | "";
   languages: string[];
   /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
   proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
@@ -65,6 +75,8 @@ export interface Character {
   /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 HP; se reinician al recuperar HP. */
   deathSaves: { successes: number; failures: number };
   armorClass: number;
+  /** Modificador temporal de AC (Escudo, Escudo de la fe, cobertura…), sobre `armorClass`. Se quita con un descanso largo. */
+  acBonus?: number;
   speed: number;
   skills: SkillEntry[];
   /** Estado de recursos de clase: pips usados/disponibles, espacios, etc. Ver data/classes.ts */
