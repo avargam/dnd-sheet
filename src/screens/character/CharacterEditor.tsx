@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } 
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
-import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, speciesGivesSkill, speciesOptionOf } from "../../data/origins";
+import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SPECIES_SKILL, SUBCLASSES, SUBCLASS_LEVEL, speciesGivesSkill, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
 import { cantripsMax, toggleKnown } from "../../lib/spells";
 import { casting } from "../../lib/resources";
@@ -85,7 +85,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const missing = [
     ...originChoicesMissing(d),
     ...(speciesGivesFeat(d.species) && !d.speciesFeat ? ["la dote de origen de Versátil"] : []),
-    ...(speciesGivesSkill(d.species) && !d.speciesSkill ? ["la habilidad de Hábil"] : []),
+    ...(speciesGivesSkill(d.species) && !d.speciesSkill ? [`la habilidad de ${SPECIES_SKILL[d.species].trait}`] : []),
     ...(canCast(d) && knownCantrips < cantripsMax(d) ? [`${cantripsMax(d) - knownCantrips} truco${cantripsMax(d) - knownCantrips > 1 ? "s" : ""} de clase`] : []),
   ];
   const nameError = editError(d);
@@ -283,7 +283,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
         <div className="skill-edit-list">
         {SKILL_NAMES.map((n) => (
           <div key={n} className="edit-row skill-edit" role="radiogroup" aria-label={n}>
-            <span>{n} <small className="hint">{SKILLS[n]}{n === d.speciesSkill ? " · Hábil" : ""}</small></span>
+            <span>{n} <small className="hint">{SKILLS[n]}{n === d.speciesSkill ? ` · ${SPECIES_SKILL[d.species]?.trait}` : ""}</small></span>
             <span className="row" style={{ gap: 0 }}>
               {TRAINING.map((t) => (
                 <button key={t.id} role="radio" className="train-btn" aria-checked={training(n) === t.id} aria-label={`${n}: ${t.label}`} onClick={() => setTraining(n, t.id)}>{t.glyph}</button>

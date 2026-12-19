@@ -3,11 +3,11 @@ import { Label, Tile } from "../../components/ui/Primitives";
 import { ChipWithInfo, Select } from "../../components/ui/Pickers";
 import { FeatInfoSheet, useInfoSheet } from "../InfoSheets";
 import {
-  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf, speciesGivesSkill,
+  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, SPECIES_SKILL, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf, speciesGivesSkill,
 } from "../../data/origins";
 import { withSpeciesSkill } from "../../lib/character";
 import { FEATS, FEAT_CATEGORIES, featChoices, speciesFeatOptions, speciesGivesFeat } from "../../data/feats";
-import { SKILLS, SKILL_NAMES, type Character, type SkillName } from "../../types/character";
+import { SKILLS, type Character, type SkillName } from "../../types/character";
 
 const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
@@ -91,14 +91,15 @@ function SpeciesFeatPicker({ d, set }: { d: Character; set: (patch: Partial<Char
   );
 }
 
-/** Hábil (humano): competencia en una habilidad a elección, de las que aún no tiene. */
+/** Hábil (humano) o Sentidos agudos (elfo): competencia en una habilidad a elección, de las que aún no tiene. */
 function SpeciesSkillPicker({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
   const id = useId();
   const has = (n: SkillName) => d.skills.some((s) => s.name === n && s.proficient);
-  const options = SKILL_NAMES.filter((n) => n === d.speciesSkill || !has(n));
+  const { trait, options: all } = SPECIES_SKILL[d.species];
+  const options = all.filter((n) => n === d.speciesSkill || !has(n));
   return (
     <div className="field-wrap">
-      <label className="label" htmlFor={id}>Hábil · habilidad</label>
+      <label className="label" htmlFor={id}>{trait} · habilidad</label>
       <Select id={id} value={d.speciesSkill ?? ""} onChange={(v) => set(withSpeciesSkill(d, v as SkillName | ""))} placeholder="Elige una habilidad…"
         groups={[{ options: options.map((n) => ({ value: n, label: `${n} (${SKILLS[n]})` })) }]} />
       <span className="hint">Solo las que aún no tienes. Queda marcada en Habilidades.</span>
