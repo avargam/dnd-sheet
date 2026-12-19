@@ -140,6 +140,10 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .tile.ac-tile { position: relative; font: inherit; color: inherit; touch-action: manipulation; }
 .tile.ac-tile:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
 .ac-modified { color: var(--lapis); }
+/* Desglose de la iniciativa (InitiativeDialog). */
+.init-row { padding: 4px 0; }
+.init-row small { display: block; font-size: 12px; color: var(--muted); }
+.init-adv { font-size: 12px; font-weight: 700; color: var(--lapis); }
 .ac-temp { position: absolute; top: 4px; right: 6px; font-size: 10px; font-weight: 700; color: var(--lapis); line-height: 1; }
 .ability-mod, .stat-value { font-size: 22px; }
 .saves-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
