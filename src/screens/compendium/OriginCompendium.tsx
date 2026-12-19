@@ -17,10 +17,12 @@ export function OriginCompendium() {
   const { lang, setLang, en } = useFeatsEn();
   return (
     <>
-      <div className="chips-scroll" role="group" aria-label="Orígenes">
-        {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
+      <div className="row" style={{ gap: 6 }}>
+        <div className="chips-scroll" role="group" aria-label="Orígenes" style={{ flex: 1, minWidth: 0 }}>
+          {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
+        </div>
+        {kind !== "especies" && <LangToggle lang={lang} setLang={setLang} label="Idioma de los orígenes" />}
       </div>
-      {kind !== "especies" && <LangToggle lang={lang} setLang={setLang} label="Idioma de las dotes" />}
       <div className="origin-list">
         {kind === "trasfondos" && BACKGROUNDS.map((b) => (
           <Tile key={b.name} className="traits-tile">
