@@ -135,6 +135,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const save = () => {
     setTried(true);
     if (nameError) nameInput.current?.focus();
+    // Al crear, lo que falta por elegir bloquea (como en el asistente de nivel): el aviso queda bajo el botón.
+    else if (error) return;
     // Tras editar a mano ya no se ofrece deshacer la última subida de nivel (podría pisar lo editado).
     else if (!isNew) onSave(applyEdit(initial, { ...d, levelUndo: undefined }));
     else {
