@@ -1,5 +1,6 @@
 import type { Character } from "../types/character";
 import { abilityMod, fmt, grappleDC, proficiencyBonus, saveBonus, skillBonus } from "../lib/calc";
+import { initiative } from "../lib/initiative";
 
 /**
  * Reglas para la pestaña Reglas (buscador + categorías). Ref: docs/design-refs/screens/ReglasBuscador.dc.html
@@ -143,8 +144,14 @@ export const RULES: Rule[] = [
   },
   {
     id: "iniciativa", title: "Iniciativa", category: "combate", icon: "dice",
-    badge: (c) => fmt(mod(c, "DEX")),
-    stats: (c) => [{ label: "Iniciativa", value: fmt(mod(c, "DEX")), detail: "prueba de DEX" }],
+    badge: (c) => fmt(initiative(c).bonus),
+    stats: (c) => {
+      const ini = initiative(c);
+      return [{
+        label: "Iniciativa", value: fmt(ini.bonus),
+        detail: [ini.parts.map((p) => p.label).join(" + "), ...(ini.advantage.length ? ["con ventaja"] : [])].join(", "),
+      }];
+    },
     summary: "Al empezar el combate todos tiran iniciativa (prueba de DEX). Si estás sorprendido, tienes desventaja en esa tirada.",
   },
   { id: "ventaja", title: "Ventaja y desventaja", category: "combate", icon: "dice",

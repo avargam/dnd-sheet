@@ -15,6 +15,8 @@ import { useStore } from "../state/store";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { changeHp, effectiveAc } from "../lib/hp";
 import { AcDialog } from "./AcDialog";
+import { InitiativeDialog } from "./InitiativeDialog";
+import { initiative } from "../lib/initiative";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { attacks, unarmedStrike } from "../lib/attacks";
 import { lookupSpell } from "../lib/spells";
@@ -38,6 +40,9 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
   const showTraits = wide || view === "rasgos";
   const showClass = wide || view === "clase";
   const [editingAc, setEditingAc] = useState(false);
+  const [showingInit, setShowingInit] = useState(false);
+  const ini = initiative(c);
+  const iniAdv = ini.advantage.length > 0;
   // El + pasado el máximo suma HP temporales; el − (daño) los gasta primero.
   const hp = (d: number) => update((x) => changeHp(x, d, { overflowToTemp: true }));
   const hpDown = useHoldRepeat(() => hp(-1));
@@ -137,6 +142,13 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
               <span className={`num stat-value ${c.acBonus ? "ac-modified" : ""}`}>{effectiveAc(c)}</span>
               {!!c.acBonus && <span className="ac-temp">{fmt(c.acBonus)} temp</span>}
             </button>
+            {/* Iniciativa: DEX y lo que sumen dotes y rasgos; al tocarla, el desglose. */}
+            <button className="tile ac-tile" style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}
+              onClick={() => setShowingInit(true)} aria-label={`Iniciativa ${fmt(ini.bonus)}${iniAdv ? " con ventaja" : ""}. Ver desglose`}>
+              <Label>INIC</Label>
+              <span className="num stat-value">{fmt(ini.bonus)}</span>
+              {iniAdv && <span className="ac-temp">VENT</span>}
+            </button>
             <Tile style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>SPEED</Label><span className="num stat-value">{c.speed}</span></Tile>
           </div>
           <div className="sg-secondary"><ClassPanel spec={def.secondary} c={c} /></div>
@@ -172,6 +184,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       {showClass && <ClassFeaturesPanel c={c} />}
       {resting && <RestDialog kind={resting} onClose={() => setResting(null)} />}
       {editingAc && <AcDialog onClose={() => setEditingAc(false)} />}
+      {showingInit && <InitiativeDialog onClose={() => setShowingInit(false)} />}
       {levelingUp && <LevelUpSheet onClose={() => setLevelingUp(false)} />}
     </div>
   );
