@@ -3,7 +3,7 @@ import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
 import { focusDC, techniquesFor, unarmedAttack, unarmedDamage, type FocusTechnique } from "../../data/focus";
 import { fmt } from "../../lib/calc";
-import { canUseFocus, spendFocus } from "../../lib/focus";
+import { applyUse, canUse } from "../../lib/actions";
 import { martialArtsDie } from "../../lib/resources";
 import { knownSpells } from "../../lib/spells";
 import { useStore } from "../../state/store";
@@ -91,7 +91,7 @@ function FocusCard({ tech: t, active, position }: { tech: FocusTechnique; active
       </div>
       <div className="spell-text open"><p>{t.text(c)}</p></div>
       {t.uses.map((u) => (
-        <button key={u.label} className={`btn ${u === t.uses[t.uses.length - 1] ? "primary" : ""}`} disabled={!canUseFocus(c, u)} onClick={() => update((x) => spendFocus(x, u))}>
+        <button key={u.label} className={`btn ${u === t.uses[t.uses.length - 1] ? "primary" : ""}`} disabled={!canUse(c, u)} onClick={() => update((x) => applyUse(x, u))}>
           {u.turn && c.turn[u.turn] ? `${u.label.split(" · ")[0]} · ya usaste tu ${u.turn === "bonus" ? "acción adicional" : u.turn === "reaction" ? "reacción" : "acción"}` : u.label}
         </button>
       ))}
