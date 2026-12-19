@@ -1,4 +1,4 @@
-import type { ActionUse } from "../types/actions";
+import type { ActionCost, ActionUse } from "../types/actions";
 import type { Character } from "../types/character";
 import { spendOne } from "./items";
 
@@ -11,19 +11,23 @@ const itemLeft = (c: Character, id: string) => {
   return Infinity;
 };
 
+/** Lo que gasta un uso, siempre como lista. */
+export const costsOf = (use: ActionUse): ActionCost[] => (!use.spend ? [] : Array.isArray(use.spend) ? use.spend : [use.spend]);
+
 /** ¿Se puede usar ahora? Hace falta la parte del turno libre, recurso suficiente y algo del objeto. */
 export const canUse = (c: Character, use: ActionUse) =>
   !(use.turn && c.turn[use.turn]) &&
-  (!use.spend || (c.resources[use.spend.key]?.current ?? 0) >= use.spend.n) &&
+  costsOf(use).every((x) => (c.resources[x.key]?.current ?? 0) >= x.n) &&
   (!use.item || itemLeft(c, use.item) > 0);
 
 /** Marca la parte del turno, gasta el recurso y la unidad o carga del objeto. Si no se puede, no cambia nada. */
 export function applyUse(c: Character, use: ActionUse): Character {
   if (!canUse(c, use)) return c;
-  const r = use.spend && c.resources[use.spend.key];
+  const resources = { ...c.resources };
+  for (const x of costsOf(use)) resources[x.key] = { ...resources[x.key], current: resources[x.key].current - x.n };
   return {
     ...c,
-    resources: r && use.spend!.n ? { ...c.resources, [use.spend!.key]: { ...r, current: r.current - use.spend!.n } } : c.resources,
+    resources: costsOf(use).length ? resources : c.resources,
     inventory: use.item ? spendOne(c.inventory, use.item) : c.inventory,
     turn: use.turn ? { ...c.turn, [use.turn]: true } : c.turn,
   };
