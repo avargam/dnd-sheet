@@ -92,13 +92,12 @@ export function FeatInfoSheet({ name, onClose }: { name: string; onClose: () => 
     ? [orig.category]
     : f ? [FEAT_CATEGORIES.find((x) => x.id === f.category)?.label, f.prereq && `Requisito: ${f.prereq}`, f.repeatable && "Repetible"] : [];
   return (
-    <BottomSheet title={name} onClose={onClose} variant="card">
-      <div className="spell-detail info-sheet">
+    <BottomSheet title={orig?.name ?? name} onClose={onClose} variant="card">
+      <div className="spell-detail info-sheet" lang={orig ? "en" : undefined}>
         {f && <LangToggle lang={lang} setLang={setLang} label="Idioma de la dote" />}
-        {orig && <div className="spell-sub" lang="en">{orig.name}</div>}
-        {meta.filter(Boolean).length > 0 && <div className="spell-sub">{meta.filter(Boolean).join(" · ")}</div>}
+        {meta.filter(Boolean).length > 0 && <div className="spell-sub">{orig ? <i>{orig.category}</i> : meta.filter(Boolean).join(" · ")}</div>}
         {f
-          ? <div style={{ display: "contents" }} lang={orig ? "en" : undefined}><RichText text={orig?.text ?? f.text} className="rule-summary" /></div>
+          ? <RichText text={orig?.text ?? f.text} className="rule-summary" />
           : <p className="hint">Dote de otro libro: no tenemos su texto.</p>}
       </div>
     </BottomSheet>

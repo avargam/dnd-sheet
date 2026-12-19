@@ -91,6 +91,15 @@ export interface SpeciesOption {
   /** El alto elfo puede cambiar su truco por otro de mago: se elige de esa lista (por defecto, el que da). */
   cantripFrom?: "mago";
 }
+/** Texto original en inglés de una especie o un trasfondo (data/originsEn.ts, generado, se carga aparte). */
+export interface OriginEn {
+  name: string;
+  /** Datos del encabezado: «Creature Type», «Size», «Speed» o «Ability Scores», «Feat», «Equipment»… */
+  rows: [string, string][];
+  /** Rasgos de la especie o descripción del trasfondo (Markdown simple). */
+  text: string;
+}
+
 export interface SpeciesInfo {
   size: string;
   speed: number;

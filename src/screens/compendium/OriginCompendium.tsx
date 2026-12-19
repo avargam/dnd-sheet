@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { RichText } from "../../components/RichText";
+import { Inline, RichText } from "../../components/RichText";
 import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { FEATS, FEAT_CATEGORIES, featKey, type Feat, type FeatCategory, type FeatEn } from "../../data/feats";
 import { useFeatsEn } from "../../lib/useFeatsEn";
-import { BACKGROUNDS, SPECIES, SPECIES_INFO, featText } from "../../data/origins";
+import { useOriginsEn } from "../../lib/useOriginsEn";
+import { BACKGROUNDS, SPECIES, SPECIES_INFO, featText, type OriginEn } from "../../data/origins";
 
 type Kind = "trasfondos" | "especies" | "dotes";
 const KINDS: { id: Kind; label: string }[] = [
@@ -15,28 +16,43 @@ const KINDS: { id: Kind; label: string }[] = [
 export function OriginCompendium() {
   const [kind, setKind] = useState<Kind>("trasfondos");
   const { lang, setLang, en } = useFeatsEn();
+  const origins = useOriginsEn(lang);
+  const loading = lang === "en" && (!en || !origins);
   return (
     <>
       <div className="row" style={{ gap: 6 }}>
         <div className="chips-scroll" role="group" aria-label="Orígenes" style={{ flex: 1, minWidth: 0 }}>
           {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
         </div>
-        {kind !== "especies" && <LangToggle lang={lang} setLang={setLang} label="Idioma de los orígenes" />}
+        <LangToggle lang={lang} setLang={setLang} label="Idioma de los orígenes" />
       </div>
       <div className="origin-list">
-        {kind === "trasfondos" && BACKGROUNDS.map((b) => (
-          <Tile key={b.name} className="traits-tile">
-            <b className="origin-name">{b.name}</b>
-            <dl className="prof-list">
-              <dt className="label">Atributos</dt><dd>{b.abilities.join(", ")} (+2/+1 o +1/+1/+1)</dd>
-              <dt className="label">Habilidades</dt><dd>{b.skills.join(", ")}</dd>
-              <dt className="label">Herramienta</dt><dd>{b.tool}</dd>
-              <dt className="label">Dote</dt><dd>{b.feat}</dd>
-            </dl>
-            <div style={{ display: "contents" }} lang={en ? "en" : undefined}><RichText text={en?.[featKey(b.feat) ?? ""]?.text ?? featText(b.feat) ?? ""} className="feature-text" /></div>
-          </Tile>
-        ))}
+        {loading && kind !== "dotes" && <span className="hint">Cargando el texto en inglés…</span>}
+        {kind === "trasfondos" && BACKGROUNDS.map((b) => {
+          const orig = origins?.backgrounds[b.name];
+          const feat = en?.[featKey(b.feat) ?? ""];
+          if (orig) return (
+            <Tile key={b.name} className="traits-tile" lang="en">
+              <OriginEnBody o={orig} />
+              {feat && <RichText text={`**${feat.name}.** ${feat.text}`} className="feature-text" />}
+            </Tile>
+          );
+          return (
+            <Tile key={b.name} className="traits-tile">
+              <b className="origin-name">{b.name}</b>
+              <dl className="prof-list">
+                <dt className="label">Atributos</dt><dd>{b.abilities.join(", ")} (+2/+1 o +1/+1/+1)</dd>
+                <dt className="label">Habilidades</dt><dd>{b.skills.join(", ")}</dd>
+                <dt className="label">Herramienta</dt><dd>{b.tool}</dd>
+                <dt className="label">Dote</dt><dd>{b.feat}</dd>
+              </dl>
+              <RichText text={featText(b.feat) ?? ""} className="feature-text" />
+            </Tile>
+          );
+        })}
         {kind === "especies" && SPECIES.map((name) => {
+          const orig = origins?.species[name];
+          if (orig) return <Tile key={name} className="traits-tile" lang="en"><OriginEnBody o={orig} /></Tile>;
           const sp = SPECIES_INFO[name];
           return (
             <Tile key={name} className="traits-tile">
@@ -60,6 +76,17 @@ export function OriginCompendium() {
   );
 }
 
+/** Especie o trasfondo como en el libro: nombre, datos del encabezado y texto. */
+function OriginEnBody({ o }: { o: OriginEn }) {
+  return (
+    <>
+      <b className="origin-name">{o.name}</b>
+      <dl className="prof-list">{o.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd><Inline text={v} /></dd></div>)}</dl>
+      <RichText text={o.text} className="feature-text" />
+    </>
+  );
+}
+
 /** Búsqueda sin tildes ni mayúsculas. */
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -71,11 +98,10 @@ function FeatTile({ f, en, showCat }: { f: Feat; en?: Record<string, FeatEn>; sh
     : [showCat && FEAT_CATEGORIES.find((c) => c.id === f.category)!.label, f.prereq && `Requisito: ${f.prereq}`, f.repeatable && "Repetible"];
   const line = meta.filter(Boolean).join(" · ");
   return (
-    <Tile className="traits-tile">
+    <Tile className="traits-tile" lang={orig ? "en" : undefined}>
       <b className="origin-name">{orig?.name ?? f.name}</b>
-      {orig && <span className="hint">{f.name}</span>}
-      {line && <span className="hint">{line}</span>}
-      <div style={{ display: "contents" }} lang={orig ? "en" : undefined}><RichText text={orig?.text ?? f.text} className="feature-text" /></div>
+      {line && <span className="hint">{orig ? <i>{line}</i> : line}</span>}
+      <RichText text={orig?.text ?? f.text} className="feature-text" />
     </Tile>
   );
 }

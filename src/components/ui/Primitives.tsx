@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-export const Tile = ({ children, className = "", style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) => (
-  <div className={`tile ${className}`} style={style}>{children}</div>
+/** Recuadro. `lang` marca su contenido en otro idioma (el original en inglés de los compendios). */
+export const Tile = ({ children, className = "", style, lang }: { children: ReactNode; className?: string; style?: React.CSSProperties; lang?: string }) => (
+  <div className={`tile ${className}`} style={style} lang={lang}>{children}</div>
 );
 export const Label = ({ children }: { children: ReactNode }) => <span className="label">{children}</span>;
 
