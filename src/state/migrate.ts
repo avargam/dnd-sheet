@@ -1,4 +1,5 @@
 import { withGearStats } from "../lib/itemCompendium";
+import { computeArmorClass } from "../lib/ac";
 import { inferSkillPicks, normalizePicks } from "../lib/skillSources";
 import { syncResources } from "../lib/resources";
 import { alwaysPrepared } from "../lib/spells";
@@ -103,7 +104,10 @@ export function migrateCharacter(raw: Character): Character {
     ...rest, abilities, saveProficiencies, subclass, species, background, feats, speciesFeat, speciesSkill, skillPicks, levelUndo, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
     ...(customSpells.length ? { customSpells } : {}),
   });
+  // AC: los guardados antes de calcularse sola siguen así si coincide con la calculada; si no, queda la que fijaron.
+  const ac = computeArmorClass(c).value;
+  const acAuto = typeof raw.acAuto === "boolean" ? raw.acAuto : raw.armorClass === ac;
   // Concentración: en un conjuro conocido o siempre preparado (los de clase y subclase no se guardan en la lista).
   const conc = raw.concentration;
-  return { ...c, concentration: conc && (known.includes(conc) || alwaysPrepared(c).some((x) => x.id === conc)) ? conc : undefined };
+  return { ...c, acAuto, armorClass: acAuto ? ac : c.armorClass, concentration: conc && (known.includes(conc) || alwaysPrepared(c).some((x) => x.id === conc)) ? conc : undefined };
 }

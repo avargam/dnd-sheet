@@ -11,8 +11,7 @@ import { speciesGivesFeat } from "../../data/feats";
 import { SpellGrantsEditor } from "./SpellGrantsEditor";
 import { ChipWithInfo } from "../../components/ui/Pickers";
 import { useInfoSheet } from "../InfoSheets";
-import { abilityMod } from "../../lib/calc";
-import { armorClassFromItems } from "../../lib/attacks";
+import { acFormula, computeArmorClass } from "../../lib/ac";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, type AbilityKey, type Character, type ClassId } from "../../types/character";
 import { fileName } from "./CharactersSheet";
@@ -72,8 +71,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   onClassChange: (id: ClassId) => void;
 }) {
   const [d, setD] = useState(initial);
-  // En un personaje nuevo, los atributos (matriz estándar), los HP y la AC siguen a la clase hasta que se tocan a mano.
-  const [auto, setAuto] = useState({ abilities: isNew, hp: isNew, ac: isNew });
+  // En un personaje nuevo, los atributos (matriz estándar) y los HP siguen a la clase hasta que se tocan a mano.
+  const [auto, setAuto] = useState({ abilities: isNew, hp: isNew });
   // Cómo se generan las puntuaciones base: al crear, la matriz estándar; al editar, a mano.
   const [method, setMethod] = useState<BaseMethod>(isNew ? "standard" : "free");
   // Aumentos que un personaje guardado ya tenía sumados a mano (trasfondo y dotes sin desglose): al elegirlos solo se anotan.
@@ -104,7 +103,6 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       // Y el trasfondo trae su aumento de características; las dotes quitadas pierden el suyo.
       const n = syncBoosts(x, syncSkills(x, { ...x, ...patch }));
       if (auto.hp) n.hp = { ...n.hp, max: suggestedMaxHp(n), current: suggestedMaxHp(n) };
-      if (auto.ac) n.armorClass = 10 + abilityMod(n.abilities.DEX);
       return n;
     });
   const setClass = (classId: ClassId) => {
@@ -141,9 +139,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     else if (!isNew) onSave(applyEdit(initial, { ...d, levelUndo: undefined }));
     else {
       const withGear = { ...d, inventory: addStartingGear(d.inventory, d.classId, d.background, start) };
-      // Si la AC sigue la automática, pasa a la de la armadura y el escudo del equipo inicial.
-      const gearAc = auto.ac ? armorClassFromItems(withGear) : null;
-      onSave(applyEdit(initial, gearAc != null ? { ...withGear, armorClass: gearAc } : withGear));
+      onSave(applyEdit(initial, withGear));
     }
   };
 
@@ -229,17 +225,25 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             Usar la media: <span className="digits">{hpHint}</span>
           </button>
         )}
-        <div className="edit-row">
-          <span>AC</span>
-          <Stepper value={d.armorClass} min={0} max={40} label="clase de armadura" onStep={(s) => { setAuto((x) => ({ ...x, ac: false })); setD((x) => ({ ...x, armorClass: x.armorClass + s })); }} />
-        </div>
         {(() => {
-          // Sugerencia según la armadura y el escudo equipados en Objetos (no cuenta rasgos como Defensa sin armadura).
-          const gearAc = armorClassFromItems(d);
-          return gearAc != null && gearAc !== d.armorClass && (
-            <button className="text-btn suggest" onClick={() => { setAuto((x) => ({ ...x, ac: false })); setD((x) => ({ ...x, armorClass: gearAc })); }}>
-              Usar la de tu armadura equipada: <span className="digits">{gearAc}</span>
-            </button>
+          // Al crear, la AC se calcula ya con el equipo inicial elegido (se agrega a Objetos al guardar).
+          const calc = computeArmorClass(isNew ? { ...d, inventory: addStartingGear(d.inventory, d.classId, d.background, start) } : d);
+          const shown = d.acAuto ? calc.value : d.armorClass;
+          return (
+            <>
+              <div className="edit-row">
+                <span>AC {d.acAuto && <small className="hint">automática</small>}</span>
+                <Stepper value={shown} min={0} max={40} label="clase de armadura"
+                  onStep={(s) => setD((x) => ({ ...x, acAuto: false, armorClass: Math.max(0, Math.min(40, shown + s)) }))} />
+              </div>
+              {d.acAuto
+                ? <span className="hint">{acFormula(calc)}{isNew ? ", con el equipo inicial" : ""}. Cambia sola al equipar armadura o escudo en Objetos; con − y + la fijas a mano.</span>
+                : (
+                  <button className="text-btn suggest" onClick={() => setD((x) => ({ ...x, acAuto: true }))}>
+                    Calcularla sola: <span className="digits">{calc.value}</span> ({acFormula(calc)})
+                  </button>
+                )}
+            </>
           );
         })()}
         <div className="edit-row">

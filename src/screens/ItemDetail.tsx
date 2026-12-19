@@ -4,7 +4,8 @@ import { Glyph } from "../components/ui/Glyph";
 import { Gems } from "../components/ui/Primitives";
 import { RichText } from "../components/RichText";
 import { MAX_ATTUNED, applyItemUse, attunedCount, canAttune, patchItem } from "../lib/items";
-import { armorClassFromItems, attacks, untrainedNote } from "../lib/attacks";
+import { attacks, untrainedNote } from "../lib/attacks";
+import { computeArmorClass } from "../lib/ac";
 import { fmt } from "../lib/calc";
 import type { Item } from "../types/items";
 import { useStore } from "../state/store";
@@ -40,7 +41,8 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
   // Arma: el ataque con tus números; armadura: la AC que darían si la equipas.
   const atk = it.weapon && attacks({ ...c, inventory: { ...c.inventory, items: [{ ...it, equipped: true }] } })[0];
   if (atk) stats.unshift(["Ataque", fmt(atk.toHit)], ["Daño", atk.damage]);
-  const ac = it.armor && armorClassFromItems({ ...c, inventory: { ...c.inventory, items: c.inventory.items.map((x) => (x.id === it.id ? { ...x, equipped: true } : x)) } });
+  // La AC que tendrías al equiparla, con tus rasgos, dotes y objetos.
+  const ac = it.armor && computeArmorClass({ ...c, inventory: { ...c.inventory, items: c.inventory.items.map((x) => (x.id === it.id ? { ...x, equipped: true } : x)) } }).value;
   if (ac != null) stats.unshift(["AC equipada", String(ac)]);
   const untrained = untrainedNote(c, it);
 

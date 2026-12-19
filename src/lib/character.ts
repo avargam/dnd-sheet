@@ -66,6 +66,7 @@ export function newCharacter(classId: ClassId = "guerrero"): Character {
     hp: { current: maxHp, max: maxHp, temp: 0 },
     deathSaves: { successes: 0, failures: 0 },
     armorClass: 10 + abilityMod(abilities.DEX),
+    acAuto: true,
     speed: 30,
     skills: [],
     resources: {},
@@ -157,6 +158,9 @@ export function importCharacters(text: string, taken: string[] = []): Character[
     if (!isObj(abilities) || !ABILITIES.every((a) => typeof abilities[a] === "number")) throw new Error(`Faltan atributos${where}`);
     const base = newCharacter(raw.classId as ClassId);
     const merged = { ...base, ...raw } as Character;
+    // Lo que el archivo no dice (de versiones anteriores) lo deduce la migración, no el personaje nuevo de base.
+    if (!("acAuto" in raw)) delete merged.acAuto;
+    if (!("skillPicks" in raw)) delete merged.skillPicks;
     if (typeof merged.id !== "string" || ids.has(merged.id)) merged.id = newId();
     ids.add(merged.id);
     const skills = Array.isArray(raw.skills) ? (raw.skills as Character["skills"]).filter((s) => isObj(s) && s.name in SKILLS) : [];

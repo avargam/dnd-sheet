@@ -86,7 +86,10 @@ export interface Character {
   hp: { current: number; max: number; temp: number };
   /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 HP; se reinician al recuperar HP. */
   deathSaves: { successes: number; failures: number };
+  /** AC base. Con `acAuto`, la última calculada (lib/ac.ts); si no, la que fijó el jugador. */
   armorClass: number;
+  /** La AC se calcula sola con lo equipado, los rasgos y las dotes (lib/ac.ts). Falso: se fijó a mano. */
+  acAuto?: boolean;
   /** Modificador temporal de AC (Escudo, Escudo de la fe, cobertura…), sobre `armorClass`. Se quita con un descanso largo. */
   acBonus?: number;
   speed: number;
