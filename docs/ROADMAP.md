@@ -7,6 +7,8 @@
 - [x] Exportar/importar personajes en JSON.
 - [ ] Persistencia en IndexedDB. Hoy se guarda en localStorage, que alcanza mientras no haya imágenes ni muchos personajes.
 - [x] Editor de personaje: crear, editar y borrar, con lista para cambiar de personaje.
+- [x] Creación guiada: método de atributos (matriz estándar, compra por puntos, libre), aumentos del trasfondo y de las dotes sumados solos con su desglose, habilidades por fuente (trasfondo, clase, especie, dotes) que no se arrastran al cambiar el origen, y lo pendiente bloquea la creación.
+- [ ] Creación guiada: el resto de lo que el Manual deja elegir al crear (idiomas: Común y dos más; herramientas de Hábil y de Artesano; maestrías con armas).
 - [x] Editar el inventario desde la app (agregar, editar y quitar objetos) y equipo inicial de clase y trasfondo al crear un personaje.
 - [x] localStorage: un personaje dañado ya no borra a los demás (queda copia de respaldo) y hay aviso si no se puede guardar.
 - [x] Catálogo completo de conjuros del SRD 5.2 (339), con listas de clase del SRD.
@@ -40,7 +42,8 @@
 ## 3. Objetos
 - [x] Lista con controles por tipo, modal de detalle, monedas, peso y sintonía (máx. 3).
 - [x] Recargar las cargas de los objetos al descansar (con tirada, se anota lo que sale).
-- [x] Completar el modelo de objetos: armas (daño, propiedades, maestría, competencia) y armaduras (AC, tipo), con ataques en la hoja y AC sugerida en el editor.
+- [x] Completar el modelo de objetos: armas (daño, propiedades, maestría, competencia) y armaduras (AC, tipo), con ataques en la hoja.
+- [x] AC calculada sola con lo equipado, Defensa sin armadura y otros rasgos, la dote Defensa y los objetos de protección (o fijada a mano).
 - [x] Agregar, editar y quitar objetos desde la app, incluidos objetos personalizados.
 - [x] Compendio de objetos (equipo y objetos mágicos del SRD 5.2), desde donde se agregan al inventario.
 - [x] Resúmenes en español de los 240 objetos mágicos (traducción propia), con el original en inglés en el compendio (ES/EN). Los que se agregan al inventario llevan el resumen en español.

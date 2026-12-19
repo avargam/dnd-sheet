@@ -1,6 +1,8 @@
 // Dotes del Manual del Jugador 2024: de origen, generales, de estilo de combate y dones épicos.
 // Resúmenes propios en español: la app recuerda qué hace cada dote. Markdown simple, como los rasgos de clase.
 
+import { ABILITIES, type AbilityKey, type Character } from "../types/character";
+
 export type FeatCategory = "origen" | "general" | "estilo" | "epica";
 
 export interface Feat {
@@ -123,6 +125,12 @@ export const ORIGIN_FEAT_NAMES = FEATS.filter((f) => f.category === "origen").ma
 export const featChoices = (names: string[]) =>
   names.flatMap((n) => (n === "Iniciado en la magia" ? ["Clérigo", "Druida", "Mago"].map((l) => `${n} (${l})`) : [n]));
 
+/** Dotes que dan competencias o pericias en habilidades (Hábil: tres, o herramientas; Experto en habilidades: una y una pericia). */
+export const SKILL_FEATS: Record<string, { proficiencies: number; expertise: number; tools?: boolean }> = {
+  "Hábil": { proficiencies: 3, expertise: 0, tools: true },
+  "Experto en habilidades": { proficiencies: 1, expertise: 1 },
+};
+
 /** Especies que dan una dote de origen a elección (el humano, por Versátil). */
 export const speciesGivesFeat = (species: string) => species === "Humano";
 
@@ -142,3 +150,17 @@ export const featKey = (name: string) => featOf(name)?.name;
 
 /** Dote por nombre. «Iniciado en la magia (Mago)» usa la de «Iniciado en la magia»; «Arquería» encuentra «Arquería» del estilo. */
 export const featOf = (name: string) => byName.get(name) ?? byName.get(name.replace(/\s*\(.*\)$/, ""));
+
+const ABILITY_RE = /\*\*\+1\*\* a ([^(]+?) \(máximo (\d+)\)/;
+/**
+ * El +1 de una dote: entre qué características y hasta qué máximo («+1 a INT, WIS o CHA (máximo 20)»).
+ * «una característica» es cualquiera; «cuya salvación no tengas» (Resiliente) descarta las salvaciones de `c`.
+ */
+export function featAbilityBoost(feat: string, c?: Pick<Character, "saveProficiencies">): { options: AbilityKey[]; max: number } | undefined {
+  const m = ABILITY_RE.exec(featOf(feat)?.text ?? "");
+  if (!m) return undefined;
+  const any = /^una característica/.exec(m[1]);
+  const options = any ? ABILITIES : m[1].split(/,\s*|\s+o\s+/).map((x) => x.trim()).filter((a): a is AbilityKey => ABILITIES.includes(a as AbilityKey));
+  const unsaved = /cuya salvación no tengas/.test(m[1]);
+  return { options: unsaved && c ? options.filter((a) => !c.saveProficiencies.includes(a)) : options, max: +m[2] };
+}

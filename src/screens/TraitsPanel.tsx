@@ -1,6 +1,6 @@
 import { RichText } from "../components/RichText";
 import { Label, Tile } from "../components/ui/Primitives";
-import { CLASS_OPTIONS, SPECIES_INFO, backgroundOf, classOptionOf, featText, speciesOptionOf } from "../data/origins";
+import { CLASS_OPTIONS, SPECIES_INFO, SPECIES_SKILL, backgroundOf, classOptionOf, featText, speciesOptionOf } from "../data/origins";
 import { allFeats, speciesGivesFeat } from "../data/feats";
 import type { Character } from "../types/character";
 
@@ -39,8 +39,8 @@ export function TraitsPanel({ c }: { c: Character }) {
               <div key={t.name} className="trait">
                 <b>{t.name}</b>
                 <RichText text={t.text} className="feature-text" />
-                {/* Lo elegido para Hábil y Versátil (la dote se ve también en Dotes). */}
-                {t.name === "Hábil" && c.speciesSkill !== undefined && <span className={c.speciesSkill ? undefined : "hint"}>{c.speciesSkill || "Elígela en el editor de personaje."}</span>}
+                {/* Lo elegido para Hábil o Sentidos agudos y Versátil (la dote se ve también en Dotes). */}
+                {t.name === SPECIES_SKILL[c.species]?.trait && c.speciesSkill !== undefined && <span className={c.speciesSkill ? undefined : "hint"}>{c.speciesSkill || "Elígela en el editor de personaje."}</span>}
                 {t.name === "Versátil" && c.speciesFeat !== undefined && <span className={c.speciesFeat ? undefined : "hint"}>{c.speciesFeat || "Elígela en el editor de personaje."}</span>}
               </div>
             ))

@@ -3,6 +3,7 @@ import { Stepper } from "../components/ui/Controls";
 import { Label, Tile } from "../components/ui/Primitives";
 import { fmt } from "../lib/calc";
 import { effectiveAc } from "../lib/hp";
+import { acFormula, baseArmorClass, computeArmorClass } from "../lib/ac";
 import { useStore } from "../state/store";
 
 /** Efectos habituales que cambian la AC un rato. */
@@ -30,8 +31,11 @@ export function AcDialog({ onClose }: { onClose: () => void }) {
       <Tile>
         <div className="row between">
           <Label>AC</Label>
-          <span><span style={{ color: "var(--muted)" }}>{c.armorClass} base {bonus ? `${fmt(bonus)} ` : ""}= </span><b className="num" style={{ fontSize: 22 }}>{effectiveAc(c)}</b></span>
+          <span><span style={{ color: "var(--muted)" }}>{baseArmorClass(c)} base {bonus ? `${fmt(bonus)} ` : ""}= </span><b className="num" style={{ fontSize: 22 }}>{effectiveAc(c)}</b></span>
         </div>
+        <span className="hint">
+          {c.acAuto ? `Base: ${acFormula(computeArmorClass(c))}. Cambia sola al equipar armadura o escudo en Objetos.` : "Base fijada a mano en el editor."}
+        </span>
         <div className="row between">
           <span>Modificador temporal</span>
           <Stepper value={bonus} min={-10} max={10} label="modificador temporal de AC" onStep={(d) => setBonus(Math.max(-10, Math.min(10, bonus + d)))} />

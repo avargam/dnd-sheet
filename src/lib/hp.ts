@@ -1,4 +1,5 @@
 import type { Character } from "../types/character";
+import { baseArmorClass } from "./ac";
 
 /**
  * Suma (o resta) HP. El daño gasta primero los HP temporales; la curación no los toca y no pasa del máximo, salvo
@@ -26,4 +27,4 @@ export function changeHp(c: Character, delta: number, { overflowToTemp = false }
 }
 
 /** AC con el modificador temporal (Escudo, cobertura…). */
-export const effectiveAc = (c: Character) => c.armorClass + (c.acBonus ?? 0);
+export const effectiveAc = (c: Character) => baseArmorClass(c) + (c.acBonus ?? 0);

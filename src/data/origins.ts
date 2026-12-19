@@ -1,4 +1,4 @@
-import type { AbilityKey, ClassId, SkillName } from "../types/character";
+import { SKILL_NAMES, type AbilityKey, type ClassId, type SkillName } from "../types/character";
 import { featOf } from "./feats";
 
 /** Subclases del Manual del Jugador 2024. Se eligen a nivel 3. */
@@ -196,9 +196,17 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
     ] } },
 };
 
+/**
+ * Especies que dan una habilidad a elección: el humano (Hábil, cualquiera) y el elfo (Sentidos agudos, una de tres).
+ * `trait` es el nombre del rasgo, para decir de dónde viene.
+ */
+export const SPECIES_SKILL: Record<string, { trait: string; options: SkillName[] }> = {
+  Humano: { trait: "Hábil", options: [...SKILL_NAMES] },
+  Elfo: { trait: "Sentidos agudos", options: ["Perspicacia", "Percepción", "Supervivencia"] },
+};
+export const speciesGivesSkill = (species: string) => species in SPECIES_SKILL;
+
 /** La opción de especie elegida, si es de la lista. */
-/** Especies que dan una habilidad a elección (el humano, por Hábil). */
-export const speciesGivesSkill = (species: string) => species === "Humano";
 
 export const speciesOptionOf = (species: string, option?: string) => SPECIES_INFO[species]?.options?.choices.find((o) => o.name === option);
 
@@ -245,4 +253,22 @@ export const CLASS_PROFICIENCIES: Record<ClassId, { armor: string[]; weapons: st
   brujo: { armor: ["Ligeras"], weapons: ["Sencillas"] },
   mago: { armor: [], weapons: ["Sencillas"] },
 };
+/**
+ * Competencias en habilidades de cada clase a nivel 1 (2024): cuántas se eligen y de qué lista. El bardo, de todas.
+ */
+export const CLASS_SKILLS: Record<ClassId, { count: number; options: SkillName[] }> = {
+  barbaro: { count: 2, options: ["Trato con animales", "Atletismo", "Intimidación", "Naturaleza", "Percepción", "Supervivencia"] },
+  bardo: { count: 3, options: [...SKILL_NAMES] },
+  clerigo: { count: 2, options: ["Historia", "Perspicacia", "Medicina", "Persuasión", "Religión"] },
+  druida: { count: 2, options: ["Arcanos", "Trato con animales", "Perspicacia", "Medicina", "Naturaleza", "Percepción", "Religión", "Supervivencia"] },
+  guerrero: { count: 2, options: ["Acrobacias", "Trato con animales", "Atletismo", "Historia", "Perspicacia", "Intimidación", "Persuasión", "Percepción", "Supervivencia"] },
+  monje: { count: 2, options: ["Acrobacias", "Atletismo", "Historia", "Perspicacia", "Religión", "Sigilo"] },
+  paladin: { count: 2, options: ["Atletismo", "Perspicacia", "Intimidación", "Medicina", "Persuasión", "Religión"] },
+  explorador: { count: 3, options: ["Trato con animales", "Atletismo", "Perspicacia", "Investigación", "Naturaleza", "Percepción", "Sigilo", "Supervivencia"] },
+  picaro: { count: 4, options: ["Acrobacias", "Atletismo", "Engaño", "Perspicacia", "Intimidación", "Investigación", "Percepción", "Persuasión", "Juego de manos", "Sigilo"] },
+  hechicero: { count: 2, options: ["Arcanos", "Engaño", "Perspicacia", "Intimidación", "Persuasión", "Religión"] },
+  brujo: { count: 2, options: ["Arcanos", "Engaño", "Historia", "Intimidación", "Investigación", "Naturaleza", "Religión"] },
+  mago: { count: 2, options: ["Arcanos", "Historia", "Perspicacia", "Investigación", "Medicina", "Naturaleza", "Religión"] },
+};
+
 export const WEAPON_OPTIONS = ["Sencillas", "Marciales", "Marciales ligeras", "Marciales sutiles o ligeras"];

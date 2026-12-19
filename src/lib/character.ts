@@ -6,6 +6,7 @@ import { emptySpells } from "../data/sampleSpells";
 import { migrateCharacter } from "../state/migrate";
 import { abilityMod } from "./calc";
 import { HIT_DIE, casting, pactMagic, spellSlots } from "./resources";
+import { syncSkills } from "./skillSources";
 
 /** Salvaciones con competencia de cada clase (D&D 2024). */
 export const CLASS_SAVES: Record<ClassId, [AbilityKey, AbilityKey]> = {
@@ -15,7 +16,7 @@ export const CLASS_SAVES: Record<ClassId, [AbilityKey, AbilityKey]> = {
 };
 
 /** Orden de atributos en que se reparte la matriz estándar (15, 14, 13, 12, 10, 8) al crear un personaje. */
-const PRIORITY: Record<ClassId, AbilityKey[]> = {
+export const ABILITY_PRIORITY: Record<ClassId, AbilityKey[]> = {
   barbaro: ["STR", "CON", "DEX", "WIS", "CHA", "INT"],
   bardo: ["CHA", "DEX", "CON", "WIS", "INT", "STR"],
   clerigo: ["WIS", "CON", "STR", "CHA", "DEX", "INT"],
@@ -29,9 +30,9 @@ const PRIORITY: Record<ClassId, AbilityKey[]> = {
   brujo: ["CHA", "CON", "DEX", "WIS", "INT", "STR"],
   mago: ["INT", "CON", "DEX", "WIS", "CHA", "STR"],
 };
-const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const standardAbilities = (classId: ClassId) =>
-  Object.fromEntries(PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
+  Object.fromEntries(ABILITY_PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
 
 /** HP máximos sugeridos: dado de golpe entero a nivel 1 y la media redondeada hacia arriba después, más CON por nivel. */
 export const suggestedMaxHp = (c: Pick<Character, "classId" | "level" | "abilities">) => {
@@ -65,6 +66,7 @@ export function newCharacter(classId: ClassId = "guerrero"): Character {
     hp: { current: maxHp, max: maxHp, temp: 0 },
     deathSaves: { successes: 0, failures: 0 },
     armorClass: 10 + abilityMod(abilities.DEX),
+    acAuto: true,
     speed: 30,
     skills: [],
     resources: {},
@@ -115,14 +117,12 @@ export function applyEdit(before: Character, draft: Character): Character {
 }
 
 /**
- * Cambia la habilidad de Hábil (humano): la anterior deja de ser competente (se eligió entre las que no lo eran) y la
- * nueva pasa a serlo. `undefined` la quita del todo (otra especie); "" la deja por elegir.
+ * Cambia la habilidad de Hábil (humano) o de Sentidos agudos (elfo): la anterior deja de ser competente y la nueva pasa
+ * a serlo (lib/skillSources.ts). "" la deja por elegir; sin una especie que la dé, queda sin definir.
  */
 export function withSpeciesSkill(c: Character, skill: SkillName | "" | undefined): Pick<Character, "skills" | "speciesSkill"> {
-  const prev = c.speciesSkill;
-  let skills = prev && prev !== skill ? c.skills.filter((s) => s.name !== prev) : c.skills;
-  if (skill && !skills.some((s) => s.name === skill && s.proficient)) skills = [...skills.filter((s) => s.name !== skill), { name: skill, proficient: true }];
-  return { skills, speciesSkill: skill };
+  const n = syncSkills(c, { ...c, speciesSkill: skill });
+  return { skills: n.skills, speciesSkill: n.speciesSkill };
 }
 
 /** Mensaje si falta algo para guardar; null si se puede guardar. */
@@ -158,6 +158,9 @@ export function importCharacters(text: string, taken: string[] = []): Character[
     if (!isObj(abilities) || !ABILITIES.every((a) => typeof abilities[a] === "number")) throw new Error(`Faltan atributos${where}`);
     const base = newCharacter(raw.classId as ClassId);
     const merged = { ...base, ...raw } as Character;
+    // Lo que el archivo no dice (de versiones anteriores) lo deduce la migración, no el personaje nuevo de base.
+    if (!("acAuto" in raw)) delete merged.acAuto;
+    if (!("skillPicks" in raw)) delete merged.skillPicks;
     if (typeof merged.id !== "string" || ids.has(merged.id)) merged.id = newId();
     ids.add(merged.id);
     const skills = Array.isArray(raw.skills) ? (raw.skills as Character["skills"]).filter((s) => isObj(s) && s.name in SKILLS) : [];

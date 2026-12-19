@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { migrateCharacter } from "./migrate";
 import { BACKUP_KEY, KEY, ACTIVE_KEY, loadActive, loadCharacters, saveCharacters, type KeyValue } from "./persist";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { newCharacter } from "../lib/character";
@@ -17,8 +18,9 @@ describe("localStorage", () => {
   });
 
   it("guardar y volver a leer deja el mismo personaje (con su equipo inicial)", () => {
-    const c = { ...newCharacter("picaro"), name: "Sombra", background: "Criminal" };
-    c.inventory = addStartingGear(c.inventory, "picaro", "Criminal", { classOption: 0, background: "items" });
+    const fresh = { ...newCharacter("picaro"), name: "Sombra", background: "Criminal" };
+    // Como lo guarda el editor: con la AC ya calculada con la armadura del equipo inicial.
+    const c = migrateCharacter({ ...fresh, inventory: addStartingGear(fresh.inventory, "picaro", "Criminal", { classOption: 0, background: "items" }) });
     const store = memory();
     expect(saveCharacters(store, [c])).toBe(true);
     const { characters } = loadCharacters(store);
