@@ -4,7 +4,7 @@ Uso: python3 scripts/srd/gen_items.py src/data/itemsSrd.ts src/data/magicItemsSr
 Los datos salen de la API de Open5e (srd-2024). Los nombres y resúmenes del equipo en español, de es-items.json
 (clave = id del SRD sin «srd-2024_»); armas y armaduras arman su resumen con sus datos. Los objetos mágicos llevan
 nombre, tipo, rareza y sintonía en español (es-magic.json) y un resumen en español (es-magic-text-*.json, clave =
-nombre en inglés del grupo); la descripción original en inglés va aparte, en magicItemsEn.ts. Un objeto sin resumen
+nombre en inglés del grupo); la descripción original en inglés, con su línea de tipo y rareza y los nombres de las variantes, va aparte, en magicItemsEn.ts. Un objeto sin resumen
 detiene el script. Sus variantes (Arma +1, +2 o +3 de cada arma, Armadura de mithral de cada armadura…) se agrupan en
 una sola entrada.
 """
@@ -34,9 +34,65 @@ def key_of(x):
     return x["key"][len("srd-2024_"):]
 
 
+STAT_LINE = re.compile(r"^\*\*(AC|Initiative|HP|Speed|Skills|Resistances|Vulnerabilities|Immunities|Gear|Senses|Languages|CR)\*\* ")
+HEAD_STATS = ("AC", "Initiative", "HP", "Speed")
+ABILITIES = ("Str", "Dex", "Con", "Int", "Wis", "Cha")
+
+
+def stat_block(lines):
+    """Perfil de criatura citado («> …») con el formato de los perfiles de los conjuros: nombre, tipo, AC/HP/Speed en
+    lista, características en una tabla horizontal («16 (+3)») y el resto de datos en lista; las salvaciones solo si
+    alguna no coincide con el modificador."""
+    title, pre, head, rest, scores, saves, body = None, [], [], [], [], [], []
+    for l in (l.strip() for l in lines):
+        if not l or re.match(r"^\|[-| ]+\|$", l):
+            continue
+        if l.startswith("#"):
+            heading = f"**{l.lstrip('# ').strip('*')}**"
+            if title: body.append(heading)
+            else: title = heading
+        elif l.startswith("|"):
+            c = [x.strip() for x in l.strip("|").split("|")]
+            if c[0] in ABILITIES:
+                mod, save = (x.replace("-", "−") for x in c[2:4])
+                scores.append(f"{c[1]} ({mod})")
+                if save != mod: saves.append(f"{c[0]} {save}")
+        elif m := STAT_LINE.match(l):
+            (head if m.group(1) in HEAD_STATS else rest).append("- " + re.sub(r"^\*\*Speed\*\* Speed ", "**Speed** ", l))
+        else:
+            # «**_Reaping Scythe. Melee Attack Roll:_**» → «**Reaping Scythe.** *Melee Attack Roll:*», como en los conjuros.
+            l = re.sub(r"^\*\*_(.+?\.) ((?:Melee|Ranged|Melee or Ranged) Attack Roll:)_\*\*", r"**\1** *\2*", l)
+            (body if head else pre).append(l)
+    if saves: rest.insert(0, "- **Saving Throws** " + ", ".join(saves))
+    table = f"| {' | '.join(a.upper() for a in ABILITIES)} |\n| {' | '.join(scores)} |" if len(scores) == 6 else ""
+    return "\n\n".join(x for x in [title, *pre, "\n".join(head), table, "\n".join(rest), *body] if x)
+
+
+def quote_blocks(t):
+    """Cambia cada perfil citado con «> » por su stat_block."""
+    return re.sub(r"(?m)(?:^>.*(?:\n|$))+", lambda m: "\n\n" + stat_block(re.sub(r"(?m)^> ?", "", m.group(0)).split("\n")) + "\n\n", t)
+
+
+def close_rows(t):
+    """Una fila sin la barra final («| 8 | Eyelike fixtures… | The light turns off.») md la partiría en fila y párrafo:
+    si a la fila le falta justo una barra respecto de la anterior, se cierra."""
+    lines = t.split("\n")
+    for i in range(1, len(lines)):
+        l, prev = lines[i].rstrip(), lines[i - 1].rstrip()
+        if l.startswith("|") and not l.endswith("|") and prev.startswith("|") and prev.endswith("|") and l.count("|") == prev.count("|") - 1:
+            lines[i] = l + " |"
+    return "\n".join(lines)
+
+
+# Erratas del texto de la API.
+TYPOS = {"as close\n\nto you as possible": "as close to you as possible"}
+
+
 def md_item(t):
     """Markdown normalizado (como en los conjuros) y celdas de tabla sin el relleno de espacios de la API."""
-    t = md(t)
+    for bad, good in TYPOS.items():
+        t = t.replace(bad, good)
+    t = md(close_rows(quote_blocks(t)))
     return "\n".join(re.sub(r" *\| *", " | ", l).strip() if l.startswith("|") else l for l in t.split("\n"))
 
 
@@ -246,6 +302,41 @@ def attunement_es(detail):
     return "por un " + (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " o " + names[-1])
 
 
+RARITY_EN = {"common": "Common", "uncommon": "Uncommon", "rare": "Rare", "very-rare": "Very Rare", "legendary": "Legendary", "artifact": "Artifact"}
+
+
+def meta_en(v):
+    """Línea de tipo, rareza y sintonía como en el libro: «Wondrous Item, Rare (Requires Attunement by a Wizard)»."""
+    first = v[0]
+    cat = first["category"]["name"]
+    base = (first.get("weapon") or first.get("armor") or {}).get("name") if len(v) == 1 else None
+    if base and base != first["name"]: cat += f" ({base})"
+    ranks = sorted({i["rarity"]["key"] for i in v}, key=RARITY_RANK.index)
+    bonus = {i["rarity"]["key"]: re.search(r"\+(\d)\)?$", i["name"]) for i in v}
+    if len(ranks) == 1:
+        rarity = RARITY_EN[ranks[0]]
+    elif all(bonus.values()):
+        parts = [f"{RARITY_EN[r]} (+{bonus[r].group(1)})" for r in ranks]
+        rarity = ", ".join(parts[:-1]) + (", or " if len(parts) > 2 else " or ") + parts[-1]
+    else:
+        rarity = "Rarity Varies"
+    att = first.get("attunement_detail") or ("Requires Attunement" if first["requires_attunement"] else None)
+    return f"{cat}, {rarity}" + (f" ({att})" if att else "")
+
+
+def desc_en(v):
+    """Descripción del grupo: si las variantes traen textos distintos (las figurillas de poder maravilloso), el texto
+    común y después lo propio de cada una, sin repetir párrafos."""
+    norm = lambda s: re.sub(r"\s+", " ", s).strip()
+    out, seen = [], set()
+    for i in v:
+        for para in re.split(r"\n\s*\n", i["desc"].strip()):
+            if norm(para) not in seen:
+                seen.add(norm(para))
+                out.append(para)
+    return "\n\n".join(out)
+
+
 def magic(items, es_magic, es_text, gear_names, weapon_keys, armor_keys):
     variants_es = es_magic["_variants"]
     norm = lambda s: re.sub(r"\s+", " ", s).strip()
@@ -256,6 +347,7 @@ def magic(items, es_magic, es_text, gear_names, weapon_keys, armor_keys):
     for v in groups.values():
         en = group_name(v)
         first = v[0]
+        meta, desc = meta_en(v), desc_en(v)
         has_base = [i for i in v if i.get("weapon") or i.get("armor")]
         if len(v) > 1 and has_base:
             v = [i for i in v if i.get("weapon") or i.get("armor") or i["name"] != en]  # «Defender» suelto: la versión sin arma concreta
@@ -296,7 +388,8 @@ def magic(items, es_magic, es_text, gear_names, weapon_keys, armor_keys):
             w = num(first["weight"])
             if w: d["weight"] = w
         d["text"] = es_text.get(en)
-        d["textEn"] = md_item(first["desc"])
+        d["textEn"] = {"meta": meta, "text": md_item(desc)}
+        if len(v) > 1: d["textEn"]["variants"] = {key_of(i): i["name"] for i in v}
         rows.append(d)
     missing = sorted(d["nameEn"] for d in rows if not d["text"])
     extra = sorted(set(es_text) - {d["nameEn"] for d in rows})
@@ -346,8 +439,10 @@ if __name__ == "__main__":
         "// Generado a partir del SRD 5.2 (Wizards of the Coast, CC-BY-4.0, vía Open5e): texto original en inglés.",
         "// No editar a mano: ver scripts/srd/gen_items.py. Se carga aparte, solo al cambiar el compendio a inglés.",
         "",
-        f"/** Descripción original en inglés de los {len(mrows)} objetos mágicos del SRD 5.2, por clave. */",
-        "export const MAGIC_ITEMS_EN: Record<string, string> = {",
+        "import type { SrdMagicItemEn } from \"../types/items\";",
+        "",
+        f"/** Texto original en inglés de los {len(mrows)} objetos mágicos del SRD 5.2, por clave. */",
+        "export const MAGIC_ITEMS_EN: Record<string, SrdMagicItemEn> = {",
         *[f"  {js(r['key'])}: {js(r['textEn'])}," for r in mrows],
         "};",
         "",

@@ -17,10 +17,20 @@ describe("compendio de objetos", () => {
 
   it("objetos mágicos: resumen en español de todos y el original en inglés por clave", () => {
     for (const m of SRD_MAGIC_ITEMS) {
-      expect(MAGIC_ITEMS_EN[m.key], m.key).toBeTruthy();
-      expect(m.text, m.key).not.toBe(MAGIC_ITEMS_EN[m.key]);
+      const en = MAGIC_ITEMS_EN[m.key];
+      expect(en?.meta && en.text, m.key).toBeTruthy();
+      expect(m.text, m.key).not.toBe(en.text);
+      // Cada variante tiene su nombre en inglés.
+      for (const v of m.variants ?? []) expect(en.variants?.[v.key], v.key).toBeTruthy();
+      // Sin citas ni encabezados de Markdown sin convertir.
+      expect(en.text, m.key).not.toMatch(/^(>|#)/m);
     }
     expect(Object.keys(MAGIC_ITEMS_EN)).toHaveLength(SRD_MAGIC_ITEMS.length);
+    // Las figurillas traen el texto de las nueve, y el perfil de la mosca de ébano como tabla.
+    const fig = MAGIC_ITEMS_EN["figurine-of-wondrous-power"].text;
+    for (const f of ["Bronze Griffon", "Ebony Fly", "Golden Lions", "Goat of Terror", "Marble Elephant", "Obsidian Steed", "Onyx Dog", "Serpentine Owl", "Silver Raven"]) expect(fig).toContain(`**${f}`);
+    expect(fig).toContain("| STR | DEX | CON | INT | WIS | CHA |");
+    expect(MAGIC_ITEMS_EN["apparatus-of-the-crab"].text).toContain("| The light turns off. |");
     expect(magic("Bag of Holding").text).toMatch(/500 lb/);
   });
 

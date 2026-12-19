@@ -121,3 +121,13 @@ export interface SrdMagicItem {
   /** Resumen en español (traducción propia, Markdown simple). El original en inglés está en data/magicItemsEn.ts. */
   text: string;
 }
+
+/** Texto original en inglés de un objeto mágico del SRD 5.2 (data/magicItemsEn.ts, generado, se carga aparte). */
+export interface SrdMagicItemEn {
+  /** Tipo, rareza y sintonía como en el libro: «Wondrous Item, Rare (Requires Attunement by a Wizard)». */
+  meta: string;
+  /** Descripción (Markdown simple). */
+  text: string;
+  /** Nombre en inglés de cada variante, por su clave. */
+  variants?: Record<string, string>;
+}
