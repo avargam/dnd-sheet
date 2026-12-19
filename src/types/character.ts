@@ -79,7 +79,7 @@ export interface Character {
   acBonus?: number;
   speed: number;
   skills: SkillEntry[];
-  /** Estado de recursos de clase: pips usados/disponibles, espacios, etc. Ver data/classes.ts */
+  /** Estado de recursos de clase: pips usados/disponibles, slots, etc. Ver data/classes.ts */
   resources: Record<string, { current: number; max: number }>;
   /** Inspiración heroica (2024): se gasta para repetir una tirada. */
   heroicInspiration: boolean;

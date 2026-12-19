@@ -47,7 +47,7 @@ export function casting(c: Character): Casting | undefined {
 }
 
 /**
- * Espacios por nivel de conjuro. Los semilanzadores 2024 (paladín, explorador) usan la tabla completa a la mitad del nivel,
+ * Slots por nivel de conjuro. Los semilanzadores 2024 (paladín, explorador) usan la tabla completa a la mitad del nivel,
  * y el Caballero y el Embaucador arcanos a un tercio, redondeando hacia arriba.
  */
 export const spellSlots = (c: Character): number[] => {
@@ -57,7 +57,7 @@ export const spellSlots = (c: Character): number[] => {
   return FULL_CASTER_SLOTS[Math.min(20, Math.max(1, lvl)) - 1];
 };
 
-/** Magia de pacto del brujo: número de espacios y su nivel. */
+/** Magia de pacto del brujo: número de slots y su nivel. */
 export const pactMagic = (c: Character) => ({
   slots: byLevel(c, [[1, 1], [2, 2], [11, 3], [17, 4]]),
   level: Math.min(5, Math.ceil(c.level / 2)),
@@ -109,7 +109,7 @@ const CLASS_RULES: Record<ClassId, Record<string, Rule>> = {
 export function resourceRules(c: Character): Record<string, Rule> {
   const rules: Record<string, Rule> = { ...CLASS_RULES[c.classId] };
   spellSlots(c).forEach((n, i) => { rules[`slot${i + 1}`] = { max: () => n, recovery: fixed("long") }; });
-  // Conjuros de la especie y las dotes que se lanzan sin espacio, una vez (o tantas como el PB) por descanso largo.
+  // Conjuros de la especie y las dotes que se lanzan sin slot, una vez (o tantas como el PB) por descanso largo.
   for (const [id, n] of Object.entries(freeUses(c))) rules[`libre:${id}`] = { max: () => n, recovery: fixed("long") };
   // Usos de rasgos de subclase, especie y dote (dados de superioridad, «tu WIS por descanso largo»…).
   for (const u of FEATURE_USES) if (u.has(c)) rules[u.key] = { max: u.max, recovery: fixed(u.recovery) };
@@ -139,6 +139,6 @@ const LABELS: Record<string, string> = {
   dadosGolpe: "Dados de golpe",
 };
 export const resourceLabel = (key: string) =>
-  key.startsWith("slot") ? `Slots de nivel ${key.slice(4)}`
-    : key.startsWith("libre:") ? `${SPELLS_BY_ID[key.slice(6)]?.name ?? key.slice(6)} sin espacio`
+  key.startsWith("slot") ? `*Slots* de nivel ${key.slice(4)}`
+    : key.startsWith("libre:") ? `${SPELLS_BY_ID[key.slice(6)]?.name ?? key.slice(6)} sin *slot*`
       : LABELS[key] ?? FEATURE_USE_LABELS[key] ?? key;

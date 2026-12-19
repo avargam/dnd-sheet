@@ -503,6 +503,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .rich-table { border-collapse: collapse; font-size: 12px; line-height: 1.35; width: 100%; }
 .rich-table th, .rich-table td { border-bottom: 1px solid var(--gold-border); padding: 4px 6px; text-align: left; vertical-align: top; }
 .rich-table th { font-weight: 700; }
+.rich-table caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 6px 4px; }
 .split-pane .rich-table { font-size: 14px; }
 .lang-toggle { flex: none; gap: 4px; }
 .lang-toggle .chip-filter { padding: 0 12px; }

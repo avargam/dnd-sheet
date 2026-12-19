@@ -3,7 +3,7 @@ import type { AbilityKey } from "./character";
 
 export type CastingTime = "action" | "bonus" | "reaction" | "minute";
 
-/** Dados que escalan: con espacios superiores (`perSlot`) o, en trucos, con el nivel del personaje (5, 11, 17). */
+/** Dados que escalan: con slots superiores (`perSlot`) o, en trucos, con el nivel del personaje (5, 11, 17). */
 export interface SpellDice {
   dice: string;              // "8d6"
   perSlot?: string;          // "1d6" por cada nivel de slot por encima del del conjuro

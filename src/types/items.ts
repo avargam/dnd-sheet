@@ -121,3 +121,23 @@ export interface SrdMagicItem {
   /** Resumen en español (traducción propia, Markdown simple). El original en inglés está en data/magicItemsEn.ts. */
   text: string;
 }
+
+/** Texto original en inglés de un objeto mágico del SRD 5.2 (data/magicItemsEn.ts, generado, se carga aparte). */
+export interface SrdMagicItemEn {
+  /** Tipo, rareza y sintonía como en el libro: «Wondrous Item, Rare (Requires Attunement by a Wizard)». */
+  meta: string;
+  /** Descripción (Markdown simple). */
+  text: string;
+  /** Nombre en inglés de cada variante, por su clave. */
+  variants?: Record<string, string>;
+}
+
+/** Original en inglés de un objeto de equipo del SRD 5.2 (data/itemsEn.ts, generado, se carga aparte). */
+export interface SrdGearEn {
+  /** Categoría como en el libro: «Martial Melee Weapon», «Light Armor», «Adventuring Gear». */
+  meta: string;
+  /** Datos de las tablas del libro: Damage, Properties, Mastery, Armor Class (AC), Weight, Cost… */
+  rows?: [string, string][];
+  /** Descripción (las armas y armaduras no tienen). */
+  text?: string;
+}

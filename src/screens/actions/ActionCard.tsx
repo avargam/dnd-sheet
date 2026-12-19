@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RichText } from "../../components/RichText";
+import { Inline, RichText, plain } from "../../components/RichText";
 import { KIND_LABEL, TURN_NAME, type CombatAction } from "../../data/actions";
 import { applyUse, canUse, costsOf } from "../../lib/actions";
 import { useStore } from "../../state/store";
@@ -22,17 +22,17 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
     u.turn && c.turn[u.turn] ? `Ya usaste tu ${TURN_NAME[u.turn]}` : costsOf(u).some((x) => (c.resources[x.key]?.current ?? 0) < x.n) ? "No te quedan usos" : u.item ? "No te queda" : undefined;
 
   return (
-    <article className={`spell-card action-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${a.name}, ${position}`}>
+    <article className={`spell-card action-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${plain(a.name)}, ${position}`}>
       <header className="spell-head">
         <div style={{ minWidth: 0 }}>
-          <h2 className="spell-name">{a.name}</h2>
+          <h2 className="spell-name"><Inline text={a.name} /></h2>
           <div className="spell-sub">{a.source} · {KIND_LABEL[a.kind]}</div>
         </div>
         <span className="spell-level num" aria-hidden>{BADGE[a.kind]}</span>
       </header>
       {a.tags.length > 0 && (
         <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-          {a.tags.map((t) => <span key={t} className="chip">{t}</span>)}
+          {a.tags.map((t) => <span key={t} className="chip"><Inline text={t} /></span>)}
         </div>
       )}
       {a.stats.length > 0 && (
@@ -54,7 +54,7 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
         const why = !canUse(c, u) ? blocked(u) : undefined;
         return (
           <button key={u.label} className={`btn ${i === a.uses.length - 1 ? "primary" : ""}`} disabled={!!why} onClick={() => update((x) => applyUse(x, u))}>
-            {why ? `${u.label.split(" · ")[0]} · ${why.toLowerCase()}` : u.label}
+            <Inline text={why ? `${u.label.split(" · ")[0]} · ${why.toLowerCase()}` : u.label} />
           </button>
         );
       })}

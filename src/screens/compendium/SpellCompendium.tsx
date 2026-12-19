@@ -122,7 +122,7 @@ export function SpellCompendium() {
                     {en?.[s.id]
                       ? `${s.level === 0 ? "Cantrip" : `Level ${s.level}`} · ${en[s.id].school}`
                       : `${s.level === 0 ? "Truco" : `${s.level}.º`} · ${s.school}`}
-                    {s.concentration ? " · Conc." : ""}{s.ritual ? " · Ritual" : ""}
+                    {s.concentration ? (en?.[s.id] ? " · Concentration" : " · Conc.") : ""}{s.ritual ? " · Ritual" : ""}
                     {r.tag && <span className="prep-badge">{r.tag}</span>}
                   </span>
                 </button>

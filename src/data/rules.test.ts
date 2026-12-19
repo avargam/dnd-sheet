@@ -3,10 +3,16 @@ import { RULES, attacksPerAction } from "./rules";
 import { SAMPLE_CHARACTERS } from "./sampleCharacters";
 import { grappleDC } from "../lib/calc";
 import { SRD_GEAR } from "./itemsSrd";
+import { RULES_EN } from "./rulesEn";
 
 describe("reglas", () => {
   it("ids únicos", () => {
     expect(new Set(RULES.map((r) => r.id)).size).toBe(RULES.length);
+  });
+
+  it("cada regla tiene su título y texto original en inglés, y no sobra ninguno", () => {
+    for (const r of RULES) expect(RULES_EN[r.id]?.title && RULES_EN[r.id].text, r.id).toBeTruthy();
+    expect(Object.keys(RULES_EN).sort()).toEqual(RULES.map((r) => r.id).sort());
   });
 
   it("insignias y cálculos funcionan con los 12 personajes (sin NaN ni undefined)", () => {

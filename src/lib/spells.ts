@@ -70,12 +70,21 @@ export function rollText(c: Character, spell: Spell): string | undefined {
   return undefined;
 }
 
+const DAMAGE_EN: Record<string, string> = {
+  ácido: "Acid", contundente: "Bludgeoning", frío: "Cold", fuego: "Fire", fuerza: "Force", relámpago: "Lightning",
+  necrótico: "Necrotic", perforante: "Piercing", veneno: "Poison", psíquico: "Psychic", radiante: "Radiant",
+  cortante: "Slashing", trueno: "Thunder",
+};
+/** El daño o la curación de damageText/healText con los términos del original en inglés («2d6 Fire», «1d4 Temporary HP»). */
+export const effectEn = (text: string) =>
+  text.replace("HP temporales", "Temporary HP").replace(/\p{L}+/gu, (w) => DAMAGE_EN[w] ?? w);
+
 export const TIME_LABEL: Record<CastingTime, string> = { action: "1 acción", bonus: "Acción adicional", reaction: "Reacción", minute: "1 minuto o más" };
 
-/** Espacios con los que se puede lanzar: los de nivel igual o superior, o la magia de pacto del brujo. */
+/** Slots con los que se puede lanzar: los de nivel igual o superior, o la magia de pacto del brujo. */
 export function castOptions(c: Character, spell: Spell): { key: string; level: number; current: number; max: number }[] {
   if (spell.level === 0) return [];
-  // Los de la especie o una dote se pueden lanzar sin espacio (una vez, o tantas como el PB, por descanso largo).
+  // Los de la especie o una dote se pueden lanzar sin slot (una vez, o tantas como el PB, por descanso largo).
   const free = c.resources[`libre:${spell.id}`];
   const freeOption = free ? [{ key: `libre:${spell.id}`, level: spell.level, ...free }] : [];
   // Artes sombrías: Oscuridad se lanza con 1 punto de enfoque.
@@ -93,12 +102,12 @@ export function castOptions(c: Character, spell: Spell): { key: string; level: n
 }
 
 /**
- * Lanzar: gasta el espacio (si no es truco), marca la parte del turno y, si requiere concentración,
+ * Lanzar: gasta el slot (si no es truco), marca la parte del turno y, si requiere concentración,
  * pasa a ser el conjuro en el que te concentras. La app no resuelve el efecto ni tira dados.
- * Si se lanza como ritual (solo conjuros con la etiqueta), no gasta espacio ni marca el turno.
+ * Si se lanza como ritual (solo conjuros con la etiqueta), no gasta slot ni marca el turno.
  */
 export function castSpell(c: Character, spell: Spell, slotKey?: string, opts: { ritual?: boolean } = {}): Character {
-  // Como ritual: tarda 10 minutos más y no gasta espacio ni parte del turno.
+  // Como ritual: tarda 10 minutos más y no gasta slot ni parte del turno.
   if (opts.ritual && spell.ritual) return { ...c, concentration: spell.concentration ? spell.id : c.concentration };
   let resources = c.resources;
   if (spell.level > 0) {

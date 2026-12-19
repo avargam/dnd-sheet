@@ -13,7 +13,7 @@ import { alwaysPrepared, cantripTier, cantripsMax, castingAbility, lookupSpell, 
 
 /**
  * Subir de nivel: un asistente que compara el personaje con el del nivel siguiente. Lo que cambia solo (bono de
- * competencia, espacios, topes, recursos, rasgos) se muestra; lo que el jugador elige (HP, subclase, mejora o dote,
+ * competencia, slots, topes, recursos, rasgos) se muestra; lo que el jugador elige (HP, subclase, mejora o dote,
  * trucos, libro, pericia, conjuros de origen) se marca sobre un borrador y bloquea la subida hasta completarlo.
  */
 
@@ -260,7 +260,7 @@ export const expertiseOptions = (before: Character, after: Character): SkillName
 export interface Change { label: string; from: string; to: string; note?: string; /** Un rasgo nuevo de clase o subclase (label es su nombre). */ feature?: boolean }
 
 /**
- * Lo que cambia solo al subir: nivel, bono de competencia, HP, conjuros (DC, espacios, topes, siempre preparados),
+ * Lo que cambia solo al subir: nivel, bono de competencia, HP, conjuros (DC, slots, topes, siempre preparados),
  * recursos y la escala de la clase. `features`: los rasgos de clase y subclase (se cargan aparte), para listar los nuevos.
  */
 export function autoChanges(before: Character, s: LevelUpState, features: ClassFeature[] = []): Change[] {
@@ -287,7 +287,7 @@ export function autoChanges(before: Character, s: LevelUpState, features: ClassF
   push("Trucos de clase", cantripsMax(before), cantripsMax(after));
   push("Conjuros preparados", preparedMax(before), preparedMax(after), "Tope nuevo.");
 
-  // Recursos (espacios, magia de pacto, furia, enfoque, dados de golpe…): suben su máximo y ganas la diferencia.
+  // Recursos (slots, magia de pacto, furia, enfoque, dados de golpe…): suben su máximo y ganas la diferencia.
   const r0 = syncResources(before).resources;
   const r1 = syncResources(after).resources;
   for (const key of [...new Set([...Object.keys(r0), ...Object.keys(r1)])]) push(resourceLabel(key), r0[key]?.max ?? 0, r1[key]?.max ?? 0);

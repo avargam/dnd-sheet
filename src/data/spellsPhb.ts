@@ -10,7 +10,7 @@ const V = true, S = true;
 /** Párrafo con el perfil de un espíritu invocado (CA, HP, velocidad y características), en el formato de RichText. */
 const spirit = (title: string, rows: string[]) => `**${title}**\n\n${rows.map((r) => `- ${r}`).join("\n")}`;
 const INVOKED = "Es aliado tuyo y de tus aliados, comparte tu iniciativa y actúa justo después de ti. Obedece tus órdenes verbales (sin acción); si no le das ninguna, esquiva y se aparta del peligro. Desaparece a 0 HP o al terminar el conjuro.";
-const SPIRIT_LEVEL = "Usa el nivel del espacio como nivel del conjuro en el perfil.";
+const SPIRIT_LEVEL = "Usa el nivel del *slot* como nivel del conjuro en el perfil.";
 
 export const PHB_SPELLS: Spell[] = [
   // — Trucos —
@@ -39,45 +39,45 @@ export const PHB_SPELLS: Spell[] = [
   // — Nivel 1 —
   { id: "armadura-de-agathys", name: "Armadura de Agathys", level: 1, school: "Abjuración", time: "bonus", range: "Personal", components: { v: V, s: S, m: "un trozo de cristal azul" }, duration: "1 hora",
     text: "Una escarcha mágica te rodea: ganas 5 HP temporales. Si una criatura te acierta con un ataque cuerpo a cuerpo mientras dure, sufre 5 de daño de frío. Termina antes si te quedas sin HP temporales.",
-    higher: "Los HP temporales y el daño de frío aumentan 5 por cada nivel de slot por encima del 1." },
+    higher: "Los HP temporales y el daño de frío aumentan 5 por cada nivel de *slot* por encima del 1." },
   { id: "brazos-de-hadar", name: "Brazos de Hadar", level: 1, school: "Conjuración", time: "action", range: "Personal", components: { v: V, s: S }, duration: "Instantánea",
     save: "STR", damage: { dice: "2d6", type: "necrótico", perSlot: "1d6" }, area: { kind: "emanation", radius: 10 }, areaFrom: "self",
     text: "Brotan tentáculos de ti. Cada criatura en una emanación de 10 ft hace una salvación de STR: si falla, sufre 2d6 de daño necrótico y no puede usar reacciones hasta el inicio de su siguiente turno; si la supera, solo la mitad del daño.",
-    higher: "+1d6 por cada nivel de slot por encima del 1." },
+    higher: "+1d6 por cada nivel de *slot* por encima del 1." },
   { id: "duelo-obligado", name: "Duelo obligado", level: 1, school: "Encantamiento", time: "bonus", range: "30 ft", components: { v: V }, duration: "1 minuto", concentration: true,
     save: "WIS",
     text: "Una criatura que veas hace una salvación de WIS. Si falla, tiene desventaja en los ataques contra criaturas que no seas tú y no puede alejarse voluntariamente a más de 30 ft de ti. Termina si atacas o lanzas un conjuro a otro enemigo, si un aliado tuyo daña al objetivo o si acabas tu turno a más de 30 ft de él." },
   { id: "lluvia-de-espinas", name: "Lluvia de espinas", level: 1, school: "Conjuración", time: "bonus", range: "Personal", components: { v: V }, duration: "Instantánea",
     save: "DEX", damage: { dice: "1d10", type: "perforante", perSlot: "1d10" }, area: { kind: "sphere", radius: 5 }, areaFrom: "point",
     text: "Justo después de acertar con un arma a distancia, brota una lluvia de espinas. El objetivo y cada criatura a 5 ft de él hacen una salvación de DEX: 1d10 de daño perforante si fallan, la mitad si la superan.",
-    higher: "+1d10 por cada nivel de slot por encima del 1." },
+    higher: "+1d10 por cada nivel de *slot* por encima del 1." },
   { id: "castigo-atronador", name: "Castigo atronador", level: 1, school: "Evocación", time: "bonus", range: "Personal", components: { v: V }, duration: "Instantánea",
     save: "STR", damage: { dice: "2d6", type: "trueno", perSlot: "1d6" },
     text: "Justo después de acertar con un arma cuerpo a cuerpo o un ataque sin armas, el golpe suena como un trueno audible a 300 ft: +2d6 de daño de trueno. Si el objetivo es una criatura, supera una salvación de STR o es empujado 10 ft y queda derribado.",
-    higher: "+1d6 por cada nivel de slot por encima del 1." },
+    higher: "+1d6 por cada nivel de *slot* por encima del 1." },
   { id: "rayo-de-bruja", name: "Rayo de bruja", level: 1, school: "Evocación", time: "action", range: "60 ft", components: { v: V, s: S, m: "una ramita alcanzada por un rayo" }, duration: "1 minuto", concentration: true,
     attack: true, damage: { dice: "2d12", type: "relámpago", perSlot: "1d12" },
     text: "Un arco de relámpago te une a una criatura. Haz un ataque de conjuro a distancia: si aciertas, sufre 2d12 de daño de relámpago. En tus turnos siguientes, con una acción adicional le haces 1d12 de daño de relámpago automáticamente, aunque el primer ataque fallara. Termina si sale del alcance o tiene cobertura total contra ti.",
-    higher: "El daño inicial aumenta 1d12 por cada nivel de slot por encima del 1." },
+    higher: "El daño inicial aumenta 1d12 por cada nivel de *slot* por encima del 1." },
   { id: "castigo-iracundo", name: "Castigo iracundo", level: 1, school: "Nigromancia", time: "bonus", range: "Personal", components: { v: V }, duration: "1 minuto",
     save: "WIS", damage: { dice: "1d6", type: "necrótico", perSlot: "1d6" },
     text: "Justo después de acertar con un arma cuerpo a cuerpo o un ataque sin armas: +1d6 de daño necrótico, y el objetivo supera una salvación de WIS o queda asustado mientras dure. Repite la salvación al final de cada uno de sus turnos y, si la supera, termina.",
-    higher: "+1d6 por cada nivel de slot por encima del 1." },
+    higher: "+1d6 por cada nivel de *slot* por encima del 1." },
 
   // — Nivel 2 —
   { id: "vigor-arcano", name: "Vigor arcano", level: 2, school: "Abjuración", time: "bonus", range: "Personal", components: { v: V, s: S }, duration: "Instantánea",
     text: "Tiras uno o dos de tus dados de golpe sin gastar y recuperas esa cantidad de HP más tu mod. de lanzamiento. Esos dados quedan gastados.",
-    higher: "Puedes tirar un dado de golpe más por cada nivel de slot por encima del 2." },
+    higher: "Puedes tirar un dado de golpe más por cada nivel de *slot* por encima del 2." },
   { id: "sentidos-de-bestia", name: "Sentidos de bestia", level: 2, school: "Adivinación", time: "action", range: "Toque", components: { s: S }, duration: "1 hora", concentration: true, ritual: true,
     text: "Tocas a una bestia voluntaria. Mientras dure, puedes percibir a través de sus sentidos además de los tuyos, y te beneficias de sus sentidos especiales." },
   { id: "nube-de-dagas", name: "Nube de dagas", level: 2, school: "Conjuración", time: "action", range: "60 ft", components: { v: V, s: S, m: "una esquirla de cristal" }, duration: "1 minuto", concentration: true,
     damage: { dice: "4d4", type: "cortante", perSlot: "2d4" }, area: { kind: "cube", side: 5 }, areaFrom: "point",
     text: "Dagas giratorias llenan un cubo de 5 ft. Cada criatura dentro sufre 4d4 de daño cortante, y también quien entre o acabe su turno ahí, o cuyo espacio invada el cubo (una vez por turno). En tus turnos siguientes, con una acción mágica teletransportas el cubo hasta 30 ft.",
-    higher: "+2d4 por cada nivel de slot por encima del 2." },
+    higher: "+2d4 por cada nivel de *slot* por encima del 2." },
   { id: "cordon-de-flechas", name: "Cordón de flechas", level: 2, school: "Transmutación", time: "action", range: "Toque", components: { v: V, s: S, m: "una trenza ornamental" }, duration: "8 horas",
     save: "DEX", damage: { dice: "2d4", type: "perforante" }, area: { kind: "emanation", radius: 30 }, areaFrom: "self",
     text: "Clavas en el suelo de tu espacio hasta cuatro flechas o virotes no mágicos, que no se pueden arrancar. Cuando una criatura que no seas tú entra por primera vez en un turno a 30 ft de ellos o termina ahí su turno, uno sale volando: supera una salvación de DEX o sufre 2d4 de daño perforante, y la munición se destruye. Puedes excluir a las criaturas que quieras. Termina cuando no queda munición clavada.",
-    higher: "Dos piezas de munición más por cada nivel de slot por encima del 2." },
+    higher: "Dos piezas de munición más por cada nivel de *slot* por encima del 2." },
   { id: "corona-de-locura", name: "Corona de locura", level: 2, school: "Encantamiento", time: "action", range: "120 ft", components: { v: V, s: S }, duration: "1 minuto", concentration: true,
     save: "WIS",
     text: "Un humanoide que veas supera una salvación de WIS o queda hechizado. En cada uno de sus turnos, antes de moverse, debe usar su acción para atacar cuerpo a cuerpo a una criatura que elijas mentalmente (si no eliges o no hay nadie a su alcance, actúa con normalidad). Repite la salvación al final de cada turno y, si la supera, termina. En tus turnos siguientes debes usar una acción mágica para mantener el control o el conjuro termina." },
@@ -100,23 +100,23 @@ ${spirit("Espíritu bestial (bestia Pequeña)", [
   { id: "conjurar-andanada", name: "Conjurar andanada", level: 3, school: "Conjuración", time: "action", range: "Personal", components: { v: V, s: S, m: "un arma cuerpo a cuerpo o a distancia de al menos 1 pc" }, duration: "Instantánea",
     save: "DEX", damage: { dice: "5d8", type: "fuerza", perSlot: "1d8" }, area: { kind: "cone", length: 60 }, areaFrom: "self",
     text: "Blandes el arma y salen disparadas copias espectrales (o su munición). Cada criatura que elijas y veas en un cono de 60 ft hace una salvación de DEX: 5d8 de daño de fuerza si falla, la mitad si la supera.",
-    higher: "+1d8 por cada nivel de slot por encima del 3." },
+    higher: "+1d8 por cada nivel de *slot* por encima del 3." },
   { id: "manto-del-cruzado", name: "Manto del cruzado", level: 3, school: "Evocación", time: "action", range: "Personal", components: { v: V }, duration: "1 minuto", concentration: true,
     area: { kind: "emanation", radius: 30 }, areaFrom: "self", damage: { dice: "1d4", type: "radiante extra" },
     text: "Irradias un aura en una emanación de 30 ft. Dentro, tú y tus aliados hacéis 1d4 de daño radiante adicional al acertar con un arma o un ataque sin armas." },
   { id: "arma-elemental", name: "Arma elemental", level: 3, school: "Transmutación", time: "action", range: "Toque", components: { v: V, s: S }, duration: "1 hora", concentration: true,
     text: "Un arma no mágica que tocas se vuelve mágica. Elige ácido, frío, fuego, relámpago o trueno: mientras dure, tiene +1 a las tiradas de ataque y hace 1d4 de daño adicional de ese tipo al acertar.",
-    higher: "Con un slot de nivel 5–6, +2 al ataque y 2d4 de daño; con uno de nivel 7+, +3 y 3d4." },
+    higher: "Con un *slot* de nivel 5–6, +2 al ataque y 2d4 de daño; con uno de nivel 7+, +3 y 3d4." },
   { id: "fingir-muerte", name: "Fingir muerte", level: 3, school: "Nigromancia", time: "action", range: "Toque", components: { v: V, s: S, m: "una pizca de tierra de cementerio" }, duration: "1 hora", ritual: true,
     text: "Una criatura voluntaria que tocas entra en un estado cataléptico indistinguible de la muerte, incluso para conjuros que examinen su estado. Mientras dure está cegada e incapacitada y su velocidad es 0; tiene resistencia a todo el daño salvo el psíquico e inmunidad al estado envenenado." },
   { id: "hambre-de-hadar", name: "Hambre de Hadar", level: 3, school: "Conjuración", time: "action", range: "150 ft", components: { v: V, s: S, m: "un tentáculo en salmuera" }, duration: "1 minuto", concentration: true,
     save: "DEX", damage: { dice: "2d6", type: "frío y ácido", perSlot: "1d6" }, area: { kind: "sphere", radius: 20 }, areaFrom: "point",
     text: "Abres un portal al Reino Lejano: una esfera de oscuridad de 20 ft de radio que es terreno difícil, donde ninguna luz ilumina y quien esté del todo dentro queda cegado. Susurros y chapoteos se oyen a 30 ft. Quien empiece su turno dentro sufre 2d6 de daño de frío; quien termine su turno dentro supera una salvación de DEX o sufre 2d6 de daño de ácido.",
-    higher: "El daño de frío o el de ácido (a tu elección) aumenta 1d6 por cada nivel de slot por encima del 3." },
+    higher: "El daño de frío o el de ácido (a tu elección) aumenta 1d6 por cada nivel de *slot* por encima del 3." },
   { id: "flecha-relampagueante", name: "Flecha relampagueante", level: 3, school: "Transmutación", time: "bonus", range: "Personal", components: { v: V, s: S }, duration: "Instantánea",
     save: "DEX", damage: { dice: "4d8", type: "relámpago", perSlot: "1d8" }, area: { kind: "sphere", radius: 10 }, areaFrom: "point",
     text: "Justo después de acertar o fallar un ataque a distancia con un arma, el arma o la munición se convierte en un rayo. En vez del efecto del ataque, el objetivo sufre 4d8 de daño de relámpago si acertaste o la mitad si fallaste. Luego cada criatura a 10 ft del objetivo hace una salvación de DEX: 2d8 de daño de relámpago si falla, la mitad si la supera. El arma o la munición vuelve a la normalidad.",
-    higher: "Ambos daños aumentan 1d8 por cada nivel de slot por encima del 3." },
+    higher: "Ambos daños aumentan 1d8 por cada nivel de *slot* por encima del 3." },
   { id: "invocar-feerico", name: "Invocar feérico", level: 3, school: "Conjuración", time: "action", range: "90 ft", components: { v: V, s: S, m: "una flor dorada de 300+ po" }, duration: "1 hora", concentration: true,
     text: `Un espíritu feérico aparece en un espacio libre que veas, con el aspecto de un feérico marcado por el talante que elijas: furioso, jovial o travieso. ${INVOKED}
 
@@ -150,7 +150,7 @@ ${spirit("Espíritu no muerto (muerto viviente Mediano)", [
   { id: "enredadera-aferradora", name: "Enredadera aferradora", level: 4, school: "Conjuración", time: "bonus", range: "60 ft", components: { v: V, s: S }, duration: "1 minuto", concentration: true,
     attack: true, damage: { dice: "4d8", type: "contundente" },
     text: "Brota una enredadera en un espacio libre que veas. Haz un ataque de conjuro cuerpo a cuerpo contra una criatura a 30 ft de ella: si aciertas, sufre 4d8 de daño contundente y es arrastrada hasta 30 ft hacia la enredadera; si es Enorme o menor, queda apresada (escapar: tu DC). Solo apresa a una criatura a la vez y puedes soltarla sin acción. En tus turnos siguientes repites el ataque con una acción adicional.",
-    higher: "Puede apresar a una criatura más por cada nivel de slot por encima del 4." },
+    higher: "Puede apresar a una criatura más por cada nivel de *slot* por encima del 4." },
   { id: "invocar-aberracion", name: "Invocar aberración", level: 4, school: "Conjuración", time: "action", range: "90 ft", components: { v: V, s: S, m: "un tentáculo en salmuera y un ojo en un vial con incrustaciones de platino de 400+ po" }, duration: "1 hora", concentration: true,
     text: `Un espíritu aberrante aparece en un espacio libre que veas, con el aspecto que elijas: contemplador, azotamentes o slaad. ${INVOKED}
 
@@ -201,7 +201,7 @@ ${spirit("Espíritu elemental (elemental Mediano)", [
   { id: "tormenta-radiante-de-jallarzi", name: "Tormenta radiante de Jallarzi", level: 5, school: "Evocación", time: "action", range: "120 ft", components: { v: V, s: S, m: "una pizca de fósforo" }, duration: "1 minuto", concentration: true,
     save: "CON", damage: { dice: "2d10", type: "radiante / trueno", perSlot: "1d10" }, count: { base: 2, unit: "tiradas" }, area: { kind: "cylinder", radius: 10, height: 40 }, areaFrom: "point",
     text: "Una tormenta de luz y truenos llena un cilindro de 10 ft de radio y 40 ft de alto. Dentro, las criaturas están cegadas y ensordecidas y no pueden lanzar conjuros con componente verbal. Al aparecer, cada criatura dentro hace una salvación de CON: 2d10 de daño radiante y 2d10 de trueno si falla, la mitad si la supera. También salva quien entre por primera vez en un turno o termine su turno ahí (una vez por turno).",
-    higher: "El daño radiante y el de trueno aumentan 1d10 cada uno por cada nivel de slot por encima del 5." },
+    higher: "El daño radiante y el de trueno aumentan 1d10 cada uno por cada nivel de *slot* por encima del 5." },
   { id: "golpe-del-viento-de-acero", name: "Golpe del viento de acero", level: 5, school: "Conjuración", time: "action", range: "30 ft", components: { s: S, m: "un arma cuerpo a cuerpo de 1+ pp" }, duration: "Instantánea",
     attack: true, damage: { dice: "6d10", type: "fuerza" },
     text: "Blandes el arma y te desvaneces para golpear como el viento. Elige hasta cinco criaturas que veas y haz un ataque de conjuro cuerpo a cuerpo contra cada una: si aciertas, 6d10 de daño de fuerza. Después te teletransportas a un espacio libre que veas a 5 ft de uno de los objetivos." },
@@ -212,7 +212,7 @@ ${spirit("Espíritu elemental (elemental Mediano)", [
     text: "Energía psíquica estalla en una esfera de 20 ft de radio. Cada criatura dentro hace una salvación de INT: 8d6 de daño psíquico si falla, la mitad si la supera. Quien falle tiene además los pensamientos embotados 1 minuto: resta 1d6 a sus tiradas de ataque, pruebas de característica y salvaciones de CON para mantener la concentración. Repite la salvación de INT al final de cada turno y, si la supera, termina." },
   { id: "presencia-regia-de-yolande", name: "Presencia regia de Yolande", level: 5, school: "Encantamiento", time: "action", range: "Personal", components: { v: V, s: S, m: "una tiara en miniatura" }, duration: "1 minuto", concentration: true,
     save: "WIS", damage: { dice: "4d6", type: "psíquico" }, area: { kind: "emanation", radius: 10 }, areaFrom: "self",
-    text: "Te rodea una majestad sobrenatural en una emanación de 10 ft. Cuando la emanación entra en el espacio de una criatura que veas, o una entra en ella o termina ahí su turno, puedes obligarla a hacer una salvación de WIS (una vez por turno): si falla, sufre 4d6 de daño psíquico, queda derribada y puedes empujarla hasta 10 ft; si la supera, solo la mitad del daño." },
+    text: "Te rodea una majestad sobrenatural en una emanación de 10 ft. Cuando la emanación entra en el *slot* de una criatura que veas, o una entra en ella o termina ahí su turno, puedes obligarla a hacer una salvación de WIS (una vez por turno): si falla, sufre 4d6 de daño psíquico, queda derribada y puedes empujarla hasta 10 ft; si la supera, solo la mitad del daño." },
   { id: "invocar-celestial", name: "Invocar celestial", level: 5, school: "Conjuración", time: "action", range: "90 ft", components: { v: V, s: S, m: "un relicario de 500+ po" }, duration: "1 hora", concentration: true,
     text: `Un espíritu celestial aparece con forma angélica en un espacio libre que veas, como vengador o defensor. ${INVOKED}
 

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Inline, plain } from "../../components/RichText";
 import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
 import { KIND_LABEL, TURN_NAME, actionResources, combatActions, type ActionKind } from "../../data/actions";
@@ -38,8 +39,8 @@ export function ActionsScreen() {
             {resources.map((k) => {
               const r = c.resources[k];
               return (
-                <span key={k} className="row" style={{ gap: 4 }} aria-label={`${resourceLabel(k)}: ${r.current} de ${r.max}`}>
-                  <span className="slot-lvl">{resourceLabel(k)}</span>
+                <span key={k} className="row" style={{ gap: 4 }} aria-label={`${plain(resourceLabel(k))}: ${r.current} de ${r.max}`}>
+                  <span className="slot-lvl"><Inline text={resourceLabel(k)} /></span>
                   {r.max <= 10 ? <Gems current={r.current} max={r.max} small /> : <b className="num">{r.current}/{r.max}</b>}
                 </span>
               );

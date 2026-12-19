@@ -4,7 +4,7 @@ import { initiative } from "../lib/initiative";
 
 /**
  * Reglas para la pestaña Reglas (buscador + categorías). Ref: docs/design-refs/screens/ReglasBuscador.dc.html
- * TEXTO DE EJEMPLO: paráfrasis propia de las reglas 2024. Sustituir por el texto del SRD 5.2 (CC-BY-4.0) si se quiere literal.
+ * Resúmenes propios de las reglas 2024; el texto original en inglés del Manual está en rulesEn.ts.
  * Cada regla puede mostrar los números del personaje: `badge` (junto al título) y `stats` (al desplegarla).
  */
 export type RuleCategory = "acciones" | "combate" | "armas" | "condiciones" | "entorno" | "magia" | "descanso";
@@ -119,7 +119,7 @@ export const RULES: Rule[] = [
   { id: "ayudar", title: "Ayudar", category: "acciones", icon: "help", turn: "action",
     summary: "Das ventaja a un aliado en su próxima prueba de característica con una habilidad o herramienta en la que eres competente, o en su próximo ataque contra un enemigo a 5 ft de ti." },
   { id: "preparar", title: "Preparar", category: "acciones", icon: "clock", turn: "action",
-    summary: "Eliges un desencadenante y una acción (o moverte). Cuando ocurre, puedes usar tu reacción para hacerlo. Preparar un conjuro requiere concentración y gastar el espacio al prepararlo." },
+    summary: "Eliges un desencadenante y una acción (o moverte). Cuando ocurre, puedes usar tu reacción para hacerlo. Preparar un conjuro requiere concentración y gastar el *slot* al prepararlo." },
   { id: "usar-objeto", title: "Usar un objeto", category: "acciones", icon: "hand", turn: "action",
     summary: "Usas un objeto que requiere una acción. Beber una poción es una acción adicional. Interactuar con un objeto (abrir una puerta, desenvainar) es gratis una vez por turno." },
 
@@ -130,7 +130,7 @@ export const RULES: Rule[] = [
   },
   {
     id: "lanzar-conjuro", title: "Lanzar un conjuro", category: "combate", icon: "magic", turn: "action",
-    summary: "Cada conjuro indica su tiempo de lanzamiento. En un mismo turno solo puedes gastar un slot de conjuro. Los conjuros de concentración terminan si lanzas otro de concentración.",
+    summary: "Cada conjuro indica su tiempo de lanzamiento. En un mismo turno solo puedes gastar un *slot* de conjuro. Los conjuros de concentración terminan si lanzas otro de concentración.",
   },
   {
     id: "concentracion", title: "Concentración", category: "combate", icon: "bolt",
@@ -305,10 +305,10 @@ export const RULES: Rule[] = [
     summary: "Espacio que controla cada tamaño: Diminuto 2,5 × 2,5 ft; Pequeño y Mediano 5 × 5 ft (una casilla); Grande 10 × 10 ft; Enorme 15 × 15 ft; Gargantuesco 20 × 20 ft. Puedes atravesar el espacio de un aliado, de una criatura incapacitada, o de una dos tallas más grande o más pequeña, pero cuenta como terreno difícil y no puedes acabar ahí." },
 
   // — Magia —
-  { id: "un-conjuro-por-turno", title: "Un conjuro con espacio por turno", category: "magia", icon: "magic",
-    summary: "En un turno solo puedes gastar un espacio de conjuro. No puedes, por ejemplo, lanzar uno con espacio con la acción mágica y otro con espacio con una acción adicional en el mismo turno. Los trucos y los usos sin espacio no cuentan." },
+  { id: "un-conjuro-por-turno", title: "Un conjuro con *slot* por turno", category: "magia", icon: "magic",
+    summary: "En un turno solo puedes gastar un *slot* de conjuro. No puedes, por ejemplo, lanzar uno con *slot* con la acción mágica y otro con *slot* con una acción adicional en el mismo turno. Los trucos y los usos sin *slot* no cuentan." },
   { id: "rituales", title: "Rituales", category: "magia", icon: "book",
-    summary: "Un conjuro con la etiqueta Ritual se puede lanzar como ritual: tarda 10 minutos más y no gasta espacio (lanzado así no puede subir de nivel). Necesitas tenerlo preparado, salvo que un rasgo diga otra cosa (el mago lo lanza desde su libro)." },
+    summary: "Un conjuro con la etiqueta Ritual se puede lanzar como ritual: tarda 10 minutos más y no gasta *slot* (lanzado así no puede subir de nivel). Necesitas tenerlo preparado, salvo que un rasgo diga otra cosa (el mago lo lanza desde su libro)." },
   { id: "componentes", title: "Componentes", category: "magia", icon: "speech",
     summary: "V (verbal): hablar en voz alta; no se puede amordazado ni en un silencio mágico. S (somático): una mano libre para los gestos. M (material): el objeto indicado, que puede sustituir un canalizador mágico o una bolsa de componentes, salvo si tiene coste o el conjuro lo consume. La mano que sostiene el material o el canalizador sirve para los gestos." },
   { id: "areas", title: "Áreas de efecto", category: "magia", icon: "bolt",

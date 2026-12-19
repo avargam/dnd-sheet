@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { RichText } from "../../components/RichText";
 import { areaWithAlt } from "../../lib/aoe";
-import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
+import { TIME_LABEL, castOptions, castSpell, damageText, effectEn, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell, SpellEn } from "../../types/spells";
 import { LazyAoeScene } from "./LazyAoeScene";
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 const COMPONENTS = [
-  { key: "v", letter: "V", name: "Verbal" },
-  { key: "s", letter: "S", name: "Somático" },
-  { key: "m", letter: "M", name: "Material" },
+  { key: "v", letter: "V", name: "Verbal", en: "Verbal" },
+  { key: "s", letter: "S", name: "Somático", en: "Somatic" },
+  { key: "m", letter: "M", name: "Material", en: "Material" },
 ] as const;
+/** Rótulos de los datos de la tarjeta; en inglés, como en el original. */
+const STAT = {
+  es: { save: "Salvación", attack: "Ataque", heal: "Curación", damage: "Daño", area: "Área", range: "Alcance", duration: "Duración", conc: "Conc., " },
+  en: { save: "Save", attack: "Attack", heal: "Healing", damage: "Damage", area: "Area", range: "Range", duration: "Duration", conc: "Concentration, up to " },
+};
 
 /**
  * Una tarjeta de la baraja: datos calculados con tus stats, texto plegable y botón de lanzar.
@@ -43,12 +48,13 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   const material = en ? /\bM \((.+)\)$/.exec(en.components)?.[1] : typeof s.components.m === "string" ? s.components.m : undefined;
   const text = en?.text ?? s.text;
   const higher = en ? en.higher : s.higher;
+  const L = STAT[en ? "en" : "es"];
   const stats: [string, string, boolean?][] = [];
-  if (roll) stats.push([s.save ? "Salvación" : "Ataque", roll.replace(/^ATK /, ""), true]);
-  if (effect) stats.push([s.heal ? "Curación" : "Daño", effect]);
-  stats.push(area ? ["Área", area] : ["Alcance", range]);
-  if (s.area && s.areaFrom === "point") stats.push(["Alcance", range]);
-  stats.push(["Duración", (s.concentration ? "Conc., " : "") + (en?.duration ?? s.duration)]);
+  if (roll) stats.push([s.save ? L.save : L.attack, roll.replace(/^ATK /, ""), true]);
+  if (effect) stats.push([s.heal ? L.heal : L.damage, en ? effectEn(effect) : effect]);
+  stats.push(area ? [L.area, area] : [L.range, range]);
+  if (s.area && s.areaFrom === "point") stats.push([L.range, range]);
+  stats.push([L.duration, (s.concentration ? L.conc : "") + (en ? (s.concentration ? en.duration.toLowerCase() : en.duration) : s.duration)]);
 
   const cast = (ritual = false) => update((x) => castSpell(x, s, chosen?.key, { ritual }));
   const castLabel = turnUsed
@@ -56,14 +62,14 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
     : s.level === 0
       ? `Lanzar${s.time === "minute" ? "" : ` · marca ${TURN_LABEL[s.time]}`}`
       : noSlot
-        ? options.length ? "Sin slots de ese nivel" : "No tienes slots para este nivel"
+        ? options.length ? <>Sin <i>slots</i> de ese nivel</> : <>No tienes <i>slots</i> para este nivel</>
         : chosen!.key === "pacto"
-          ? "Lanzar · gasta slot de pacto"
+          ? <>Lanzar · gasta <i>slot</i> de pacto</>
           : chosen!.key.startsWith("libre:")
-            ? `Lanzar sin espacio · quedan ${chosen!.current - 1}`
+            ? <>Lanzar sin <i>slot</i> · quedan {chosen!.current - 1}</>
           : chosen!.key === "enfoque"
             ? "Lanzar · gasta 1 punto de enfoque"
-          : <>Lanzar · gasta slot de <span className="digits">{ord(chosen!.level)}</span></>;
+          : <>Lanzar · gasta <i>slot</i> de <span className="digits">{ord(chosen!.level)}</span></>;
 
   return (
     <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${name}, ${position}`} lang={en ? "en" : undefined}>
@@ -77,7 +83,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
 
       <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
         {COMPONENTS.filter((k) => s.components[k.key]).map((k) => (
-          <span key={k.key} className="comp-chip"><span className="comp-letter num" aria-hidden>{k.letter}</span>{k.name}</span>
+          <span key={k.key} className="comp-chip"><span className="comp-letter num" aria-hidden>{k.letter}</span>{en ? k.en : k.name}</span>
         ))}
         {s.ritual && <span className="chip">Ritual</span>}
       </div>
@@ -96,7 +102,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
         <RichText text={expanded ? text : text.split(/\n{2,}/)[0]} />
         {expanded && higher && (en
           ? <RichText text={higher} lead={<b>{s.level === 0 ? "Cantrip Upgrade." : "Using a Higher-Level Spell Slot."}</b>} />
-          : <p><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {higher}</p>)}
+          : <RichText text={higher} lead={<b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b>} />)}
         {(higher || text.length > 150) && (
           <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
             {expanded ? "Ocultar texto ▴" : "Leer texto completo ▾"}
@@ -109,7 +115,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
           <p className="hint" style={{ margin: 0 }}>
             {full ? `No está preparado y ya tienes ${preparedMax(c)} preparados: quita uno para prepararlo.` : "No está preparado: prepáralo para poder lanzarlo."}
           </p>
-          {s.ritual && c.classId === "mago" && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin slot</button>}
+          {s.ritual && c.classId === "mago" && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin <i>slot</i></button>}
           <button className="btn" disabled={full} onClick={() => update((x) => togglePrepared(x, s.id))}>Preparar</button>
         </>
       ) : (
@@ -117,7 +123,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
           {options.length > 1 && (
             <div className="cast-with">
               <span className="label">Lanzar con</span>
-              <div className="cast-options" role="radiogroup" aria-label="Slot">
+              <div className="cast-options" role="radiogroup" aria-label="Slot de conjuro">
                 {options.map((o) => (
                   <button key={o.key} role="radio" aria-checked={o.key === chosen?.key} className="btn cast-option" disabled={o.current <= 0} onClick={() => setSlotKey(o.key)}>
                     {o.key === "pacto" ? "Pacto" : o.key.startsWith("libre:") ? "Gratis" : o.key === "enfoque" ? "Enfoque" : ord(o.level)} · {o.current}
@@ -128,7 +134,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
           )}
           {breaksConcentration && !turnUsed && !noSlot && <p className="hint" style={{ margin: 0 }}>Al lanzarlo dejas de concentrarte en {breaksConcentration}.</p>}
           <button className="btn primary" disabled={turnUsed || noSlot} onClick={() => cast()}>{castLabel}</button>
-          {s.ritual && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin slot</button>}
+          {s.ritual && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin <i>slot</i></button>}
           {s.level > 0 && <button className="text-btn" style={{ margin: 0, alignSelf: "center" }} onClick={() => update((x) => togglePrepared(x, s.id))}>Quitar de preparados</button>}
         </>
       )}

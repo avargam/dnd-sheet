@@ -40,12 +40,12 @@ export const SAMPLE_INVENTORIES: Record<ClassId, Inventory> = {
       {
         id: "varita-proyectiles", name: "Varita de proyectiles mágicos", icon: "wand", category: "equipo", control: "charges", charges: { current: 5, max: 7, recharge: "1d6+1", reset: "dawn" }, weight: 1, use: "action",
         tags: ["Objeto mágico", "Poco común", "Acción"],
-        text: "La varita guarda 7 cargas. Como acción, gastas 1 carga o más para lanzar Proyectil mágico: 1 carga equivale a un slot de nivel 1 y cada carga adicional sube el nivel en uno. Al amanecer recupera 1d6 + 1 cargas; si gastas la última, tira 1d20: con un 1 se desmorona.",
+        text: "La varita guarda 7 cargas. Como acción, gastas 1 carga o más para lanzar Proyectil mágico: 1 carga equivale a un *slot* de nivel 1 y cada carga adicional sube el nivel en uno. Al amanecer recupera 1d6 + 1 cargas; si gastas la última, tira 1d20: con un 1 se desmorona.",
       },
       healingPotion(2),
       {
         id: "pergamino-identificar", name: "Pergamino de Identificar", icon: "scroll", category: "consumibles", control: "counter", quantity: 1, weight: 0, use: "action",
-        tags: ["Pergamino de conjuro", "Común", "Nivel 1"], text: "Lanza Identificar sin gastar un slot de conjuro. El pergamino se deshace al usarlo.",
+        tags: ["Pergamino de conjuro", "Común", "Nivel 1"], text: "Lanza Identificar sin gastar un *slot* de conjuro. El pergamino se deshace al usarlo.",
       },
       gear("bolsa-componentes", "Bolsa de componentes", "bag", "Bolsa con compartimentos con los componentes materiales sin coste indicado de tus conjuros.", 2),
       gear("libro-conjuros", "Libro de conjuros", "book", "Contiene los conjuros de mago que conoces. Necesario para prepararlos tras un descanso largo.", 3),

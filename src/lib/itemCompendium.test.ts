@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SRD_GEAR } from "../data/itemsSrd";
 import { MAGIC_ITEMS_EN } from "../data/magicItemsEn";
+import { GEAR_EN } from "../data/itemsEn";
 import { SRD_MAGIC_ITEMS } from "../data/magicItemsSrd";
 import { GEAR_BY_KEY, itemFromGear, itemFromMagic, magicItemName } from "./itemCompendium";
 
@@ -15,12 +16,29 @@ describe("compendio de objetos", () => {
     expect(GEAR_BY_KEY.rapier.weapon).toMatchObject({ dice: "1d8", damageType: "perforante", finesse: true, mastery: "Vejar" });
   });
 
+  it("equipo del SRD: original en inglés de todos, con los datos de la tabla del libro", () => {
+    for (const g of SRD_GEAR) expect(GEAR_EN[g.key]?.meta, g.key).toBeTruthy();
+    expect(Object.keys(GEAR_EN)).toHaveLength(SRD_GEAR.length);
+    expect(GEAR_EN.longsword).toEqual({ meta: "Martial Melee Weapon", rows: [["Damage", "1d8 Slashing"], ["Properties", "Versatile (1d10)"], ["Mastery", "Sap"], ["Weight", "3 lb."], ["Cost", "15 GP"]] });
+    expect(GEAR_EN["thieves-tools"].text).toBe("**Ability:** Dexterity\n**Utilize:** Pick a lock (DC 15), or disarm a trap (DC 15)");
+  });
+
   it("objetos mágicos: resumen en español de todos y el original en inglés por clave", () => {
     for (const m of SRD_MAGIC_ITEMS) {
-      expect(MAGIC_ITEMS_EN[m.key], m.key).toBeTruthy();
-      expect(m.text, m.key).not.toBe(MAGIC_ITEMS_EN[m.key]);
+      const en = MAGIC_ITEMS_EN[m.key];
+      expect(en?.meta && en.text, m.key).toBeTruthy();
+      expect(m.text, m.key).not.toBe(en.text);
+      // Cada variante tiene su nombre en inglés.
+      for (const v of m.variants ?? []) expect(en.variants?.[v.key], v.key).toBeTruthy();
+      // Sin citas ni encabezados de Markdown sin convertir.
+      expect(en.text, m.key).not.toMatch(/^(>|#)/m);
     }
     expect(Object.keys(MAGIC_ITEMS_EN)).toHaveLength(SRD_MAGIC_ITEMS.length);
+    // Las figurillas traen el texto de las nueve, y el perfil de la mosca de ébano como tabla.
+    const fig = MAGIC_ITEMS_EN["figurine-of-wondrous-power"].text;
+    for (const f of ["Bronze Griffon", "Ebony Fly", "Golden Lions", "Goat of Terror", "Marble Elephant", "Obsidian Steed", "Onyx Dog", "Serpentine Owl", "Silver Raven"]) expect(fig).toContain(`**${f}`);
+    expect(fig).toContain("| STR | DEX | CON | INT | WIS | CHA |");
+    expect(MAGIC_ITEMS_EN["apparatus-of-the-crab"].text).toContain("| The light turns off. |");
     expect(magic("Bag of Holding").text).toMatch(/500 lb/);
   });
 

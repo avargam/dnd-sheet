@@ -2,7 +2,7 @@
 
 ## Alcance (importante)
 - La app **solo reemplaza la hoja de personaje**. No reemplaza los dados físicos y no usa información de rivales (nada de porcentajes de acierto).
-- Usar una acción **solo** modifica recursos (espacios de conjuro, usos, etc.) y marca que se usó la acción en el turno.
+- Usar una acción **solo** modifica recursos (*slots* de conjuro, usos, etc.) y marca que se usó la acción en el turno.
 - El modo de dados existe pero **no es el foco** y no está conectado al resto de la app.
 - Cálculos integrados con los stats: CD de conjuros/rasgos, salvaciones propias, CD de agarrar/empujar, etc.
 - Reglas: D&D **2024**, solo las 12 clases base (sin artífice).
@@ -50,7 +50,7 @@ El layout **no cambia por clase** (decisión explícita). Solo cambia el conteni
 2. Puntos de golpe (− / +).
 3. **Panel de clase principal**, ancho (furia, enfoque, forma salvaje, ataque furtivo…).
 4. Columna izquierda: 6 atributos (el clave de la clase resaltado).
-5. Columna derecha: CA / VEL. → **panel de clase secundario** (espacios de conjuro, rasgos o maestrías) → salvaciones → habilidades.
+5. Columna derecha: CA / VEL. → **panel de clase secundario** (*slots* de conjuro, rasgos o maestrías) → salvaciones → habilidades.
 6. Fila de turno (acción, adicional, reacción, mover).
 
 Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/design-refs/screens/Hoja*.dc.html` y `previews/*.png`.
@@ -58,7 +58,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - **PG −/+**: tocar cambia 1; mantener pulsado repite y acelera (`lib/useHoldRepeat.ts`).
 - **Salvaciones contra muerte**: el recuadro aparece con 0 PG (3 éxitos / 3 fracasos, marcados a mano) y se reinicia al recuperar PG.
 - **Concentración**: mientras dura, el recuadro de HP recuerda la salvación de CON al recibir daño. Termina al caer a 0 HP y con el descanso largo (el diálogo lo avisa).
-- **Pestañas en teléfono**: Combate · Rasgos · **Clase**. Clase lista los rasgos de clase y de subclase (SRD 5.2) ganados hasta el nivel del personaje, agrupados por nivel, y pliega los de los próximos niveles; tiene ES / EN (resumen propio o el texto original). Si la subclase no es la del SRD, avisa y muestra solo los de la clase. En tablet va debajo de Rasgos. Datos: `src/data/classFeatures.ts` y `classFeaturesEn.ts` (generados por `scripts/srd/gen_features.py`, cargados aparte).
+- **Pestañas en teléfono**: Combate · Rasgos · **Clase**. Clase lista los rasgos de clase y de subclase (SRD 5.2) ganados hasta el nivel del personaje, agrupados por nivel, y pliega los de los próximos niveles; tiene ES / EN (resumen propio o el texto original, también el de las subclases del Manual). Si la subclase no está en la app, avisa y muestra solo los de la clase. En tablet va debajo de Rasgos. Datos: `src/data/classFeatures.ts` y `classFeaturesEn.ts` (generados por `scripts/srd/gen_features.py`, cargados aparte).
 - **Atributos → habilidades**: sin selección, el panel de habilidades muestra las que tienen competencia. Al tocar un atributo muestra la prueba de característica y todas las habilidades de ese atributo, y resalta su salvación.
   Los bonos se calculan (`skillBonus`): mod. + competencia, doble con pericia (◆) y mitad con Polivalencia del bardo (◐).
 ### Rasgos (aprobado: propuesta «Hoja completa», artboard «Hoja › Rasgos»)
@@ -80,7 +80,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 ## Conjuros (aprobado: baraja de tarjetas)
 - Tarjetas con el texto del hechizo, componentes **V/S/M** (solo se muestran los chips que el hechizo realmente tiene), alcance/duración, área de efecto.
 - Sin porcentajes de acierto.
-- Van en la pestaña Acciones, debajo de la baraja de acciones. Resumen de recursos arriba: espacios de conjuro (los puntos de enfoque del monje se ven en el resumen de las acciones).
+- Van en la pestaña Acciones, debajo de la baraja de acciones. Resumen de recursos arriba: *slots* de conjuro (los puntos de enfoque del monje se ven en el resumen de las acciones).
 - **Visualización 3D del área de efecto** es la prioridad. En los prototipos la escena es una vista isométrica estática (`ConjurosEscena3D.dc.html`); la versión real debe usar three.js con `src/lib/aoe.ts`.
 - Formas: cono, esfera, cubo, cilindro, línea, emanación, muro (largo × alto × grosor, de frente al lanzador), anillo (por diámetro), y cuadrado o círculo planos cuando el texto dice «en el suelo». Si el conjuro admite otra forma (muro recto o en anillo, o cúpula), unos chips sobre la escena cambian entre ambas. Varias áreas iguales (Lluvia de meteoritos) se dibujan una vez y se marcan «×n». Las medidas que solo limitan el tamaño de una ilusión u objeto no se muestran como área.
 - Refs: `ConjurosBaraja`, `BarajaMagaCompacta`, `BarajaMagaTexto`, `BarajaMonjeRafaga`, `BarajaMonjeViento`.
@@ -88,7 +88,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Botón **Preparar n/m** junto al título. Abre un panel con contador y barra (tope de la tabla 2024 de la clase y nivel), búsqueda, filtros y un interruptor por conjuro agrupado por nivel (dos columnas en tablet).
 - Al llegar al tope se bloquean los interruptores de los no preparados. El panel recuerda cuándo se puede cambiar la lista según la clase; la app no lo impide.
 - **Siempre preparados** (candado): los de la clase (Castigo del paladín, Marca del cazador) y los que el jugador marca (subclase, dotes). No cuentan para el tope.
-- El mago prepara de su libro (conocidos); el resto, de toda la lista de su clase hasta su nivel de espacio más alto. Por eso el editor solo pide trucos, y el libro en el caso del mago.
+- El mago prepara de su libro (conocidos); el resto, de toda la lista de su clase hasta su nivel de *slot* más alto. Por eso el editor solo pide trucos, y el libro en el caso del mago.
 
 ## Objetos (aprobado: lista, opción A)
 - Caja de monedas arriba.
@@ -124,3 +124,9 @@ Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir un
 
 ## Notas sobre los HTML de referencia
 Los `.dc.html` de `docs/design-refs/screens/` son los prototipos tal como se aprobaron (formato de lienzo de diseño). Son una referencia visual y de estructura: se pueden abrir en un navegador como HTML estático (sin interacción ni fuentes web), y las capturas de `previews/` muestran cómo se ven las hojas.
+
+## Textos
+
+- *Slot* de conjuro se escribe siempre así, en cursiva (`*slot*` en los textos con Markdown, `<i>slot</i>` en la interfaz); «espacio» queda para el espacio que ocupa una criatura.
+- **ES / EN** en todos los compendios (conjuros, objetos, clases, orígenes, reglas), en la fila de los filtros y compartido entre ellos. En inglés, cada bloque muestra solo el texto original (SRD 5.2 o Manual del Jugador 2024) con su nombre original como título (lista, cabecera, hoja); no hay subtítulos en el otro idioma. Los controles de la app (botones, insignias, chips de filtro, números del personaje) siguen en español.
+- Los originales que no da el SRD están transcritos del Manual en `scripts/srd/phb-origins-en.json`, `phb-subclasses-en.md` y `phb-rules-en.md`; los generadores (`gen_origins_en.py`, `gen_subclasses_en.py`, `gen_rules_en.py`) los pasan a `src/data/*En.ts`, que se cargan aparte.

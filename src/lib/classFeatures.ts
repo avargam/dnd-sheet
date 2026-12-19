@@ -10,15 +10,18 @@ export const SRD_SUBCLASS: Record<ClassId, string> = {
   hechicero: "Hechicería Dracónica", brujo: "Patrón Infernal", mago: "Evocador",
 };
 
-// Los rasgos (~70 kB en español, ~125 kB en inglés) se cargan aparte la primera vez y quedan en memoria. En español
-// van juntos los del SRD y los resúmenes de las subclases del Manual del Jugador (sin original en inglés).
+// Los rasgos se cargan aparte la primera vez y quedan en memoria. En cada idioma van juntos los del SRD y los de las
+// subclases del Manual del Jugador (en español, resúmenes; en inglés, el texto original).
 let es: ClassFeature[] | null = null;
 let en: Record<string, ClassFeatureEn> | null = null;
 const loadEs = () =>
   Promise.all([import("../data/classFeatures"), import("../data/subclassFeatures")]).then(
     ([srd, phb]) => (es = [...srd.CLASS_FEATURES, ...phb.PHB_SUBCLASS_FEATURES]),
   );
-const loadEn = () => import("../data/classFeaturesEn").then((m) => (en = m.CLASS_FEATURES_EN));
+const loadEn = () =>
+  Promise.all([import("../data/classFeaturesEn"), import("../data/subclassFeaturesEn")]).then(
+    ([srd, phb]) => (en = { ...srd.CLASS_FEATURES_EN, ...phb.PHB_SUBCLASS_FEATURES_EN }),
+  );
 
 /**
  * Rasgos de clase en el idioma de los compendios (se comparte con el de conjuros). `features` es null mientras carga;
@@ -64,6 +67,9 @@ export function characterFeatures(all: ClassFeature[], c: Character) {
   };
 }
 
-/** «Niveles 4, 8, 12 y 16» para los rasgos que se ganan varias veces. */
-export const levelsLabel = (levels: number[]) =>
-  levels.length === 1 ? `Nivel ${levels[0]}` : `Niveles ${levels.slice(0, -1).join(", ")} y ${levels[levels.length - 1]}`;
+/** «Niveles 4, 8, 12 y 16» para los rasgos que se ganan varias veces; en inglés, «Levels 4, 8, 12, and 16». */
+export function levelsLabel(levels: number[], lang: "es" | "en" = "es") {
+  const last = levels[levels.length - 1];
+  if (lang === "en") return levels.length === 1 ? `Level ${last}` : `Levels ${levels.slice(0, -1).join(", ")}${levels.length > 2 ? "," : ""} and ${last}`;
+  return levels.length === 1 ? `Nivel ${last}` : `Niveles ${levels.slice(0, -1).join(", ")} y ${last}`;
+}

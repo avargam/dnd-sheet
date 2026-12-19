@@ -3,6 +3,7 @@ import { RichText } from "../components/RichText";
 import { LangToggle } from "../components/ui/LangToggle";
 import { Label, Tile } from "../components/ui/Primitives";
 import { CLASSES } from "../data/classes";
+import { CLASS_NAMES_EN, SUBCLASS_NAMES_EN } from "../data/classNamesEn";
 import { SUBCLASSES } from "../data/origins";
 import { SRD_SUBCLASS, byLevel, characterFeatures, classFeatureList, levelsLabel, useClassFeatures } from "../lib/classFeatures";
 import { useStore } from "../state/store";
@@ -18,8 +19,8 @@ function Feature({ f, en, showSub }: { f: ClassFeature; en?: Record<string, Clas
     <div className="trait class-feature" lang={orig ? "en" : undefined}>
       <b>
         {orig?.name ?? f.name}
-        {f.levels.length > 1 && <span className="feature-meta"> · {levelsLabel(f.levels)}</span>}
-        {showSub && f.subclass && <span className="feature-meta"> · {f.subclass}</span>}
+        {f.levels.length > 1 && <span className="feature-meta"> · {levelsLabel(f.levels, orig ? "en" : "es")}</span>}
+        {showSub && f.subclass && <span className="feature-meta"> · {orig ? SUBCLASS_NAMES_EN[f.subclass] ?? f.subclass : f.subclass}</span>}
       </b>
       <RichText text={orig?.text ?? f.text} className="feature-text" />
     </div>
@@ -92,7 +93,7 @@ export function ClassCompendium() {
       {!features ? <span className="hint">Cargando rasgos…</span> : (
         <>
           <Tile className="traits-tile class-features">
-            <b className="origin-name">{CLASSES[classId].name}</b>
+            <b className="origin-name" lang={en ? "en" : undefined}>{en ? CLASS_NAMES_EN[classId] : CLASSES[classId].name}</b>
             <Levels list={classFeatureList(features, classId)} en={en} />
           </Tile>
           <Tile className="traits-tile class-features">
@@ -101,9 +102,9 @@ export function ClassCompendium() {
                 <button key={s} className="chip-filter" aria-pressed={sub === s} onClick={() => setPicked((p) => ({ ...p, [classId]: s }))}>{s}</button>
               ))}
             </div>
-            <b className="origin-name">{sub}</b>
+            <b className="origin-name" lang={en ? "en" : undefined}>{en ? SUBCLASS_NAMES_EN[sub] ?? sub : sub}</b>
             <span className="hint">
-              {srd ? "Subclase del SRD 5.2." : `Resumen del Manual del Jugador 2024${lang === "en" ? "; no hay texto original en inglés" : ""}.`}
+              {srd ? "Subclase del SRD 5.2." : lang === "en" ? "Subclase del Manual del Jugador 2024." : "Resumen del Manual del Jugador 2024."}
             </span>
             <Levels list={features.filter((f) => f.classId === classId && f.subclass === sub)} en={en} />
           </Tile>
