@@ -3,7 +3,7 @@ import { abilityMod, fmt, grappleDC, proficiencyBonus, saveBonus, skillBonus } f
 
 /**
  * Reglas para la pestaña Reglas (buscador + categorías). Ref: docs/design-refs/screens/ReglasBuscador.dc.html
- * TEXTO DE EJEMPLO: paráfrasis propia de las reglas 2024. Sustituir por el texto del SRD 5.2 (CC-BY-4.0) si se quiere literal.
+ * Resúmenes propios de las reglas 2024; el texto original en inglés del Manual está en rulesEn.ts.
  * Cada regla puede mostrar los números del personaje: `badge` (junto al título) y `stats` (al desplegarla).
  */
 export type RuleCategory = "acciones" | "combate" | "armas" | "condiciones" | "entorno" | "magia" | "descanso";

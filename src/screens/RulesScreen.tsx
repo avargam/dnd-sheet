@@ -2,10 +2,13 @@ import { useState } from "react";
 import { BottomSheet } from "../components/ui/BottomSheet";
 import { Glyph } from "../components/ui/Glyph";
 import { Inline, RichText, plain } from "../components/RichText";
+import { LangToggle } from "../components/ui/LangToggle";
 import { Tile } from "../components/ui/Primitives";
 import { CATEGORIES, RULES, type Rule, type RuleCategory } from "../data/rules";
 import { useStore } from "../state/store";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
+import { useLangPref } from "../lib/useSpellLang";
+import { useRulesEn } from "../lib/useRulesEn";
 import { SpellCompendium } from "./compendium/SpellCompendium";
 import { OriginCompendium } from "./compendium/OriginCompendium";
 import { ItemCompendium } from "./compendium/ItemCompendium";
@@ -43,6 +46,12 @@ export function RulesScreen() {
   );
 }
 
+/**
+ * Una regla tal como se muestra: en inglés, con el título y el texto original del Manual (que ocupa el lugar del
+ * resumen; no hay «texto completo» aparte). Los números del personaje y los botones no cambian.
+ */
+type Shown = Rule & { en?: boolean };
+
 /** Reglas y condiciones con los números del personaje. */
 function RulesList() {
   const [q, setQ] = useState("");
@@ -50,9 +59,17 @@ function RulesList() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [fullText, setFullText] = useState<Rule | null>(null);
   const wide = useMediaQuery(WIDE);
+  const { lang, setLang } = useLangPref();
+  const en = useRulesEn(lang);
 
   const query = norm(q.trim());
-  const list = RULES.filter((r) => (cat === "todo" || r.category === cat) && (!query || norm(r.title + " " + r.summary).includes(query)));
+  const shown: Shown[] = RULES.map((r) => {
+    const o = en?.[r.id];
+    return o ? { ...r, title: o.title, summary: o.text, text: undefined, en: true } : r;
+  });
+  // En inglés también se encuentra una regla por su título en español.
+  const haystack = (r: Shown) => `${r.title} ${r.summary} ${r.en ? RULES.find((x) => x.id === r.id)!.title : ""}`;
+  const list = shown.filter((r) => (cat === "todo" || r.category === cat) && (!query || norm(haystack(r)).includes(query)));
 
   return (
     <>
@@ -61,11 +78,15 @@ function RulesList() {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar regla o condición" aria-label="Buscar regla o condición" />
       </label>
 
-      <div className="chips-scroll" role="group" aria-label="Categorías">
-        {[{ id: "todo" as const, label: "Todo" }, ...CATEGORIES].map((c) => (
-          <button key={c.id} className="chip-filter" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>
-        ))}
+      <div className="row" style={{ gap: 6 }}>
+        <div className="chips-scroll" role="group" aria-label="Categorías" style={{ flex: 1, minWidth: 0 }}>
+          {[{ id: "todo" as const, label: "Todo" }, ...CATEGORIES].map((c) => (
+            <button key={c.id} className="chip-filter" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>
+          ))}
+        </div>
+        <LangToggle lang={lang} setLang={setLang} label="Idioma de las reglas" />
       </div>
+      {lang === "en" && !en && <span className="hint">Cargando el texto en inglés…</span>}
 
       {list.length === 0 && <p className="hint" style={{ textAlign: "center" }}>Ninguna regla coincide con «{q}».</p>}
       {wide ? (
@@ -86,7 +107,7 @@ function RulesList() {
 }
 
 /** Tablet: lista de reglas a la izquierda y la elegida (o la primera de la lista) completa a la derecha. */
-function WideRules({ list, openId, onPick }: { list: Rule[]; openId: string | null; onPick: (id: string) => void }) {
+function WideRules({ list, openId, onPick }: { list: Shown[]; openId: string | null; onPick: (id: string) => void }) {
   const { active: c } = useStore();
   const shown = list.find((r) => r.id === openId) ?? list[0];
   if (!shown) return null;
@@ -99,7 +120,7 @@ function WideRules({ list, openId, onPick }: { list: Rule[]; openId: string | nu
             <Tile key={r.id} className={`rule ${r.id === shown.id ? "picked-tile" : ""}`}>
               <button className="rule-head" aria-current={r.id === shown.id ? "true" : undefined} onClick={() => onPick(r.id)}>
                 <Glyph name={r.icon} active={r.id === shown.id} />
-                <span className="rule-title"><Inline text={r.title} /></span>
+                <span className="rule-title" lang={r.en ? "en" : undefined}><Inline text={r.title} /></span>
                 {badge && <span className="rule-badge">{badge}</span>}
               </button>
             </Tile>
@@ -109,7 +130,7 @@ function WideRules({ list, openId, onPick }: { list: Rule[]; openId: string | nu
       <Tile className="split-pane" aria-live="polite">
         <header className="screen-header pane-header">
           <Glyph name={shown.icon} active />
-          <h2><Inline text={shown.title} /></h2>
+          <h2 lang={shown.en ? "en" : undefined}><Inline text={shown.title} /></h2>
         </header>
         <RuleBody rule={shown} />
         {shown.text && <RichText text={shown.text} className="rule-summary rule-text" />}
@@ -118,7 +139,7 @@ function WideRules({ list, openId, onPick }: { list: Rule[]; openId: string | nu
   );
 }
 
-function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Rule; open: boolean; onToggle: () => void; onFullText: () => void }) {
+function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Shown; open: boolean; onToggle: () => void; onFullText: () => void }) {
   const { active: c } = useStore();
   const badge = r.badge?.(c);
   const bodyId = `regla-${r.id}`;
@@ -127,7 +148,7 @@ function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Rule; open: bo
     <Tile className="rule">
       <button className="rule-head" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
         <Glyph name={r.icon} active={open} />
-        <span className="rule-title"><Inline text={r.title} /></span>
+        <span className="rule-title" lang={r.en ? "en" : undefined}><Inline text={r.title} /></span>
         {badge && <span className="rule-badge">{badge}</span>}
         <svg className="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
       </button>
@@ -137,7 +158,7 @@ function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Rule; open: bo
 }
 
 /** Cálculos con tus stats, resumen y botones. Sin onFullText (tablet) el texto completo se muestra aparte, sin botón. */
-function RuleBody({ rule: r, onFullText }: { rule: Rule; onFullText?: () => void }) {
+function RuleBody({ rule: r, onFullText }: { rule: Shown; onFullText?: () => void }) {
   const { active: c, update } = useStore();
   const used = r.turn ? c.turn[r.turn] : false;
   const showFull = r.text && onFullText;
@@ -154,7 +175,7 @@ function RuleBody({ rule: r, onFullText }: { rule: Rule; onFullText?: () => void
           ))}
         </div>
       )}
-      <RichText text={r.summary} className="rule-summary" />
+      <div lang={r.en ? "en" : undefined}><RichText text={r.summary} className="rule-summary" /></div>
       {(showFull || r.turn) && (
         <div style={{ display: "grid", gridTemplateColumns: showFull && r.turn ? "1fr 1fr" : "1fr", gap: 8 }}>
           {showFull && <button className="btn" onClick={onFullText}>Ver texto completo</button>}
