@@ -1,8 +1,9 @@
-"""Genera src/data/itemsSrd.ts (equipo común, en español) y src/data/magicItemsSrd.ts (objetos mágicos) a partir del SRD 5.2.
+"""Genera el equipo común (itemsSrd.ts, en español, e itemsEn.ts, el original) y los objetos mágicos (magicItemsSrd.ts y magicItemsEn.ts) a partir del SRD 5.2.
 
-Uso: python3 scripts/srd/gen_items.py src/data/itemsSrd.ts src/data/magicItemsSrd.ts src/data/magicItemsEn.ts
+Uso: python3 scripts/srd/gen_items.py src/data/itemsSrd.ts src/data/magicItemsSrd.ts src/data/magicItemsEn.ts src/data/itemsEn.ts
 Los datos salen de la API de Open5e (srd-2024). Los nombres y resúmenes del equipo en español, de es-items.json
-(clave = id del SRD sin «srd-2024_»); armas y armaduras arman su resumen con sus datos. Los objetos mágicos llevan
+(clave = id del SRD sin «srd-2024_»); armas y armaduras arman su resumen con sus datos. Su original en inglés (categoría,
+datos de las tablas del libro y descripción) va aparte, en itemsEn.ts. Los objetos mágicos llevan
 nombre, tipo, rareza y sintonía en español (es-magic.json) y un resumen en español (es-magic-text-*.json, clave =
 nombre en inglés del grupo); la descripción original en inglés, con su línea de tipo y rareza y los nombres de las variantes, va aparte, en magicItemsEn.ts. Un objeto sin resumen
 detiene el script. Sus variantes (Arma +1, +2 o +3 de cada arma, Armadura de mithral de cada armadura…) se agrupan en
@@ -240,12 +241,60 @@ def gear(items, weapons, armor, es):
         else:
             text = summary[0]
         d["text"] = text
+        d["en"] = gear_en(it, weapons, armor)
         w = num(it["weight"])
         if w: d["weight"] = w
         c = cost(it["cost"])
         if c: d["cost"] = c
         rows.append(d)
     return rows, stats_w, stats_a
+
+
+def cost_en(gp):
+    """Coste como en el libro: «15 GP», «5 SP», «1 CP»."""
+    gp = float(gp or 0)
+    if gp <= 0:
+        return None
+    if gp >= 1:
+        return f"{num(gp):,} GP"
+    if gp * 10 >= 1 and abs(gp * 10 - round(gp * 10)) < 1e-9:
+        return f"{round(gp * 10)} SP"
+    return f"{round(gp * 100)} CP"
+
+
+def gear_en(it, weapons, armor):
+    """Original en inglés de un objeto de equipo: su categoría, los datos de las tablas del libro y la descripción
+    (las armas y armaduras no tienen descripción, solo su fila de la tabla)."""
+    k, cat = key_of(it), it["category"]["name"]
+    d, rows = {}, []
+    if k in weapons:
+        w = weapons[k]
+        d["meta"] = f"{'Simple' if w['is_simple'] else 'Martial'} {'Ranged' if any(p['property']['name'] == 'Ammunition' for p in w['properties']) else 'Melee'} Weapon"
+        props = [p["property"]["name"] + (f" ({p['detail']})" if p["detail"] else "") for p in w["properties"] if p["property"]["type"] != "Mastery"]
+        mastery = [p["property"]["name"] for p in w["properties"] if p["property"]["type"] == "Mastery"]
+        rows.append(["Damage", f"{w['damage_dice']} {w['damage_type']['name']}"])
+        if props: rows.append(["Properties", ", ".join(props)])
+        if mastery: rows.append(["Mastery", mastery[0]])
+    elif k in armor:
+        a = armor[k]
+        shield = k == "shield"
+        d["meta"] = "Shield" if shield else f"{a['category'].capitalize()} Armor"
+        rows.append(["Armor Class (AC)", f"+{a['ac_base']}" if shield else a["ac_display"]])
+        if a.get("strength_score_required"): rows.append(["Strength", f"Str {a['strength_score_required']}"])
+        if a.get("grants_stealth_disadvantage"): rows.append(["Stealth", "Disadvantage"])
+    else:
+        d["meta"] = cat
+        t = it["desc"].strip()
+        # Herramientas: «Ability: … Utilize: … Craft: …» en líneas, como en el libro.
+        if t.startswith("Ability: "):
+            t = re.sub(r"\.? (Utilize|Craft): ", r"\n**\1:** ", t).replace("Ability: ", "**Ability:** ", 1)
+        d["text"] = md(t)
+    w = num(it["weight"])
+    if w: rows.append(["Weight", f"{w} lb."])
+    c = cost_en(it["cost"])
+    if c: rows.append(["Cost", c])
+    if rows: d["rows"] = rows
+    return d
 
 
 # Nombres en inglés de los grupos de variantes cuyo prefijo común no sirve de nombre.
@@ -412,11 +461,23 @@ if __name__ == "__main__":
         "",
         f"/** {len(rows)} objetos de equipo del SRD 5.2 (armas, armaduras, equipo de aventura, herramientas y paquetes), en español. */",
         "export const SRD_GEAR: SrdGear[] = [",
-        *[f"  {js(r)}," for r in rows],
+        *[f"  {js({k: v for k, v in r.items() if k != 'en'})}," for r in rows],
         "];",
         "",
     ]
     open(sys.argv[1], "w").write("\n".join(out))
+    out = [
+        "// Generado a partir del SRD 5.2 (Wizards of the Coast, CC-BY-4.0, vía Open5e): texto original en inglés.",
+        "// No editar a mano: ver scripts/srd/gen_items.py. Se carga aparte, solo al cambiar el compendio a inglés.",
+        "import type { SrdGearEn } from \"../types/items\";",
+        "",
+        f"/** Original en inglés de los {len(rows)} objetos de equipo del SRD 5.2, por clave. */",
+        "export const GEAR_EN: Record<string, SrdGearEn> = {",
+        *[f"  {js(r['key'])}: {js(r['en'])}," for r in rows],
+        "};",
+        "",
+    ]
+    open(sys.argv[4], "w").write("\n".join(out))
     print(len(rows), "objetos de equipo")
     es_text = {}
     for f in sorted(glob.glob(os.path.join(HERE, "es-magic-text-*.json"))):

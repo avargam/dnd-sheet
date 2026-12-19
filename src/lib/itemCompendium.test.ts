@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SRD_GEAR } from "../data/itemsSrd";
 import { MAGIC_ITEMS_EN } from "../data/magicItemsEn";
+import { GEAR_EN } from "../data/itemsEn";
 import { SRD_MAGIC_ITEMS } from "../data/magicItemsSrd";
 import { GEAR_BY_KEY, itemFromGear, itemFromMagic, magicItemName } from "./itemCompendium";
 
@@ -13,6 +14,13 @@ describe("compendio de objetos", () => {
     for (const g of SRD_GEAR) expect(g.name && g.text, g.key).toBeTruthy();
     expect(GEAR_BY_KEY.shield.armor).toEqual({ kind: "shield", ac: 2 });
     expect(GEAR_BY_KEY.rapier.weapon).toMatchObject({ dice: "1d8", damageType: "perforante", finesse: true, mastery: "Vejar" });
+  });
+
+  it("equipo del SRD: original en inglés de todos, con los datos de la tabla del libro", () => {
+    for (const g of SRD_GEAR) expect(GEAR_EN[g.key]?.meta, g.key).toBeTruthy();
+    expect(Object.keys(GEAR_EN)).toHaveLength(SRD_GEAR.length);
+    expect(GEAR_EN.longsword).toEqual({ meta: "Martial Melee Weapon", rows: [["Damage", "1d8 Slashing"], ["Properties", "Versatile (1d10)"], ["Mastery", "Sap"], ["Weight", "3 lb."], ["Cost", "15 GP"]] });
+    expect(GEAR_EN["thieves-tools"].text).toBe("**Ability:** Dexterity\n**Utilize:** Pick a lock (DC 15), or disarm a trap (DC 15)");
   });
 
   it("objetos mágicos: resumen en español de todos y el original en inglés por clave", () => {
