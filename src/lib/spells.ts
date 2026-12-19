@@ -70,6 +70,15 @@ export function rollText(c: Character, spell: Spell): string | undefined {
   return undefined;
 }
 
+const DAMAGE_EN: Record<string, string> = {
+  ácido: "Acid", contundente: "Bludgeoning", frío: "Cold", fuego: "Fire", fuerza: "Force", relámpago: "Lightning",
+  necrótico: "Necrotic", perforante: "Piercing", veneno: "Poison", psíquico: "Psychic", radiante: "Radiant",
+  cortante: "Slashing", trueno: "Thunder",
+};
+/** El daño o la curación de damageText/healText con los términos del original en inglés («2d6 Fire», «1d4 Temporary HP»). */
+export const effectEn = (text: string) =>
+  text.replace("HP temporales", "Temporary HP").replace(/\p{L}+/gu, (w) => DAMAGE_EN[w] ?? w);
+
 export const TIME_LABEL: Record<CastingTime, string> = { action: "1 acción", bonus: "Acción adicional", reaction: "Reacción", minute: "1 minuto o más" };
 
 /** Slots con los que se puede lanzar: los de nivel igual o superior, o la magia de pacto del brujo. */

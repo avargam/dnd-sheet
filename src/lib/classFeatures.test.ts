@@ -92,6 +92,8 @@ describe("rasgos del personaje", () => {
   it("niveles repetidos", () => {
     expect(levelsLabel([4, 8, 12, 16])).toBe("Niveles 4, 8, 12 y 16");
     expect(levelsLabel([2])).toBe("Nivel 2");
+    expect(levelsLabel([4, 8, 12, 16], "en")).toBe("Levels 4, 8, 12, and 16");
+    expect(levelsLabel([6, 14], "en")).toBe("Levels 6 and 14");
   });
 });
 

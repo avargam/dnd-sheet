@@ -19,7 +19,7 @@ function Feature({ f, en, showSub }: { f: ClassFeature; en?: Record<string, Clas
     <div className="trait class-feature" lang={orig ? "en" : undefined}>
       <b>
         {orig?.name ?? f.name}
-        {f.levels.length > 1 && <span className="feature-meta"> · {levelsLabel(f.levels)}</span>}
+        {f.levels.length > 1 && <span className="feature-meta"> · {levelsLabel(f.levels, orig ? "en" : "es")}</span>}
         {showSub && f.subclass && <span className="feature-meta"> · {orig ? SUBCLASS_NAMES_EN[f.subclass] ?? f.subclass : f.subclass}</span>}
       </b>
       <RichText text={orig?.text ?? f.text} className="feature-text" />

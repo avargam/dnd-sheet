@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { RichText } from "../../components/RichText";
 import { areaWithAlt } from "../../lib/aoe";
-import { TIME_LABEL, castOptions, castSpell, damageText, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
+import { TIME_LABEL, castOptions, castSpell, damageText, effectEn, healText, isPrepared, lookupSpell, ord, preparedCount, preparedMax, rollText, togglePrepared } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import type { Spell, SpellEn } from "../../types/spells";
 import { LazyAoeScene } from "./LazyAoeScene";
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 const COMPONENTS = [
-  { key: "v", letter: "V", name: "Verbal" },
-  { key: "s", letter: "S", name: "Somático" },
-  { key: "m", letter: "M", name: "Material" },
+  { key: "v", letter: "V", name: "Verbal", en: "Verbal" },
+  { key: "s", letter: "S", name: "Somático", en: "Somatic" },
+  { key: "m", letter: "M", name: "Material", en: "Material" },
 ] as const;
+/** Rótulos de los datos de la tarjeta; en inglés, como en el original. */
+const STAT = {
+  es: { save: "Salvación", attack: "Ataque", heal: "Curación", damage: "Daño", area: "Área", range: "Alcance", duration: "Duración", conc: "Conc., " },
+  en: { save: "Save", attack: "Attack", heal: "Healing", damage: "Damage", area: "Area", range: "Range", duration: "Duration", conc: "Concentration, up to " },
+};
 
 /**
  * Una tarjeta de la baraja: datos calculados con tus stats, texto plegable y botón de lanzar.
@@ -43,12 +48,13 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   const material = en ? /\bM \((.+)\)$/.exec(en.components)?.[1] : typeof s.components.m === "string" ? s.components.m : undefined;
   const text = en?.text ?? s.text;
   const higher = en ? en.higher : s.higher;
+  const L = STAT[en ? "en" : "es"];
   const stats: [string, string, boolean?][] = [];
-  if (roll) stats.push([s.save ? "Salvación" : "Ataque", roll.replace(/^ATK /, ""), true]);
-  if (effect) stats.push([s.heal ? "Curación" : "Daño", effect]);
-  stats.push(area ? ["Área", area] : ["Alcance", range]);
-  if (s.area && s.areaFrom === "point") stats.push(["Alcance", range]);
-  stats.push(["Duración", (s.concentration ? "Conc., " : "") + (en?.duration ?? s.duration)]);
+  if (roll) stats.push([s.save ? L.save : L.attack, roll.replace(/^ATK /, ""), true]);
+  if (effect) stats.push([s.heal ? L.heal : L.damage, en ? effectEn(effect) : effect]);
+  stats.push(area ? [L.area, area] : [L.range, range]);
+  if (s.area && s.areaFrom === "point") stats.push([L.range, range]);
+  stats.push([L.duration, (s.concentration ? L.conc : "") + (en ? (s.concentration ? en.duration.toLowerCase() : en.duration) : s.duration)]);
 
   const cast = (ritual = false) => update((x) => castSpell(x, s, chosen?.key, { ritual }));
   const castLabel = turnUsed
@@ -77,7 +83,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
 
       <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
         {COMPONENTS.filter((k) => s.components[k.key]).map((k) => (
-          <span key={k.key} className="comp-chip"><span className="comp-letter num" aria-hidden>{k.letter}</span>{k.name}</span>
+          <span key={k.key} className="comp-chip"><span className="comp-letter num" aria-hidden>{k.letter}</span>{en ? k.en : k.name}</span>
         ))}
         {s.ritual && <span className="chip">Ritual</span>}
       </div>

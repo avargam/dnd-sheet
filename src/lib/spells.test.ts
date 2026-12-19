@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { SPELLS, SPELLS_BY_ID, SPELL_CLASSES } from "../data/spells";
 import { migrateCharacter } from "../state/migrate";
-import { alwaysPrepared, castOptions, castSpell, damageText, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
+import { alwaysPrepared, castOptions, castSpell, damageText, effectEn, healText, isPrepared, preparableSpells, preparedCount, preparedMax, rollText, toggleAlways, togglePrepared } from "./spells";
 import { spellSaveDC } from "./calc";
 import { SUBCLASSES } from "../data/origins";
 import { LAND_SPELLS, SUBCLASS_SPELLS } from "../data/subclassSpells";
@@ -206,5 +206,12 @@ describe("conjuros propios", () => {
     expect(isPrepared(togglePrepared(m, propio.id), propio)).toBe(true);
     const sin = migrateCharacter({ ...m, customSpells: [] });
     expect(sin.spells.known).not.toContain(propio.id);
+  });
+});
+
+describe("efecto en inglés", () => {
+  it("traduce los tipos de daño y los HP temporales", () => {
+    expect(effectEn("2 × 1d10 fuego + 1d6 radiante")).toBe("2 × 1d10 Fire + 1d6 Radiant");
+    expect(effectEn("1d4 + 3 HP temporales")).toBe("1d4 + 3 Temporary HP");
   });
 });

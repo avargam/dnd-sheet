@@ -67,6 +67,9 @@ export function characterFeatures(all: ClassFeature[], c: Character) {
   };
 }
 
-/** «Niveles 4, 8, 12 y 16» para los rasgos que se ganan varias veces. */
-export const levelsLabel = (levels: number[]) =>
-  levels.length === 1 ? `Nivel ${levels[0]}` : `Niveles ${levels.slice(0, -1).join(", ")} y ${levels[levels.length - 1]}`;
+/** «Niveles 4, 8, 12 y 16» para los rasgos que se ganan varias veces; en inglés, «Levels 4, 8, 12, and 16». */
+export function levelsLabel(levels: number[], lang: "es" | "en" = "es") {
+  const last = levels[levels.length - 1];
+  if (lang === "en") return levels.length === 1 ? `Level ${last}` : `Levels ${levels.slice(0, -1).join(", ")}${levels.length > 2 ? "," : ""} and ${last}`;
+  return levels.length === 1 ? `Nivel ${last}` : `Niveles ${levels.slice(0, -1).join(", ")} y ${last}`;
+}
