@@ -38,10 +38,10 @@
 - Las florituras se pintan por mitades a lo sumo a 560 px de ancho (`--flourish-w`): el trazo no engorda y el centro de los bordes superior e inferior queda libre.
 - Hoja: PG junto a CA/VEL, paneles de clase lado a lado, atributos en fila con las salvaciones alineadas debajo y las 18 habilidades siempre visibles (tocar un atributo las resalta y muestra su prueba).
 - Reglas y Objetos: lista a la izquierda y el elemento elegido completo en un panel fijo a la derecha (sin modal).
-- Conjuros: dos tarjetas a la vista, ambas activas. Dados: bandeja más grande (solo visual) y los dados en una fila. Editor: opciones, atributos y habilidades en más columnas.
+- Acciones y conjuros: dos tarjetas a la vista en cada baraja, ambas activas. Dados: bandeja más grande (solo visual) y los dados en una fila. Editor: opciones, atributos y habilidades en más columnas.
 
 ## Navegación
-Barra inferior con 5 pestañas: **Hoja · Conjuros · Objetos · Reglas · Dados**.
+Barra inferior con 5 pestañas: **Hoja · Acciones · Objetos · Reglas · Dados**.
 
 ## Hoja de personaje — layout único
 El layout **no cambia por clase** (decisión explícita). Solo cambia el contenido de dos paneles:
@@ -67,10 +67,20 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Se editan en la sección **Origen** del editor: elegir un trasfondo marca sus dos habilidades y añade su herramienta y su dote (y quita las del anterior). Los aumentos de atributo se suman a mano en Atributos.
 - Datos: `src/data/origins.ts` (16 trasfondos, 10 especies, dotes de origen, idiomas, competencias por clase). Textos resumidos, no copiados del libro.
 
+## Acciones
+- La pestaña **Acciones** reúne lo que el personaje puede hacer en combate, en una baraja de tarjetas como la de los conjuros, y debajo, en otra fila, sus conjuros tal como estaban.
+- Filtros por parte del turno: **Acción · Adicional · Reacción · Sin acción** (lo que se hace al ocurrir algo: al impactar, al fallar una salvación, al caer a 0 HP, al tirar iniciativa…). El filtro marca la parte del turno ya gastada; **Nuevo turno** la libera.
+- **Atacar** es una sola tarjeta para todas las armas (número de ataques, bono de cada arma, golpe sin armas y DC de Agarrar y Empujar); el daño está en la hoja. Las demás acciones de cualquiera (Correr, Esquivar, Ayudar…, Ataque de oportunidad) van al final de su filtro.
+- Se integran los rasgos de las 12 clases y las 48 subclases del Manual 2024, especies, dotes y estilos de combate, las armas equipadas (ataque extra de las armas ligeras, con Mellar y Combatiente con dos armas; dotes de armas de asta, pesadas y escudos) y los objetos que se usan en combate (las pociones, con acción adicional).
+- Usar una tarjeta solo marca la parte del turno y gasta su recurso (furia, enfoque, Canalizar divinidad, puntos de hechicería, una unidad o carga del objeto…). Arriba se ven los recursos que gastan las acciones del personaje. Las técnicas de **enfoque** del monje son tarjetas más (antes tenía su pestaña propia).
+- Los usos propios de rasgos de subclase, especie y dote (dados de superioridad y psiónicos, «tu WIS por descanso largo», una vez por descanso…) son recursos del personaje: se recuperan al descansar y suben al subir de nivel (`src/data/featureUses.ts`).
+- Las invocaciones del brujo, las metamagias y las maniobras no se guardan por personaje: aparecen como tarjetas genéricas que gastan su recurso.
+- Datos: `src/data/actions.ts` (catálogo y resúmenes propios); uso: `src/lib/actions.ts`; pantalla: `src/screens/actions/`.
+
 ## Conjuros (aprobado: baraja de tarjetas)
 - Tarjetas con el texto del hechizo, componentes **V/S/M** (solo se muestran los chips que el hechizo realmente tiene), alcance/duración, área de efecto.
 - Sin porcentajes de acierto.
-- Resumen de recursos arriba: espacios de conjuro, o puntos de enfoque en el monje (pestaña "Enfoque" en lugar de "Conjuros").
+- Van en la pestaña Acciones, debajo de la baraja de acciones. Resumen de recursos arriba: espacios de conjuro (los puntos de enfoque del monje se ven en el resumen de las acciones).
 - **Visualización 3D del área de efecto** es la prioridad. En los prototipos la escena es una vista isométrica estática (`ConjurosEscena3D.dc.html`); la versión real debe usar three.js con `src/lib/aoe.ts`.
 - Formas: cono, esfera, cubo, cilindro, línea, emanación, muro (largo × alto × grosor, de frente al lanzador), anillo (por diámetro), y cuadrado o círculo planos cuando el texto dice «en el suelo». Si el conjuro admite otra forma (muro recto o en anillo, o cúpula), unos chips sobre la escena cambian entre ambas. Varias áreas iguales (Lluvia de meteoritos) se dibujan una vez y se marcan «×n». Las medidas que solo limitan el tamaño de una ilusión u objeto no se muestran como área.
 - Refs: `ConjurosBaraja`, `BarajaMagaCompacta`, `BarajaMagaTexto`, `BarajaMonjeRafaga`, `BarajaMonjeViento`.
