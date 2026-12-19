@@ -76,8 +76,10 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   // Cómo se generan las puntuaciones base: al crear, la matriz estándar; al editar, a mano.
   const [method, setMethod] = useState<BaseMethod>(isNew ? "standard" : "free");
   // Aumentos que un personaje guardado ya tenía sumados a mano (trasfondo y dotes sin desglose): al elegirlos solo se anotan.
-  const [declared] = useState(() => (isNew ? [] : [...(backgroundOf(initial.background) && !initial.abilityBoosts?.background ? ["background"] : []),
+  const [legacy] = useState(() => (isNew ? [] : [...(backgroundOf(initial.background) && !initial.abilityBoosts?.background ? ["background"] : []),
     ...featBoostSlots(initial).filter((x) => !featBoostChoice(initial, x)).map((x) => x.key)]));
+  // Un trasfondo elegido ahora ya no estaba sumado: su aumento se aplica.
+  const declared = legacy.filter((k) => k !== "background" || d.background === initial.background);
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Personaje nuevo: equipo inicial de clase y trasfondo (se agrega al crear).
   const [start, setStart] = useState<StartChoice>(DEFAULT_START);
@@ -213,7 +215,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
       {/* En tablet: atributos a la izquierda, combate y salvaciones a la derecha. En teléfono los envoltorios no cuentan. */}
       <div className="editor-pair">
-      <AbilitiesEditor d={d} set={set} isNew={isNew} method={method} onMethod={setMethod} onTouch={() => setAuto((x) => ({ ...x, abilities: false }))} declared={declared} />
+      <AbilitiesEditor d={d} set={set} isNew={isNew} method={method} onMethod={setMethod} onTouch={() => setAuto((x) => ({ ...x, abilities: false }))} declared={declared}
+        legacyBackground={legacy.includes("background") && d.background !== initial.background ? initial.background : undefined} />
 
       <div className="editor-col">
       <Tile>

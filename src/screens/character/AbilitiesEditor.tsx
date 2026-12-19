@@ -38,9 +38,11 @@ function AbilityChips({ label, options, value, onChange, disabled }: {
  * que se suman solos. Cada atributo muestra su desglose. `declared`: aumentos que ya estaban sumados a mano en un
  * personaje guardado (al elegirlos solo se anotan).
  */
-export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, declared }: {
+export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, declared, legacyBackground }: {
   d: Character; set: (patch: Partial<Character>) => void; isNew: boolean;
   method: BaseMethod; onMethod: (m: BaseMethod) => void; onTouch: () => void; declared: string[];
+  /** Trasfondo anterior cuyo aumento estaba sumado a mano (no se puede quitar solo). */
+  legacyBackground?: string;
 }) {
   const base = baseScores(d);
   const bg = backgroundOf(d.background);
@@ -58,7 +60,8 @@ export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, decl
     if (!fits) set({ abilities: withBase(d, standardAbilities(d.classId)) });
   };
   const declare = (key: string) => declared.includes(key);
-  const setBg = (b: Boost) => set(setBoost(d, "background", b, { declare: declare("background") && !bgBoost }));
+  // Lo ya sumado a mano solo se describe: cambiar el reparto mueve la base, no la puntuación final.
+  const setBg = (b: Boost) => set(setBoost(d, "background", b, { declare: declare("background") }));
 
   // Reparto del trasfondo: +2 a una y +1 a otra, o +1 a las tres.
   const split = bgBoost ? splitOf(bgBoost) : "2-1";
@@ -102,7 +105,7 @@ export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, decl
         <div className="field-wrap boost-group">
           <div className="row between">
             <span className="label">Trasfondo · {bg.name}</span>
-            <span className={`hint ${backgroundBoostValid(bg, bgBoost) ? "" : "pending"}`}>{bg.abilities.join(", ")}</span>
+            <span className={`hint ${backgroundBoostValid(bg, bgBoost) || declare("background") ? "" : "pending"}`}>{bg.abilities.join(", ")}</span>
           </div>
           <div className="seg-tabs" role="tablist" aria-label="Reparto del trasfondo">
             <button role="tab" aria-selected={split === "2-1"} onClick={() => split !== "2-1" && setBg({ [bg.abilities[0]]: 2, [bg.abilities[1]]: 1 })}>+2 y +1</button>
@@ -115,10 +118,11 @@ export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, decl
             </>
           )}
           <span className="hint">
-            {declare("background") && !bgBoost
-              ? "Tus atributos guardados ya incluyen este aumento: elige cómo lo repartiste para verlo desglosado (no se vuelve a sumar)."
+            {declare("background")
+              ? "Tus atributos guardados ya incluyen este aumento: indica cómo lo repartiste para verlo desglosado (no se vuelve a sumar)."
               : "Se suma solo (máximo 20). Cambiar de trasfondo lo quita y aplica el del nuevo."}
           </span>
+          {legacyBackground && <span className="hint pending">El aumento de {legacyBackground} estaba sumado a mano: réstalo con − si hace falta.</span>}
         </div>
       )}
 
@@ -130,10 +134,10 @@ export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, decl
           <div key={slot.key} className="field-wrap boost-group">
             <div className="row between">
               <span className="label">Dote · {slot.feat}</span>
-              <span className={`hint ${chosen ? "" : "pending"}`}>+1{chosen ? ` a ${chosen}` : ": elige"}</span>
+              <span className={`hint ${chosen || declare(slot.key) ? "" : "pending"}`}>+1{chosen ? ` a ${chosen}` : ": elige"}</span>
             </div>
             <AbilityChips label="+1" options={options} value={chosen} onChange={(a) => set(setFeatBoost(d, slot, a, { declare: declare(slot.key) }))} />
-            {declare(slot.key) && !chosen && <span className="hint">Ya estaba sumado en tus atributos: al elegirlo solo se anota.</span>}
+            {declare(slot.key) && <span className="hint">Ya estaba sumado en tus atributos: al elegirlo solo se anota.</span>}
             {slot.feat === "Resiliente" && <span className="hint">También da competencia en esa salvación.</span>}
           </div>
         );

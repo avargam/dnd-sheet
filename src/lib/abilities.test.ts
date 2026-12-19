@@ -55,6 +55,11 @@ describe("aumentos del trasfondo", () => {
     const d = setBoost(c, "background", { INT: 2, CON: 1 }, { declare: true });
     expect(d.abilities).toEqual(c.abilities);
     expect(baseScores(d).INT).toBe(c.abilities.INT - 2);
+    // Corregir el reparto declarado solo cambia el desglose.
+    const fixed = setBoost(d, "background", { INT: 2, WIS: 1 }, { declare: true });
+    expect(fixed.abilities).toEqual(c.abilities);
+    expect(baseScores(fixed).CON).toBe(c.abilities.CON);
+    expect(baseScores(fixed).WIS).toBe(c.abilities.WIS - 1);
   });
 });
 

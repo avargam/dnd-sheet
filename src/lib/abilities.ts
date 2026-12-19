@@ -34,13 +34,14 @@ export const boostParts = (c: Pick<Character, "abilityBoosts">, a: AbilityKey) =
 
 /**
  * Pone (o quita, con `undefined`) el aumento de una fuente: resta el que tenía y suma el nuevo, sin pasar de `cap`
- * (20, o 30 con los dones épicos). Se guarda lo que de verdad se sumó. Con `declare`, solo se anota: es un aumento que
- * ya estaba sumado a mano (personajes guardados antes de existir el desglose).
+ * (20, o 30 con los dones épicos). Se guarda lo que de verdad se sumó. Con `declare`, solo se anota (sin tocar las
+ * puntuaciones finales): es un aumento que ya estaba sumado a mano (personajes guardados antes de existir el desglose).
  */
 export function setBoost(c: WithBoosts, key: string, boost: Boost | undefined, { cap = 20, declare = false } = {}): WithBoosts {
   const abilities = { ...c.abilities };
   const boosts = { ...(c.abilityBoosts ?? {}) };
   if (!declare) for (const [a, n] of Object.entries(boosts[key] ?? {})) abilities[a as AbilityKey] -= n ?? 0;
+  // Al describir, el aumento no se limita: ya está dentro de la puntuación.
   delete boosts[key];
   if (boost) {
     const applied: Boost = {};
@@ -104,10 +105,10 @@ function withResilientSave(c: Character, key: string, prev: AbilityKey | undefin
   return saves;
 }
 
-/** Elige (o cambia) el +1 de una dote. Con `declare`, se anota sin sumarlo (ya estaba sumado). */
+/** Elige (o cambia) el +1 de una dote. Con `declare`, solo se anota: ya estaba sumado (cambiarlo mueve la base). */
 export function setFeatBoost(c: Character, slot: FeatBoostSlot, a: AbilityKey, { declare = false } = {}): Character {
   const prev = featBoostChoice(c, slot);
-  const next = setBoost(c, slot.key, { [a]: 1 }, { cap: slot.max, declare: declare && !prev });
+  const next = setBoost(c, slot.key, { [a]: 1 }, { cap: slot.max, declare });
   return { ...c, ...next, saveProficiencies: withResilientSave(c, slot.key, prev, a) };
 }
 
