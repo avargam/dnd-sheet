@@ -10,15 +10,18 @@ export const SRD_SUBCLASS: Record<ClassId, string> = {
   hechicero: "Hechicería Dracónica", brujo: "Patrón Infernal", mago: "Evocador",
 };
 
-// Los rasgos (~70 kB en español, ~125 kB en inglés) se cargan aparte la primera vez y quedan en memoria. En español
-// van juntos los del SRD y los resúmenes de las subclases del Manual del Jugador (sin original en inglés).
+// Los rasgos se cargan aparte la primera vez y quedan en memoria. En cada idioma van juntos los del SRD y los de las
+// subclases del Manual del Jugador (en español, resúmenes; en inglés, el texto original).
 let es: ClassFeature[] | null = null;
 let en: Record<string, ClassFeatureEn> | null = null;
 const loadEs = () =>
   Promise.all([import("../data/classFeatures"), import("../data/subclassFeatures")]).then(
     ([srd, phb]) => (es = [...srd.CLASS_FEATURES, ...phb.PHB_SUBCLASS_FEATURES]),
   );
-const loadEn = () => import("../data/classFeaturesEn").then((m) => (en = m.CLASS_FEATURES_EN));
+const loadEn = () =>
+  Promise.all([import("../data/classFeaturesEn"), import("../data/subclassFeaturesEn")]).then(
+    ([srd, phb]) => (en = { ...srd.CLASS_FEATURES_EN, ...phb.PHB_SUBCLASS_FEATURES_EN }),
+  );
 
 /**
  * Rasgos de clase en el idioma de los compendios (se comparte con el de conjuros). `features` es null mientras carga;

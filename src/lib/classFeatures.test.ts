@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CLASS_FEATURES } from "../data/classFeatures";
 import { CLASS_FEATURES_EN } from "../data/classFeaturesEn";
 import { PHB_SUBCLASS_FEATURES } from "../data/subclassFeatures";
+import { PHB_SUBCLASS_FEATURES_EN } from "../data/subclassFeaturesEn";
+import { CLASS_NAMES_EN, SUBCLASS_NAMES_EN } from "../data/classNamesEn";
 import { SUBCLASSES } from "../data/origins";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { SRD_SUBCLASS, byLevel, characterFeatures, hasSubclassFeatures, levelsLabel } from "./classFeatures";
@@ -90,5 +92,28 @@ describe("rasgos del personaje", () => {
   it("niveles repetidos", () => {
     expect(levelsLabel([4, 8, 12, 16])).toBe("Niveles 4, 8, 12 y 16");
     expect(levelsLabel([2])).toBe("Nivel 2");
+  });
+});
+
+describe("rasgos de las subclases del Manual (texto original en inglés)", () => {
+  it("cada rasgo del Manual tiene nombre y texto en inglés, sin restos de la maquetación del libro", () => {
+    for (const f of PHB_SUBCLASS_FEATURES) {
+      const en = PHB_SUBCLASS_FEATURES_EN[f.key];
+      expect(en?.name && en.text, f.key).toBeTruthy();
+      expect(en.text, f.key).not.toMatch(/CHAPTER|[~·✓•]|\{\{/);
+    }
+    expect(Object.keys(PHB_SUBCLASS_FEATURES_EN).length).toBe(PHB_SUBCLASS_FEATURES.length);
+  });
+
+  it("las tablas de conjuros de subclase, en inglés y en orden alfabético", () => {
+    const t = PHB_SUBCLASS_FEATURES_EN["phb_dominio-de-la-luz_light-domain-spells"].text;
+    expect(t).toContain("Table: Light Domain Spells\n\n|Cleric Level|Prepared Spells|\n|3|Burning Hands, Faerie Fire, Scorching Ray, See Invisibility|");
+  });
+
+  it("nombres en inglés de todas las clases y subclases", () => {
+    for (const [id, subs] of Object.entries(SUBCLASSES) as [ClassId, string[]][]) {
+      expect(CLASS_NAMES_EN[id], id).toBeTruthy();
+      for (const s of subs) expect(SUBCLASS_NAMES_EN[s], s).toBeTruthy();
+    }
   });
 });

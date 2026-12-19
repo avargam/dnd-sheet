@@ -1,6 +1,6 @@
 // Rasgos de las subclases del Manual del Jugador 2024 que no están en el SRD 5.2 (las del SRD están en classFeatures.ts).
-// Resúmenes propios en español, parafraseados: la app recuerda qué hace cada rasgo, no reproduce el libro. No hay
-// texto original en inglés: con el compendio en inglés se muestra este mismo resumen.
+// Resúmenes propios en español, parafraseados: la app recuerda qué hace cada rasgo, no reproduce el libro. El texto
+// original en inglés está en subclassFeaturesEn.ts.
 import type { ClassFeature } from "../types/features";
 import type { ClassId } from "../types/character";
 
