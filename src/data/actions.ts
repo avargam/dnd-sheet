@@ -52,22 +52,23 @@ const classDC = (c: Character, a: AbilityKey) => spellSaveDC(c, a);
 
 /** Cómo se nombra lo que gasta un botón: «un uso de furia», «2 puntos de hechicería». */
 const COST: Record<string, (n: number) => string> = {
-  furia: () => "un uso de furia",
-  inspiracion: () => "una inspiración bárdica",
-  canalizar: () => "un uso de Canalizar divinidad",
-  formaSalvaje: () => "un uso de Forma salvaje",
-  enfoque: (n) => (n === 1 ? "1 punto de enfoque" : `${n} puntos de enfoque`),
-  hechiceria: (n) => (n === 1 ? "1 punto de hechicería" : `${n} puntos de hechicería`),
-  imposicion: (n) => `${n} HP de la reserva`,
-  dadosGolpe: () => "un dado de golpe",
-  "uso:superioridad": () => "un dado de superioridad",
-  "uso:psionica": (n) => (n === 1 ? "un dado psiónico" : `${n} dados psiónicos`),
-  "uso:guerreroDioses": (n) => (n === 1 ? "un dado" : `${n} dados`),
-  "uso:luzSanadora": (n) => (n === 1 ? "un dado" : `${n} dados`),
-  "uso:vitalidad": (n) => (n === 1 ? "un dado" : `${n} dados`),
-  "uso:suerte": () => "un punto de suerte",
+  furia: () => "1 de furia",
+  inspiracion: () => "1 inspiración",
+  canalizar: () => "1 de Canalizar",
+  formaSalvaje: () => "1 de Forma salvaje",
+  enfoque: (n) => `${n} de enfoque`,
+  hechiceria: (n) => `${n} de hechicería`,
+  imposicion: (n) => `${n} de la reserva`,
+  pacto: () => "1 slot de pacto",
+  dadosGolpe: () => "1 dado de golpe",
+  "uso:superioridad": () => "1 dado",
+  "uso:psionica": (n) => `${n} ${n === 1 ? "dado" : "dados"}`,
+  "uso:guerreroDioses": (n) => `${n} ${n === 1 ? "dado" : "dados"}`,
+  "uso:luzSanadora": (n) => `${n} ${n === 1 ? "dado" : "dados"}`,
+  "uso:vitalidad": (n) => `${n} ${n === 1 ? "dado" : "dados"}`,
+  "uso:suerte": () => "1 punto",
 };
-const costText = (key: string, n: number) => COST[key]?.(n) ?? "un uso";
+const costText = (key: string, n: number) => COST[key]?.(n) ?? "1 uso";
 
 /** Botón que marca la parte del turno («Usar · marca acción adicional»). */
 const mark = (turn: TurnPart, label = "Usar"): ActionUse => ({ label: `${label} · marca ${TURN_NAME[turn]}`, turn });
@@ -439,7 +440,7 @@ const classDefs: Def[] = [
     uses: [pay("tomarAliento", 1, "bonus")] },
   { id: "oleada", name: "Oleada de acción", kind: "other", source: clsSrc("guerrero", 2), has: cls("guerrero", 2),
     text: (c) => "En tu turno haces una acción más (no la de Magia)." + (sub("guerrero", "Caballero Arcano", 15)(c) ? " Carga arcana: te teletransportas hasta 30 ft antes o después." : ""),
-    uses: [{ ...pay("oleada", 1, undefined, "Usar"), label: "Usar · gasta el uso y libera la acción" }] },
+    uses: [pay("oleada", 1)] },
   { id: "indomable", name: "Indomable", kind: "other", source: clsSrc("guerrero", 9), has: cls("guerrero", 9), tags: ["Fallas una salvación"],
     stats: (c) => [["Bonificador", `+${c.level}`]], text: "Repites la salvación sumando tu nivel de guerrero y usas la nueva tirada.", uses: [pay("uso:indomable", 1)] },
   { id: "maniobra", name: "Maniobra", kind: "other", source: "Maestro de Batalla 3", has: sub("guerrero", "Maestro de Batalla", 3), tags: ["Al impactar o en tu turno"],
@@ -500,7 +501,7 @@ const classDefs: Def[] = [
     stats: (c) => [["Daño", `1${martialArtsDie(c)}${fmt(mod(c, "WIS"))} necrótico`, true]], text: "Sumas daño necrótico al golpe.", uses: [pay("enfoque", 1)] },
   { id: "misericordia-definitiva", name: "Mano de la misericordia definitiva", kind: "action", source: "Misericordia 17", has: sub("monje", "Guerrero de la Misericordia", 17),
     text: "Devuelves la vida a una criatura muerta hace menos de 24 horas, con 4d10 + WIS HP y sin varios estados.",
-    uses: [{ label: "Usar · gasta 5 puntos de enfoque y el uso del día", turn: "action", spend: [{ key: "enfoque", n: 5 }, { key: "uso:misericordia", n: 1 }] }] },
+    uses: [{ label: "Usar · gasta 5 de enfoque y el uso", turn: "action", spend: [{ key: "enfoque", n: 5 }, { key: "uso:misericordia", n: 1 }] }] },
   { id: "paso-sombra", name: "Paso de sombra", kind: "bonus", source: "Sombra 6", has: sub("monje", "Guerrero de la Sombra", 6), tags: ["En luz tenue u oscuridad"],
     text: "Te teletransportas hasta 60 ft a otro espacio en penumbra u oscuridad y tienes ventaja en tu siguiente ataque cuerpo a cuerpo del turno." },
   { id: "manto-sombras", name: "Manto de sombras", kind: "action", source: "Sombra 17", has: sub("monje", "Guerrero de la Sombra", 17), tags: ["En luz tenue u oscuridad"],

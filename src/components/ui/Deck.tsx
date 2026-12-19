@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 
 /**
- * Baraja horizontal con «snap» y puntos de navegación (Conjuros y Enfoque).
+ * Baraja horizontal con «snap» y puntos de navegación (Acciones y Conjuros).
  * `resetKey` devuelve la baraja a la primera tarjeta cuando cambia (filtro, personaje…).
  * En tablet vertical se ven dos tarjetas a la vez y ambas cuentan como activas (escena 3D, opacidad completa).
  */
