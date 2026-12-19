@@ -1,6 +1,8 @@
 // Dotes del Manual del Jugador 2024: de origen, generales, de estilo de combate y dones épicos.
 // Resúmenes propios en español: la app recuerda qué hace cada dote. Markdown simple, como los rasgos de clase.
 
+import { ABILITIES, type AbilityKey, type Character } from "../types/character";
+
 export type FeatCategory = "origen" | "general" | "estilo" | "epica";
 
 export interface Feat {
@@ -148,3 +150,17 @@ export const featKey = (name: string) => featOf(name)?.name;
 
 /** Dote por nombre. «Iniciado en la magia (Mago)» usa la de «Iniciado en la magia»; «Arquería» encuentra «Arquería» del estilo. */
 export const featOf = (name: string) => byName.get(name) ?? byName.get(name.replace(/\s*\(.*\)$/, ""));
+
+const ABILITY_RE = /\*\*\+1\*\* a ([^(]+?) \(máximo (\d+)\)/;
+/**
+ * El +1 de una dote: entre qué características y hasta qué máximo («+1 a INT, WIS o CHA (máximo 20)»).
+ * «una característica» es cualquiera; «cuya salvación no tengas» (Resiliente) descarta las salvaciones de `c`.
+ */
+export function featAbilityBoost(feat: string, c?: Pick<Character, "saveProficiencies">): { options: AbilityKey[]; max: number } | undefined {
+  const m = ABILITY_RE.exec(featOf(feat)?.text ?? "");
+  if (!m) return undefined;
+  const any = /^una característica/.exec(m[1]);
+  const options = any ? ABILITIES : m[1].split(/,\s*|\s+o\s+/).map((x) => x.trim()).filter((a): a is AbilityKey => ABILITIES.includes(a as AbilityKey));
+  const unsaved = /cuya salvación no tengas/.test(m[1]);
+  return { options: unsaved && c ? options.filter((a) => !c.saveProficiencies.includes(a)) : options, max: +m[2] };
+}

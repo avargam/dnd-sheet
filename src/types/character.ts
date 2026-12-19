@@ -74,7 +74,14 @@ export interface Character {
   /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
   proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
   level: number;
+  /** Puntuaciones finales: las base más los aumentos (los de `abilityBoosts` y los que se sumaron a mano). */
   abilities: Record<AbilityKey, number>;
+  /**
+   * Aumentos de característica ya sumados en `abilities`, por fuente (lib/abilities.ts): «background» (+2/+1 o
+   * +1/+1/+1), «feat:<dote>» (el +1 de una dote), «asi:<nivel>» (Mejora de característica) y «capstone». Sirven para
+   * mostrar la puntuación base y quitarlos al cambiar el trasfondo o la dote. Sin definir en los guardados de antes.
+   */
+  abilityBoosts?: Record<string, Partial<Record<AbilityKey, number>>>;
   saveProficiencies: AbilityKey[];
   hp: { current: number; max: number; temp: number };
   /** Salvaciones contra muerte (0–3 cada una). Solo se usan con 0 HP; se reinician al recuperar HP. */
@@ -110,4 +117,4 @@ export interface Character {
 }
 
 /** Lo que cambia el asistente de subir de nivel, para deshacerlo. */
-export type LevelSnapshot = Pick<Character, "level" | "abilities" | "saveProficiencies" | "subclass" | "classOption" | "feats" | "skills" | "skillPicks" | "spells"> & { hpMax: number };
+export type LevelSnapshot = Pick<Character, "level" | "abilities" | "saveProficiencies" | "subclass" | "classOption" | "feats" | "skills" | "skillPicks" | "spells" | "abilityBoosts"> & { hpMax: number };

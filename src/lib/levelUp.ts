@@ -1,15 +1,16 @@
 import { CLASS_OPTIONS, SUBCLASS_LEVEL } from "../data/origins";
-import { FEATS, SKILL_FEATS, allFeats, featOf, type Feat } from "../data/feats";
-export { SKILL_FEATS };
+import { FEATS, SKILL_FEATS, allFeats, featAbilityBoost, type Feat } from "../data/feats";
+export { SKILL_FEATS, featAbilityBoost };
 import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
 import { attacksPerAction } from "../data/rules";
-import { ABILITIES, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type LevelSnapshot, type SkillName } from "../types/character";
+import { SKILL_NAMES, type AbilityKey, type Character, type ClassId, type LevelSnapshot, type SkillName } from "../types/character";
 import type { ClassFeature } from "../types/features";
 import type { Spell } from "../types/spells";
 import { abilityMod, fmt, proficiencyBonus, spellAttack, spellSaveDC } from "./calc";
 import { applyEdit, canCast, maxSpellLevel } from "./character";
 import { originChoicesMissing } from "./grants";
 import { skillSlots } from "./skillSources";
+import { featBoostSlots, setBoost, setFeatBoost } from "./abilities";
 import { HIT_DIE, bardicDie, casting, martialArtsDie, rageDamage, resourceLabel, sneakAttackDice, syncResources } from "./resources";
 import { alwaysPrepared, cantripTier, cantripsMax, castingAbility, lookupSpell, preparableSpells, preparedCount, preparedMax } from "./spells";
 
@@ -68,20 +69,6 @@ export const startLevelUp = (c: Character): LevelUpState => ({ draft: { ...c, le
 
 // ——— Mejora de característica y dotes ———
 
-const ABILITY_RE = /\*\*\+1\*\* a ([^(]+?) \(máximo (\d+)\)/;
-/**
- * El +1 de una dote: entre qué características y hasta qué máximo («+1 a INT, WIS o CHA (máximo 20)»).
- * «una característica» es cualquiera; «cuya salvación no tengas» (Resiliente) descarta las salvaciones de `c`.
- */
-export function featAbilityBoost(feat: string, c?: Character): { options: AbilityKey[]; max: number } | undefined {
-  const m = ABILITY_RE.exec(featOf(feat)?.text ?? "");
-  if (!m) return undefined;
-  const any = /^una característica/.exec(m[1]);
-  const options = any ? ABILITIES : m[1].split(/,\s*|\s+o\s+/).map((x) => x.trim()).filter((a): a is AbilityKey => ABILITIES.includes(a as AbilityKey));
-  const unsaved = /cuya salvación no tengas/.test(m[1]);
-  return { options: unsaved && c ? options.filter((a) => !c.saveProficiencies.includes(a)) : options, max: +m[2] };
-}
-
 const ARMOR_PREREQ: Record<string, string> = { ligera: "Ligeras", media: "Medias", pesada: "Pesadas", escudos: "Escudos" };
 /** Cumple el requisito de la dote (características 13+, entrenamiento con armadura, lanzamiento de conjuros). */
 export function meetsPrereq(c: Character, prereq?: string): boolean {
@@ -106,18 +93,17 @@ export function improvementFeats(c: Character, kind: Improvement): (Feat & { ava
     .map((f) => ({ ...f, available: meetsPrereq(c, f.prereq) && (f.name.startsWith(INITIATE) ? !allFeats(c).includes(f.name) : f.repeatable || !allFeats(c).includes(f.name)) }));
 }
 
-/** Aplica la mejora o la dote a las características y las dotes. */
+/** Aplica la mejora o la dote a las características y las dotes, anotando cada aumento con su fuente (lib/abilities.ts). */
 function withImprovement(c: Character, imp: ImprovementChoice | null, kind: Improvement | undefined): Character {
   if (!imp || !kind) return c;
-  const abilities = { ...c.abilities };
-  const cap = kind === "epic" && imp.mode === "feat" ? featAbilityBoost(imp.feat ?? "")?.max ?? 30 : 20;
-  if (imp.mode === "two" && imp.abilities[0]) abilities[imp.abilities[0]] = Math.min(20, abilities[imp.abilities[0]] + 2);
-  if (imp.mode === "split") for (const a of imp.abilities.slice(0, 2)) abilities[a] = Math.min(20, abilities[a] + 1);
-  if (imp.mode === "feat" && imp.feat && imp.featAbility) abilities[imp.featAbility] = Math.min(cap, abilities[imp.featAbility] + 1);
-  // Resiliente: también da competencia en la salvación de la característica elegida.
-  const saves = imp.mode === "feat" && imp.feat === "Resiliente" && imp.featAbility && !c.saveProficiencies.includes(imp.featAbility)
-    ? [...c.saveProficiencies, imp.featAbility] : c.saveProficiencies;
-  return { ...c, abilities, saveProficiencies: saves, feats: imp.mode === "feat" && imp.feat ? [...c.feats, imp.feat] : c.feats };
+  const key = `asi:${c.level}`;
+  if (imp.mode === "two") return imp.abilities[0] ? { ...c, ...setBoost(c, key, { [imp.abilities[0]]: 2 }) } : c;
+  if (imp.mode === "split") return imp.abilities.length ? { ...c, ...setBoost(c, key, Object.fromEntries(imp.abilities.slice(0, 2).map((a) => [a, 1]))) } : c;
+  if (!imp.feat) return c;
+  const withFeat = { ...c, feats: [...c.feats, imp.feat] };
+  // El +1 de la dote (Resiliente también da la salvación). La dote nueva es la última con ese nombre.
+  const slot = featBoostSlots(withFeat).filter((x) => x.feat === imp.feat).pop();
+  return slot && imp.featAbility ? setFeatBoost(withFeat, slot, imp.featAbility) : withFeat;
 }
 
 // ——— Puntos de golpe ———
@@ -153,9 +139,7 @@ export const CAPSTONE: Partial<Record<ClassId, { feature: string; abilities: Abi
 function withCapstone(before: Character, c: Character): Character {
   const cap = CAPSTONE[c.classId];
   if (!cap || c.level !== 20 || before.level >= 20) return c;
-  const abilities = { ...c.abilities };
-  for (const a of cap.abilities) abilities[a] = Math.max(abilities[a], Math.min(cap.max, abilities[a] + 4));
-  return { ...c, abilities };
+  return { ...c, ...setBoost(c, "capstone", Object.fromEntries(cap.abilities.map((a) => [a, 4])), { cap: cap.max }) };
 }
 
 export function compose(before: Character, s: LevelUpState): Character {
@@ -329,7 +313,7 @@ export function applyLevelUp(before: Character, s: LevelUpState): Character {
   }
   const levelUndo: LevelSnapshot = {
     level: before.level, abilities: before.abilities, saveProficiencies: before.saveProficiencies, subclass: before.subclass, classOption: before.classOption,
-    feats: before.feats, skills: before.skills, skillPicks: before.skillPicks, spells: before.spells, hpMax: before.hp.max,
+    feats: before.feats, skills: before.skills, skillPicks: before.skillPicks, spells: before.spells, abilityBoosts: before.abilityBoosts, hpMax: before.hp.max,
   };
   return applyEdit(before, { ...after, levelUndo });
 }

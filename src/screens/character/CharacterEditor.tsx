@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } 
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
-import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, speciesOptionOf } from "../../data/origins";
+import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, backgroundOf, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
 import { cantripsMax, toggleKnown } from "../../lib/spells";
 import { casting } from "../../lib/resources";
@@ -11,7 +11,7 @@ import { speciesGivesFeat } from "../../data/feats";
 import { SpellGrantsEditor } from "./SpellGrantsEditor";
 import { ChipWithInfo } from "../../components/ui/Pickers";
 import { useInfoSheet } from "../InfoSheets";
-import { abilityMod, fmt } from "../../lib/calc";
+import { abilityMod } from "../../lib/calc";
 import { armorClassFromItems } from "../../lib/attacks";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, type AbilityKey, type Character, type ClassId } from "../../types/character";
@@ -22,6 +22,8 @@ import { CLASS_PROFICIENCIES } from "../../data/origins";
 import { DEFAULT_START, addStartingGear, classOptions, type StartChoice } from "../../lib/startingEquipment";
 import { StartingGearPicker } from "../StartingGear";
 import { SkillsEditor, expertiseCount, expertiseExpected } from "./SkillsEditor";
+import { AbilitiesEditor } from "./AbilitiesEditor";
+import { boostChoicesMissing, featBoostChoice, featBoostSlots, syncBoosts, withBase, type BaseMethod } from "../../lib/abilities";
 import { skillChoicesMissing, syncSkills } from "../../lib/skillSources";
 
 const CLASS_IDS = Object.keys(CLASSES) as ClassId[];
@@ -72,6 +74,11 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const [d, setD] = useState(initial);
   // En un personaje nuevo, los atributos (matriz estándar), los HP y la AC siguen a la clase hasta que se tocan a mano.
   const [auto, setAuto] = useState({ abilities: isNew, hp: isNew, ac: isNew });
+  // Cómo se generan las puntuaciones base: al crear, la matriz estándar; al editar, a mano.
+  const [method, setMethod] = useState<BaseMethod>(isNew ? "standard" : "free");
+  // Aumentos que un personaje guardado ya tenía sumados a mano (trasfondo y dotes sin desglose): al elegirlos solo se anotan.
+  const [declared] = useState(() => (isNew ? [] : [...(backgroundOf(initial.background) && !initial.abilityBoosts?.background ? ["background"] : []),
+    ...featBoostSlots(initial).filter((x) => !featBoostChoice(initial, x)).map((x) => x.key)]));
   const [confirmDelete, setConfirmDelete] = useState(false);
   // Personaje nuevo: equipo inicial de clase y trasfondo (se agrega al crear).
   const [start, setStart] = useState<StartChoice>(DEFAULT_START);
@@ -81,6 +88,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const missing = [
     ...originChoicesMissing(d),
     ...(speciesGivesFeat(d.species) && !d.speciesFeat ? ["la dote de origen de Versátil"] : []),
+    ...boostChoicesMissing(d, declared),
     ...skillChoicesMissing(d),
     ...(expertiseCount(d) < expertiseExpected(d) ? [`${expertiseExpected(d) - expertiseCount(d)} pericia${expertiseExpected(d) - expertiseCount(d) > 1 ? "s" : ""}`] : []),
     ...(canCast(d) && knownCantrips < cantripsMax(d) ? [`${cantripsMax(d) - knownCantrips} truco${cantripsMax(d) - knownCantrips > 1 ? "s" : ""} de clase`] : []),
@@ -93,15 +101,12 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const set = (patch: Partial<Character>) =>
     setD((x) => {
       // Cambiar trasfondo, clase, especie o dotes quita las habilidades que daban y marca las nuevas.
-      const n = syncSkills(x, { ...x, ...patch });
+      // Y el trasfondo trae su aumento de características; las dotes quitadas pierden el suyo.
+      const n = syncBoosts(x, syncSkills(x, { ...x, ...patch }));
       if (auto.hp) n.hp = { ...n.hp, max: suggestedMaxHp(n), current: suggestedMaxHp(n) };
       if (auto.ac) n.armorClass = 10 + abilityMod(n.abilities.DEX);
       return n;
     });
-  const setAbility = (a: AbilityKey, v: number) => {
-    setAuto((x) => ({ ...x, abilities: false }));
-    set({ abilities: { ...d.abilities, [a]: Math.min(30, Math.max(1, v)) } });
-  };
   const setClass = (classId: ClassId) => {
     // Los conjuros que la nueva clase no tiene en su lista se quitan.
     const known = d.spells.known.filter((id) => SPELL_CLASSES[id]?.includes(classId) || d.customSpells?.some((x) => x.id === id));
@@ -114,7 +119,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       proficiencies: { ...structuredClone(CLASS_PROFICIENCIES[classId]), tools: d.proficiencies.tools },
       // Lo elegido para la especie y las dotes (spells.picks) no depende de la clase: se conserva.
       spells: { ...d.spells, known, prepared: d.spells.prepared.filter((id) => known.includes(id)) },
-      ...(auto.abilities ? { abilities: standardAbilities(classId) } : {}),
+      // Mientras no se toquen, la matriz estándar se reparte según la clase (los aumentos se mantienen).
+      ...(auto.abilities && method === "standard" ? { abilities: withBase(d, standardAbilities(classId)) } : {}),
     });
     // Equipo inicial: si se eligió solo oro, sigue siendo solo oro; si no, la opción A de la nueva clase.
     setStart((x) => {
@@ -209,17 +215,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
       {/* En tablet: atributos a la izquierda, combate y salvaciones a la derecha. En teléfono los envoltorios no cuentan. */}
       <div className="editor-pair">
-      <Tile>
-        <Label>Atributos</Label>
-        <div className="ability-grid">
-          {ABILITIES.map((a) => (
-            <div key={a} className={`ability-edit ${a === CLASSES[d.classId].highlight ? "key" : ""}`}>
-              <span className="ability-edit-name"><b>{a}</b> <span className="digits">{fmt(abilityMod(d.abilities[a]))}</span></span>
-              <Stepper value={d.abilities[a]} min={1} max={30} label={a} onStep={(s) => setAbility(a, d.abilities[a] + s)} />
-            </div>
-          ))}
-        </div>
-      </Tile>
+      <AbilitiesEditor d={d} set={set} isNew={isNew} method={method} onMethod={setMethod} onTouch={() => setAuto((x) => ({ ...x, abilities: false }))} declared={declared} />
 
       <div className="editor-col">
       <Tile>

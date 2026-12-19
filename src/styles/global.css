@@ -364,7 +364,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .char-lvl { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--lapis); color: var(--on-lapis); font-family: Georgia, serif; font-weight: 700; font-size: 14px; }
 .char-io { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .form-error { font-size: 12px; font-weight: 600; color: #8A2318; }
-.hint.pending { color: #8A2318; font-style: normal; font-weight: 600; }
+.hint.pending, .hint .pending { color: #8A2318; font-style: normal; font-weight: 600; }
 .btn.danger { background: #8A2318; color: #FFF7EA; border-color: #6E1B12; box-shadow: none; }
 
 .field-wrap { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -621,3 +621,10 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 /* Editor › Habilidades: lo que ya da otra fuente se ve atenuado; «Todas» se separa de las elecciones. */
 .skill-slot .chip-filter:disabled:not([aria-pressed="true"]) { opacity: 0.45; cursor: default; }
 .skill-all-label { margin-top: 6px; }
+
+/* Editor › Atributos: desglose bajo cada puntuación y repartos del trasfondo y de las dotes. */
+.ability-parts { min-height: 1.3em; text-align: center; font-style: normal; }
+.boost-group { border-top: 1px solid rgba(184, 134, 43, 0.35); padding-top: 8px; }
+.boost-row { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 8px; }
+.boost-row-label { font-weight: 700; font-size: 13px; color: var(--lapis-text); }
+.boost-row .chip-filter:disabled { opacity: 0.45; }

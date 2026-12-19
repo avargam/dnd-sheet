@@ -16,7 +16,7 @@ export const CLASS_SAVES: Record<ClassId, [AbilityKey, AbilityKey]> = {
 };
 
 /** Orden de atributos en que se reparte la matriz estándar (15, 14, 13, 12, 10, 8) al crear un personaje. */
-const PRIORITY: Record<ClassId, AbilityKey[]> = {
+export const ABILITY_PRIORITY: Record<ClassId, AbilityKey[]> = {
   barbaro: ["STR", "CON", "DEX", "WIS", "CHA", "INT"],
   bardo: ["CHA", "DEX", "CON", "WIS", "INT", "STR"],
   clerigo: ["WIS", "CON", "STR", "CHA", "DEX", "INT"],
@@ -30,9 +30,9 @@ const PRIORITY: Record<ClassId, AbilityKey[]> = {
   brujo: ["CHA", "CON", "DEX", "WIS", "INT", "STR"],
   mago: ["INT", "CON", "DEX", "WIS", "CHA", "STR"],
 };
-const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
+export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
 export const standardAbilities = (classId: ClassId) =>
-  Object.fromEntries(PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
+  Object.fromEntries(ABILITY_PRIORITY[classId].map((a, i) => [a, STANDARD_ARRAY[i]])) as Record<AbilityKey, number>;
 
 /** HP máximos sugeridos: dado de golpe entero a nivel 1 y la media redondeada hacia arriba después, más CON por nivel. */
 export const suggestedMaxHp = (c: Pick<Character, "classId" | "level" | "abilities">) => {
