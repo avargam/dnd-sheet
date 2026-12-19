@@ -58,7 +58,7 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - **PG −/+**: tocar cambia 1; mantener pulsado repite y acelera (`lib/useHoldRepeat.ts`).
 - **Salvaciones contra muerte**: el recuadro aparece con 0 PG (3 éxitos / 3 fracasos, marcados a mano) y se reinicia al recuperar PG.
 - **Concentración**: mientras dura, el recuadro de HP recuerda la salvación de CON al recibir daño. Termina al caer a 0 HP y con el descanso largo (el diálogo lo avisa).
-- **Pestañas en teléfono**: Combate · Rasgos · **Clase**. Clase lista los rasgos de clase y de subclase (SRD 5.2) ganados hasta el nivel del personaje, agrupados por nivel, y pliega los de los próximos niveles; tiene ES / EN (resumen propio o el texto original). Si la subclase no es la del SRD, avisa y muestra solo los de la clase. En tablet va debajo de Rasgos. Datos: `src/data/classFeatures.ts` y `classFeaturesEn.ts` (generados por `scripts/srd/gen_features.py`, cargados aparte).
+- **Pestañas en teléfono**: Combate · Rasgos · **Clase**. Clase lista los rasgos de clase y de subclase (SRD 5.2) ganados hasta el nivel del personaje, agrupados por nivel, y pliega los de los próximos niveles; tiene ES / EN (resumen propio o el texto original, también el de las subclases del Manual). Si la subclase no está en la app, avisa y muestra solo los de la clase. En tablet va debajo de Rasgos. Datos: `src/data/classFeatures.ts` y `classFeaturesEn.ts` (generados por `scripts/srd/gen_features.py`, cargados aparte).
 - **Atributos → habilidades**: sin selección, el panel de habilidades muestra las que tienen competencia. Al tocar un atributo muestra la prueba de característica y todas las habilidades de ese atributo, y resalta su salvación.
   Los bonos se calculan (`skillBonus`): mod. + competencia, doble con pericia (◆) y mitad con Polivalencia del bardo (◐).
 ### Rasgos (aprobado: propuesta «Hoja completa», artboard «Hoja › Rasgos»)
@@ -128,3 +128,5 @@ Los `.dc.html` de `docs/design-refs/screens/` son los prototipos tal como se apr
 ## Textos
 
 - *Slot* de conjuro se escribe siempre así, en cursiva (`*slot*` en los textos con Markdown, `<i>slot</i>` en la interfaz); «espacio» queda para el espacio que ocupa una criatura.
+- **ES / EN** en todos los compendios (conjuros, objetos, clases, orígenes, reglas), en la fila de los filtros y compartido entre ellos. En inglés, cada bloque muestra solo el texto original (SRD 5.2 o Manual del Jugador 2024) con su nombre original como título (lista, cabecera, hoja); no hay subtítulos en el otro idioma. Los controles de la app (botones, insignias, chips de filtro, números del personaje) siguen en español.
+- Los originales que no da el SRD están transcritos del Manual en `scripts/srd/phb-origins-en.json`, `phb-subclasses-en.md` y `phb-rules-en.md`; los generadores (`gen_origins_en.py`, `gen_subclasses_en.py`, `gen_rules_en.py`) los pasan a `src/data/*En.ts`, que se cargan aparte.

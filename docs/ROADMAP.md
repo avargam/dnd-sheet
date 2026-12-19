@@ -51,6 +51,7 @@
 - [ ] Revisar los textos generados del SRD contra la traducción oficial que use la mesa (nombres y resúmenes son traducción propia).
 - [x] Compendio de conjuros: mostrar el diagrama 3D de área y alcance en el detalle.
 - [x] Compendio de conjuros: cambiar entre inglés y español (el generador ya tiene los textos originales en inglés).
+- [x] Texto original en inglés en todos los compendios: equipo, especies, trasfondos, rasgos de las subclases del Manual y reglas.
 - [x] Revisar las áreas de todos los conjuros: muros con su diagrama (y su variante en anillo o cúpula), áreas planas en el suelo y áreas que faltaban.
 
 ## 5. Dados
