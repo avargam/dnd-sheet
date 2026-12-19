@@ -1,5 +1,6 @@
 import { CLASS_OPTIONS, SUBCLASS_LEVEL } from "../data/origins";
-import { FEATS, allFeats, featOf, type Feat } from "../data/feats";
+import { FEATS, SKILL_FEATS, allFeats, featOf, type Feat } from "../data/feats";
+export { SKILL_FEATS };
 import { SPELLS_BY_ID, spellsForClass } from "../data/spells";
 import { attacksPerAction } from "../data/rules";
 import { ABILITIES, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type LevelSnapshot, type SkillName } from "../types/character";
@@ -8,6 +9,7 @@ import type { Spell } from "../types/spells";
 import { abilityMod, fmt, proficiencyBonus, spellAttack, spellSaveDC } from "./calc";
 import { applyEdit, canCast, maxSpellLevel } from "./character";
 import { originChoicesMissing } from "./grants";
+import { skillSlots } from "./skillSources";
 import { HIT_DIE, bardicDie, casting, martialArtsDie, rageDamage, resourceLabel, sneakAttackDice, syncResources } from "./resources";
 import { alwaysPrepared, cantripTier, cantripsMax, castingAbility, lookupSpell, preparableSpells, preparedCount, preparedMax } from "./spells";
 
@@ -28,6 +30,9 @@ export const EPIC_LEVEL = 19;
 export const EXPERTISE: Partial<Record<ClassId, Record<number, number>>> = {
   bardo: { 2: 2, 9: 2 }, picaro: { 1: 2, 6: 2 }, explorador: { 2: 1, 9: 2 },
 };
+/** Pericias que da la clase hasta el nivel del personaje (pícaro 1: dos; bardo 2: dos…). */
+export const classExpertise = (c: Pick<Character, "classId" | "level">) =>
+  Object.entries(EXPERTISE[c.classId] ?? {}).reduce((n, [l, k]) => (c.level >= +l ? n + k : n), 0);
 /** Tipos de arma con maestría por nivel (no se guardan en la app: solo se avisa). */
 const MASTERIES: Partial<Record<ClassId, [number, number][]>> = {
   barbaro: [[1, 2], [4, 3], [10, 4]], guerrero: [[1, 3], [4, 4], [10, 5], [16, 6]],
@@ -164,11 +169,6 @@ const bookSpells = (c: Character) => c.spells.known.filter((id) => (lookupSpell(
 /** Conjuros de nivel 1+ que se añadieron al libro en esta subida (sin trucos). */
 export const newBookSpells = (before: Character, after: Character) => bookSpells(after).filter((id) => !before.spells.known.includes(id));
 const proficientCount = (c: Character) => c.skills.filter((s) => s.proficient).length;
-/** Dotes que dan competencias o pericias en habilidades (Hábil: tres; Experto en habilidades: una y una pericia). */
-export const SKILL_FEATS: Record<string, { proficiencies: number; expertise: number; tools?: boolean }> = {
-  "Hábil": { proficiencies: 3, expertise: 0, tools: true },
-  "Experto en habilidades": { proficiencies: 1, expertise: 1 },
-};
 /** Lo que pide en habilidades la dote elegida en esta subida, si pide algo. */
 export const skillFeatOf = (s: LevelUpState) =>
   (s.improvement?.mode === "feat" && improvementAt(s.draft.classId, s.draft.level) ? SKILL_FEATS[s.improvement.feat ?? ""] : undefined);
@@ -318,10 +318,18 @@ export function autoChanges(before: Character, s: LevelUpState, features: ClassF
 
 /** Sube de nivel: aplica lo elegido (pasa por applyEdit, que recalcula recursos y mueve los HP actuales) y guarda cómo deshacerlo. */
 export function applyLevelUp(before: Character, s: LevelUpState): Character {
-  const after = compose(before, s);
+  let after = compose(before, s);
+  // Las habilidades de la dote (Hábil, Experto en habilidades) quedan anotadas como suyas (lib/skillSources.ts).
+  if (skillFeatOf(s)) {
+    const was = new Set(before.skills.filter((x) => x.proficient).map((x) => x.name));
+    const fresh = after.skills.filter((x) => x.proficient && !was.has(x.name)).map((x) => x.name);
+    const slots = skillSlots(after).filter((x) => x.key === `feat:${s.improvement!.feat}` || x.key.startsWith(`feat:${s.improvement!.feat}#`));
+    const slot = slots[slots.length - 1];
+    if (slot && fresh.length) after = { ...after, skillPicks: { ...after.skillPicks, [slot.key]: fresh.slice(0, slot.count) } };
+  }
   const levelUndo: LevelSnapshot = {
     level: before.level, abilities: before.abilities, saveProficiencies: before.saveProficiencies, subclass: before.subclass, classOption: before.classOption,
-    feats: before.feats, skills: before.skills, spells: before.spells, hpMax: before.hp.max,
+    feats: before.feats, skills: before.skills, skillPicks: before.skillPicks, spells: before.spells, hpMax: before.hp.max,
   };
   return applyEdit(before, { ...after, levelUndo });
 }

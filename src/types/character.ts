@@ -65,6 +65,11 @@ export interface Character {
    * mostrarla y quitarla al cambiarla. Vacía si aún no se eligió; sin definir si la especie no da ninguna.
    */
   speciesSkill?: SkillName | "";
+  /**
+   * Habilidades elegidas por fuente (lib/skillSources.ts): «class» y las dotes que las dan («feat:bg», «feat:Hábil»…).
+   * También quedan marcadas en `skills`; aquí se recuerda de dónde salió cada una para quitarla al cambiar esa fuente.
+   */
+  skillPicks?: Record<string, SkillName[]>;
   languages: string[];
   /** Competencias con armaduras («Ligeras», «Escudos»), armas («Sencillas») y herramientas (texto libre). */
   proficiencies: { armor: string[]; weapons: string[]; tools: string[] };
@@ -105,4 +110,4 @@ export interface Character {
 }
 
 /** Lo que cambia el asistente de subir de nivel, para deshacerlo. */
-export type LevelSnapshot = Pick<Character, "level" | "abilities" | "saveProficiencies" | "subclass" | "classOption" | "feats" | "skills" | "spells"> & { hpMax: number };
+export type LevelSnapshot = Pick<Character, "level" | "abilities" | "saveProficiencies" | "subclass" | "classOption" | "feats" | "skills" | "skillPicks" | "spells"> & { hpMax: number };

@@ -1,4 +1,5 @@
 import { withGearStats } from "../lib/itemCompendium";
+import { inferSkillPicks, normalizePicks } from "../lib/skillSources";
 import { syncResources } from "../lib/resources";
 import { alwaysPrepared } from "../lib/spells";
 import { featOf, speciesGivesFeat } from "../data/feats";
@@ -88,6 +89,9 @@ export function migrateCharacter(raw: Character): Character {
     const fromSample = SAMPLE_ORIGINS[raw.id as ClassId]?.speciesSkill;
     speciesSkill = fromSample && skills.some((s) => s.name === fromSample && s.proficient) ? fromSample : "";
   }
+  // De dónde sale cada habilidad: los guardados antes de saberlo reparten las que ya tienen entre la clase y las dotes.
+  const origin = { classId: raw.classId, species, speciesSkill, background, feats, speciesFeat, skills };
+  const skillPicks = raw.skillPicks ? normalizePicks({ ...origin, skillPicks: raw.skillPicks }).skillPicks : inferSkillPicks(origin);
   const languages = Array.isArray(raw.languages) ? raw.languages : sample?.languages ?? ["Común"];
   const profs = raw.proficiencies;
   const proficiencies = {
@@ -96,7 +100,7 @@ export function migrateCharacter(raw: Character): Character {
     tools: profs?.tools ?? (bg ? [bg.tool] : []),
   };
   const c = syncResources({
-    ...rest, abilities, saveProficiencies, subclass, species, background, feats, speciesFeat, speciesSkill, levelUndo, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
+    ...rest, abilities, saveProficiencies, subclass, species, background, feats, speciesFeat, speciesSkill, skillPicks, levelUndo, languages, proficiencies, skills, deathSaves, heroicInspiration: !!raw.heroicInspiration, inventory, spells,
     ...(customSpells.length ? { customSpells } : {}),
   });
   // Concentración: en un conjuro conocido o siempre preparado (los de clase y subclase no se guardan en la lista).

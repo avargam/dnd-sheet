@@ -123,6 +123,12 @@ export const ORIGIN_FEAT_NAMES = FEATS.filter((f) => f.category === "origen").ma
 export const featChoices = (names: string[]) =>
   names.flatMap((n) => (n === "Iniciado en la magia" ? ["Clérigo", "Druida", "Mago"].map((l) => `${n} (${l})`) : [n]));
 
+/** Dotes que dan competencias o pericias en habilidades (Hábil: tres, o herramientas; Experto en habilidades: una y una pericia). */
+export const SKILL_FEATS: Record<string, { proficiencies: number; expertise: number; tools?: boolean }> = {
+  "Hábil": { proficiencies: 3, expertise: 0, tools: true },
+  "Experto en habilidades": { proficiencies: 1, expertise: 1 },
+};
+
 /** Especies que dan una dote de origen a elección (el humano, por Versátil). */
 export const speciesGivesFeat = (species: string) => species === "Humano";
 

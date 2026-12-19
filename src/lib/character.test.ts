@@ -5,6 +5,7 @@ import { allFeats, speciesFeatOptions } from "../data/feats";
 import { spellGrants } from "./grants";
 import { toggleKnown } from "./spells";
 import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
+import { syncSkills } from "./skillSources";
 
 const sample = (id: string) => migrateCharacter(structuredClone(SAMPLE_CHARACTERS.find((c) => c.id === id)!));
 
@@ -179,7 +180,7 @@ describe("Hábil: la habilidad del humano", () => {
     expect(prof(otra, "Percepción")).toBe(false);
     // Las demás competencias no se tocan.
     expect(otra.skills.filter((s) => s.proficient).length).toBe(g.skills.filter((s) => s.proficient).length);
-    const orco = withSpeciesSkill(g, undefined);
+    const orco = syncSkills(g, { ...g, species: "Orco" });
     expect(orco.speciesSkill).toBeUndefined();
     expect(prof(orco, "Percepción")).toBe(false);
     expect(withSpeciesSkill(g, "Percepción").skills).toEqual(g.skills);

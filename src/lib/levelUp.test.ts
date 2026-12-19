@@ -172,3 +172,15 @@ describe("deshacer la subida", () => {
     expect(back.levelUndo).toBeUndefined();
   });
 });
+
+describe("subir de nivel: habilidades de una dote", () => {
+  it("Hábil anota las habilidades elegidas como suyas, y deshacer las devuelve", () => {
+    const g = char("guerrero", { level: 3 });
+    const s: LevelUpState = { ...startLevelUp(g), hp: { mode: "avg" }, improvement: { mode: "feat", abilities: [], feat: "Hábil" } };
+    const nuevas = ["Medicina", "Historia"] as const;
+    const draft = withDraft(s, { skills: [...g.skills, ...nuevas.map((name) => ({ name, proficient: true }))] });
+    const up = applyLevelUp(g, draft);
+    expect(up.skillPicks?.["feat:Hábil"]).toEqual(nuevas);
+    expect(undoLevelUp(up).skillPicks).toEqual(g.skillPicks);
+  });
+});

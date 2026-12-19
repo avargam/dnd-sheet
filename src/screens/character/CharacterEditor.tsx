@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } 
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
 import { CLASSES } from "../../data/classes";
-import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SPECIES_SKILL, SUBCLASSES, SUBCLASS_LEVEL, speciesGivesSkill, speciesOptionOf } from "../../data/origins";
+import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
 import { cantripsMax, toggleKnown } from "../../lib/spells";
 import { casting } from "../../lib/resources";
@@ -13,21 +13,17 @@ import { ChipWithInfo } from "../../components/ui/Pickers";
 import { useInfoSheet } from "../InfoSheets";
 import { abilityMod, fmt } from "../../lib/calc";
 import { armorClassFromItems } from "../../lib/attacks";
-import { CLASS_SAVES, withSpeciesSkill, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
-import { ABILITIES, SKILLS, SKILL_NAMES, type AbilityKey, type Character, type ClassId, type SkillName } from "../../types/character";
+import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
+import { ABILITIES, type AbilityKey, type Character, type ClassId } from "../../types/character";
 import { fileName } from "./CharactersSheet";
 import { saveJson } from "../../lib/native";
 import { OriginEditor } from "./OriginEditor";
 import { CLASS_PROFICIENCIES } from "../../data/origins";
 import { DEFAULT_START, addStartingGear, classOptions, type StartChoice } from "../../lib/startingEquipment";
 import { StartingGearPicker } from "../StartingGear";
+import { SkillsEditor, expertiseCount, expertiseExpected } from "./SkillsEditor";
+import { skillChoicesMissing, syncSkills } from "../../lib/skillSources";
 
-type Training = "none" | "proficient" | "expertise";
-const TRAINING: { id: Training; glyph: string; label: string }[] = [
-  { id: "none", glyph: "○", label: "sin competencia" },
-  { id: "proficient", glyph: "●", label: "competente" },
-  { id: "expertise", glyph: "◆", label: "pericia" },
-];
 const CLASS_IDS = Object.keys(CLASSES) as ClassId[];
 
 function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
@@ -85,7 +81,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   const missing = [
     ...originChoicesMissing(d),
     ...(speciesGivesFeat(d.species) && !d.speciesFeat ? ["la dote de origen de Versátil"] : []),
-    ...(speciesGivesSkill(d.species) && !d.speciesSkill ? [`la habilidad de ${SPECIES_SKILL[d.species].trait}`] : []),
+    ...skillChoicesMissing(d),
+    ...(expertiseCount(d) < expertiseExpected(d) ? [`${expertiseExpected(d) - expertiseCount(d)} pericia${expertiseExpected(d) - expertiseCount(d) > 1 ? "s" : ""}`] : []),
     ...(canCast(d) && knownCantrips < cantripsMax(d) ? [`${cantripsMax(d) - knownCantrips} truco${cantripsMax(d) - knownCantrips > 1 ? "s" : ""} de clase`] : []),
   ];
   const nameError = editError(d);
@@ -95,7 +92,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
   const set = (patch: Partial<Character>) =>
     setD((x) => {
-      const n = { ...x, ...patch };
+      // Cambiar trasfondo, clase, especie o dotes quita las habilidades que daban y marca las nuevas.
+      const n = syncSkills(x, { ...x, ...patch });
       if (auto.hp) n.hp = { ...n.hp, max: suggestedMaxHp(n), current: suggestedMaxHp(n) };
       if (auto.ac) n.armorClass = 10 + abilityMod(n.abilities.DEX);
       return n;
@@ -126,16 +124,6 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     });
     onClassChange(classId);
   };
-  const training = (n: SkillName): Training => {
-    const s = d.skills.find((x) => x.name === n);
-    return s?.expertise ? "expertise" : s?.proficient ? "proficient" : "none";
-  };
-  const setTraining = (name: SkillName, t: Training) =>
-    set({
-      skills: [...d.skills.filter((x) => x.name !== name), ...(t === "none" ? [] : [{ name, proficient: true, ...(t === "expertise" ? { expertise: true } : {}) }])],
-      // Quitar la competencia de Hábil deja su elección pendiente.
-      ...(t === "none" && name === d.speciesSkill ? { speciesSkill: "" as const } : {}),
-    });
   const toggleSave = (a: AbilityKey) =>
     set({ saveProficiencies: d.saveProficiencies.includes(a) ? d.saveProficiencies.filter((x) => x !== a) : ABILITIES.filter((x) => x === a || d.saveProficiencies.includes(x)) });
   const toggleSpell = (id: string) => set({ spells: toggleKnown(d, id) });
@@ -171,9 +159,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
     const info = SPECIES_INFO[species];
     set({
       species, speciesOption: option, speed: speciesOptionOf(species, option)?.speed ?? info?.speed ?? d.speed,
-      // Versátil y Hábil: vacías hasta elegirlas; otra especie no da dote ni habilidad (y se quita su competencia).
+      // Versátil: vacía hasta elegirla. La habilidad de la especie la ajusta syncSkills (se quita si la nueva no la da).
       speciesFeat: speciesGivesFeat(species) ? d.speciesFeat ?? "" : undefined,
-      ...withSpeciesSkill(d, speciesGivesSkill(species) ? d.speciesSkill ?? "" : undefined),
     });
   };
   const hpHint = suggestedMaxHp(d);
@@ -277,22 +264,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
       </div>
       </div>
 
-      <Tile>
-        <Label>Habilidades</Label>
-        <span className="hint">○ sin competencia · ● competente · ◆ pericia</span>
-        <div className="skill-edit-list">
-        {SKILL_NAMES.map((n) => (
-          <div key={n} className="edit-row skill-edit" role="radiogroup" aria-label={n}>
-            <span>{n} <small className="hint">{SKILLS[n]}{n === d.speciesSkill ? ` · ${SPECIES_SKILL[d.species]?.trait}` : ""}</small></span>
-            <span className="row" style={{ gap: 0 }}>
-              {TRAINING.map((t) => (
-                <button key={t.id} role="radio" className="train-btn" aria-checked={training(n) === t.id} aria-label={`${n}: ${t.label}`} onClick={() => setTraining(n, t.id)}>{t.glyph}</button>
-              ))}
-            </span>
-          </div>
-        ))}
-        </div>
-      </Tile>
+      <SkillsEditor d={d} set={set} />
 
       <SpellGrantsEditor d={d} set={set} />
 

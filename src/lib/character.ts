@@ -6,6 +6,7 @@ import { emptySpells } from "../data/sampleSpells";
 import { migrateCharacter } from "../state/migrate";
 import { abilityMod } from "./calc";
 import { HIT_DIE, casting, pactMagic, spellSlots } from "./resources";
+import { syncSkills } from "./skillSources";
 
 /** Salvaciones con competencia de cada clase (D&D 2024). */
 export const CLASS_SAVES: Record<ClassId, [AbilityKey, AbilityKey]> = {
@@ -115,14 +116,12 @@ export function applyEdit(before: Character, draft: Character): Character {
 }
 
 /**
- * Cambia la habilidad de Hábil (humano): la anterior deja de ser competente (se eligió entre las que no lo eran) y la
- * nueva pasa a serlo. `undefined` la quita del todo (otra especie); "" la deja por elegir.
+ * Cambia la habilidad de Hábil (humano) o de Sentidos agudos (elfo): la anterior deja de ser competente y la nueva pasa
+ * a serlo (lib/skillSources.ts). "" la deja por elegir; sin una especie que la dé, queda sin definir.
  */
 export function withSpeciesSkill(c: Character, skill: SkillName | "" | undefined): Pick<Character, "skills" | "speciesSkill"> {
-  const prev = c.speciesSkill;
-  let skills = prev && prev !== skill ? c.skills.filter((s) => s.name !== prev) : c.skills;
-  if (skill && !skills.some((s) => s.name === skill && s.proficient)) skills = [...skills.filter((s) => s.name !== skill), { name: skill, proficient: true }];
-  return { skills, speciesSkill: skill };
+  const n = syncSkills(c, { ...c, speciesSkill: skill });
+  return { skills: n.skills, speciesSkill: n.speciesSkill };
 }
 
 /** Mensaje si falta algo para guardar; null si se puede guardar. */

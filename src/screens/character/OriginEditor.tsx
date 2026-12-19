@@ -3,11 +3,10 @@ import { Label, Tile } from "../../components/ui/Primitives";
 import { ChipWithInfo, Select } from "../../components/ui/Pickers";
 import { FeatInfoSheet, useInfoSheet } from "../InfoSheets";
 import {
-  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, SPECIES_SKILL, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf, speciesGivesSkill,
+  ARMOR_OPTIONS, BACKGROUNDS, RARE_LANGUAGES, SPECIES_INFO, STANDARD_LANGUAGES, WEAPON_OPTIONS, backgroundOf,
 } from "../../data/origins";
-import { withSpeciesSkill } from "../../lib/character";
 import { FEATS, FEAT_CATEGORIES, featChoices, speciesFeatOptions, speciesGivesFeat } from "../../data/feats";
-import { SKILLS, type Character, type SkillName } from "../../types/character";
+import type { Character } from "../../types/character";
 
 const toggle = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
@@ -91,25 +90,9 @@ function SpeciesFeatPicker({ d, set }: { d: Character; set: (patch: Partial<Char
   );
 }
 
-/** Hábil (humano) o Sentidos agudos (elfo): competencia en una habilidad a elección, de las que aún no tiene. */
-function SpeciesSkillPicker({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
-  const id = useId();
-  const has = (n: SkillName) => d.skills.some((s) => s.name === n && s.proficient);
-  const { trait, options: all } = SPECIES_SKILL[d.species];
-  const options = all.filter((n) => n === d.speciesSkill || !has(n));
-  return (
-    <div className="field-wrap">
-      <label className="label" htmlFor={id}>{trait} · habilidad</label>
-      <Select id={id} value={d.speciesSkill ?? ""} onChange={(v) => set(withSpeciesSkill(d, v as SkillName | ""))} placeholder="Elige una habilidad…"
-        groups={[{ options: options.map((n) => ({ value: n, label: `${n} (${SKILLS[n]})` })) }]} />
-      <span className="hint">Solo las que aún no tienes. Queda marcada en Habilidades.</span>
-    </div>
-  );
-}
-
 /**
  * Sección «Origen» del editor (propuesta aprobada, artboard «Editor › Origen»).
- * Elegir un trasfondo marca sus dos habilidades y añade su herramienta y su dote de origen (y quita las del anterior);
+ * Elegir un trasfondo añade su herramienta y su dote de origen (y quita las del anterior); sus habilidades se ven en Habilidades;
  * los aumentos de atributo se suman a mano en Atributos, como en la hoja de papel.
  */
 export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Character>) => void }) {
@@ -121,20 +104,15 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
     const next = name === d.background ? undefined : backgroundOf(name);
     let feats = d.feats.filter((f) => f !== prev?.feat);
     let tools = d.proficiencies.tools.filter((t) => t !== prev?.tool);
-    let skills = d.skills;
     if (next) {
       if (!feats.includes(next.feat)) feats = [next.feat, ...feats];
       if (!tools.includes(next.tool)) tools = [...tools, next.tool];
-      skills = [...skills.filter((s) => !next.skills.includes(s.name)), ...next.skills.map((name) => skills.find((s) => s.name === name) ?? { name, proficient: true })];
     }
-    // Si el nuevo trasfondo da la misma dote que se eligió con Versátil (y no se repite), o la misma habilidad que con
-    // Hábil, hay que elegir otra (la competencia se queda: ahora la da el trasfondo).
+    // Si el nuevo trasfondo da la misma dote que se eligió con Versátil (y no se repite), hay que elegir otra. Las
+    // habilidades las ajusta el editor (lib/skillSources.ts): se quitan las del anterior y lo elegido que ahora da el
+    // trasfondo queda por elegir de nuevo.
     const clash = !!next && d.speciesFeat === next.feat && !speciesFeatOptions({ feats }).includes(next.feat);
-    const skillClash = !!next && !!d.speciesSkill && next.skills.includes(d.speciesSkill);
-    set({
-      background: next?.name ?? "", feats, skills, proficiencies: { ...d.proficiencies, tools },
-      ...(clash ? { speciesFeat: "" } : {}), ...(skillClash ? { speciesSkill: "" } : {}),
-    });
+    set({ background: next?.name ?? "", feats, proficiencies: { ...d.proficiencies, tools }, ...(clash ? { speciesFeat: "" } : {}) });
   };
   const setProf = (k: keyof Character["proficiencies"], v: string[]) => set({ proficiencies: { ...d.proficiencies, [k]: v } });
 
@@ -149,7 +127,7 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
           ))}
         </div>
         {bg
-          ? <span className="hint">{bg.name}: reparte +2/+1 o +1/+1/+1 entre {bg.abilities.join(", ")} en Atributos. Marca {bg.skills.join(" y ")}, {bg.tool} y la dote {bg.feat}. Tócalo de nuevo para quitarlo.</span>
+          ? <span className="hint">{bg.name}: reparte +2/+1 o +1/+1/+1 entre {bg.abilities.join(", ")} en Atributos. Da {bg.skills.join(" y ")}, {bg.tool} y la dote {bg.feat}. Tócalo de nuevo para quitarlo.</span>
           : <span className="hint">Sin trasfondo{d.background ? ` (${d.background}, de otro libro)` : ""}.</span>}
       </div>
       {species && (
@@ -159,7 +137,6 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
         </div>
       )}
       {speciesGivesFeat(d.species) && <SpeciesFeatPicker d={d} set={set} />}
-      {speciesGivesSkill(d.species) && <SpeciesSkillPicker d={d} set={set} />}
       <FeatPicker value={d.feats} onChange={(feats) => set({ feats })} />
       <TagPicker label="Idiomas" options={[...STANDARD_LANGUAGES, ...RARE_LANGUAGES]} value={d.languages} onChange={(languages) => set({ languages })} placeholder="Otro idioma" />
       <TagPicker label="Armaduras" options={ARMOR_OPTIONS} value={d.proficiencies.armor} onChange={(v) => setProf("armor", v)} />
