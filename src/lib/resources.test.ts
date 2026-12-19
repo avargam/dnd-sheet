@@ -39,4 +39,16 @@ describe("recursos por nivel", () => {
     expect(up.resources.slot4).toEqual({ current: 1, max: 1 });
     expect(up.resources.dadosGolpe).toEqual({ current: 5, max: 7 });
   });
+
+  it("usos de rasgos de subclase, especie y dote", () => {
+    const bm = maxes({ ...sample("guerrero", 7), subclass: "Maestro de Batalla" });
+    expect(bm["uso:superioridad"]).toBe(5);
+    expect(bm["uso:conoceEnemigo"]).toBe(1);
+    expect(maxes({ ...sample("guerrero", 3), subclass: "Campeón" })["uso:superioridad"]).toBeUndefined();
+    expect(maxes({ ...sample("picaro", 9), subclass: "Alma Afilada" })["uso:psionica"]).toBe(8);
+    const orco = maxes({ ...sample("mago", 5), species: "Orco" });
+    expect(orco["uso:adrenalina"]).toBe(3);
+    expect(orco["uso:aguante"]).toBe(1);
+    expect(maxes({ ...sample("mago", 5), feats: ["Afortunado"] })["uso:suerte"]).toBe(3);
+  });
 });

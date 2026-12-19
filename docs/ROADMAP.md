@@ -29,7 +29,9 @@
 - [x] Datos de hechizos 2024 (SRD 5.2) con componentes V/S/M.
 - [x] Escena 3D de área de efecto con three.js usando `lib/aoe.ts` (cono, esfera, cubo, cilindro, línea, emanación, muro recto o en anillo, y cuadrado o círculo planos en el suelo).
 - [x] Usar un hechizo = gastar espacio y marcar la acción. Sin tirar dados, sin datos de rivales.
-- [x] Pestaña "Enfoque" para el monje en lugar de Conjuros.
+- [x] Pestaña "Enfoque" para el monje en lugar de Conjuros (ahora integrada en Acciones).
+- [x] Pestaña Acciones: acción, acción adicional, reacción y sin acción de la clase, la subclase, la especie, las dotes, las armas y los objetos, con los conjuros debajo.
+- [ ] Guardar las invocaciones del brujo, las metamagias y las maniobras elegidas para mostrar solo esas en Acciones.
 - [x] Guardar la subclase como dato propio (antes se deducía del subtítulo).
 - [x] Preparar conjuros con el tope 2024 por clase y nivel, siempre preparados que no cuentan y aviso de cuándo cambiar la lista.
 - [x] Conjuros de subclase siempre preparados de forma automática (las 4 subclases de cada clase del Manual 2024; el Círculo de la Tierra elige su tierra) y los de la clase (Druídico, Montura fiel, Palabras de creación). Los que no están en el SRD se avisan para crearlos como conjuro propio.

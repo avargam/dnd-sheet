@@ -5,8 +5,7 @@ import { Parchment } from "./components/Parchment";
 import { CLASSES } from "./data/classes";
 import { StoreProvider, useStore } from "./state/store";
 import { SheetScreen } from "./screens/SheetScreen";
-import { SpellsScreen } from "./screens/spells/SpellsScreen";
-import { MonkTab } from "./screens/spells/FocusScreen";
+import { ActionsScreen } from "./screens/actions/ActionsScreen";
 import { ItemsScreen } from "./screens/ItemsScreen";
 import { RulesScreen } from "./screens/RulesScreen";
 import { DiceScreen } from "./screens/DiceScreen";
@@ -62,12 +61,12 @@ function Shell() {
       <StorageWarning />
       <Parchment key={tab} flourish={CLASSES[active.classId].flourish}>
         {tab === "hoja" && <SheetScreen onCharacters={() => setPicker(true)} />}
-        {tab === "conjuros" && (active.classId === "monje" ? <MonkTab /> : <SpellsScreen />)}
+        {tab === "acciones" && <ActionsScreen />}
         {tab === "objetos" && <ItemsScreen />}
         {tab === "reglas" && <RulesScreen />}
         {tab === "dados" && <DiceScreen />}
       </Parchment>
-      <Nav tab={tab} onChange={setTab} focus={active.classId === "monje"} />
+      <Nav tab={tab} onChange={setTab} />
       {picker && (
         <CharactersSheet
           onClose={() => setPicker(false)}

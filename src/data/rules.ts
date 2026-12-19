@@ -45,10 +45,11 @@ const dcStat = (c: Character): RuleStat => ({
 });
 const best = (c: Character, ...skills: Parameters<typeof skillBonus>[1][]) => Math.max(...skills.map((s) => skillBonus(c, s)));
 
-/** Ataques por acción de Atacar (Ataque adicional 2024: guerrero 2/3/4 a nv. 5/11/20; bárbaro, explorador, monje y paladín 2 a nv. 5). */
+/** Ataques por acción de Atacar (Ataque adicional 2024: guerrero 2/3/4 a nv. 5/11/20; bárbaro, explorador, monje y paladín 2 a nv. 5; Colegio del Valor 2 a nv. 6). */
 export function attacksPerAction(c: Character) {
   if (c.classId === "guerrero") return c.level >= 20 ? 4 : c.level >= 11 ? 3 : c.level >= 5 ? 2 : 1;
   if (["barbaro", "explorador", "monje", "paladin"].includes(c.classId)) return c.level >= 5 ? 2 : 1;
+  if (c.classId === "bardo" && c.subclass === "Colegio del Valor" && c.level >= 6) return 2;
   return 1;
 }
 const weaponAttack = (c: Character, a: "STR" | "DEX") => mod(c, a) + proficiencyBonus(c.level);

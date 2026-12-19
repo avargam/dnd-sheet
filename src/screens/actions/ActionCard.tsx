@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { RichText } from "../../components/RichText";
+import { KIND_LABEL, TURN_NAME, type CombatAction } from "../../data/actions";
+import { applyUse, canUse, costsOf } from "../../lib/actions";
+import { useStore } from "../../state/store";
+
+/** Letra del círculo de la cabecera: Acción, Adicional, Reacción o sin acción. */
+const BADGE: Record<CombatAction["kind"], string> = { action: "A", bonus: "AA", reaction: "R", other: "★" };
+
+/**
+ * Una tarjeta de la baraja de acciones: de dónde sale, cuándo se usa, sus números y un botón por cada forma de
+ * usarla. Usarla marca la parte del turno y gasta su recurso (la app no tira dados).
+ */
+export function ActionCard({ action: a, active, position }: { action: CombatAction; active: boolean; position: string }) {
+  const { active: c, update } = useStore();
+  const [expanded, setExpanded] = useState(false);
+  const first = a.text.split(/\n{2,}/)[0];
+  const long = first !== a.text || a.text.length > 180;
+
+  /** Por qué no se puede usar: la parte del turno ya gastada o el recurso agotado. */
+  const blocked = (u: CombatAction["uses"][number]) =>
+    u.turn && c.turn[u.turn] ? `Ya usaste tu ${TURN_NAME[u.turn]}` : costsOf(u).some((x) => (c.resources[x.key]?.current ?? 0) < x.n) ? "No te quedan usos" : u.item ? "No te queda" : undefined;
+
+  return (
+    <article className={`spell-card action-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${a.name}, ${position}`}>
+      <header className="spell-head">
+        <div style={{ minWidth: 0 }}>
+          <h2 className="spell-name">{a.name}</h2>
+          <div className="spell-sub">{a.source} · {KIND_LABEL[a.kind]}</div>
+        </div>
+        <span className="spell-level num" aria-hidden>{BADGE[a.kind]}</span>
+      </header>
+      {a.tags.length > 0 && (
+        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+          {a.tags.map((t) => <span key={t} className="chip">{t}</span>)}
+        </div>
+      )}
+      {a.stats.length > 0 && (
+        <div className="spell-stats">
+          {a.stats.map(([k, v, accent]) => (
+            <div key={k}><span className="label">{k}</span><b className={accent ? "accent" : undefined}>{v}</b></div>
+          ))}
+        </div>
+      )}
+      <div className={`spell-text ${expanded || !long ? "open" : ""}`}>
+        <RichText text={expanded ? a.text : first} />
+        {long && (
+          <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
+            {expanded ? "Ocultar texto ▴" : "Leer texto completo ▾"}
+          </button>
+        )}
+      </div>
+      {a.uses.map((u, i) => {
+        const why = !canUse(c, u) ? blocked(u) : undefined;
+        return (
+          <button key={u.label} className={`btn ${i === a.uses.length - 1 ? "primary" : ""}`} disabled={!!why} onClick={() => update((x) => applyUse(x, u))}>
+            {why ? `${u.label.split(" · ")[0]} · ${why.toLowerCase()}` : u.label}
+          </button>
+        );
+      })}
+    </article>
+  );
+}

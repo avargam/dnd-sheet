@@ -22,6 +22,16 @@ describe("descansos", () => {
     expect(shortRest(withRes(get("bardo"), { inspiracion: 0 })).resources.inspiracion.current).toBe(4);
   });
 
+  it("usos de rasgos: el corto devuelve un dado psiónico y llena Impulso de adrenalina; Arma de aliento espera al largo", () => {
+    const psi = migrateCharacter({ ...SAMPLE_CHARACTERS.find((c) => c.id === "guerrero")!, subclass: "Guerrero Psiónico" });
+    expect(shortRest(withRes(psi, { "uso:psionica": 0 })).resources["uso:psionica"].current).toBe(1);
+    const orco = migrateCharacter({ ...SAMPLE_CHARACTERS.find((c) => c.id === "mago")!, species: "Orco" });
+    expect(shortRest(withRes(orco, { "uso:adrenalina": 0 })).resources["uso:adrenalina"].current).toBe(3);
+    const draco = withRes(migrateCharacter({ ...SAMPLE_CHARACTERS.find((c) => c.id === "mago")!, species: "Dracónido" }), { "uso:aliento": 0 });
+    expect(shortRest(draco).resources["uso:aliento"].current).toBe(0);
+    expect(longRest(draco).resources["uso:aliento"].current).toBe(3);
+  });
+
   it("largo: todo al máximo, HP llenos, sin HP temporales ni salvaciones contra muerte", () => {
     const c = withRes({ ...get("mago"), hp: { current: 0, max: 31, temp: 5 }, deathSaves: { successes: 1, failures: 2 }, turn: { action: true, bonus: true, reaction: true } }, { slot1: 0, dadosGolpe: 1 });
     const r = longRest(c);

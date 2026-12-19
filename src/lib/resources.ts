@@ -2,6 +2,7 @@ import type { AbilityKey, Character, ClassId } from "../types/character";
 import { abilityMod } from "./calc";
 import { freeUses } from "./grants";
 import { SPELLS_BY_ID } from "../data/spells";
+import { FEATURE_USES, FEATURE_USE_LABELS } from "../data/featureUses";
 
 /**
  * Recursos de clase por nivel (D&D 2024).
@@ -110,6 +111,8 @@ export function resourceRules(c: Character): Record<string, Rule> {
   spellSlots(c).forEach((n, i) => { rules[`slot${i + 1}`] = { max: () => n, recovery: fixed("long") }; });
   // Conjuros de la especie y las dotes que se lanzan sin espacio, una vez (o tantas como el PB) por descanso largo.
   for (const [id, n] of Object.entries(freeUses(c))) rules[`libre:${id}`] = { max: () => n, recovery: fixed("long") };
+  // Usos de rasgos de subclase, especie y dote (dados de superioridad, «tu WIS por descanso largo»…).
+  for (const u of FEATURE_USES) if (u.has(c)) rules[u.key] = { max: u.max, recovery: fixed(u.recovery) };
   // Dados de golpe: tantos como el nivel; el descanso largo los devuelve todos (2024).
   rules.dadosGolpe = { max: (c2) => c2.level, recovery: fixed("long") };
   return rules;
@@ -138,4 +141,4 @@ const LABELS: Record<string, string> = {
 export const resourceLabel = (key: string) =>
   key.startsWith("slot") ? `Slots de nivel ${key.slice(4)}`
     : key.startsWith("libre:") ? `${SPELLS_BY_ID[key.slice(6)]?.name ?? key.slice(6)} sin espacio`
-      : LABELS[key] ?? key;
+      : LABELS[key] ?? FEATURE_USE_LABELS[key] ?? key;

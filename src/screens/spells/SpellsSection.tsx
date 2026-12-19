@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
 import { fmt, spellAttack, spellSaveDC } from "../../lib/calc";
@@ -12,11 +12,13 @@ import { SpellCard } from "./SpellCard";
 type Filter = "preparados" | "todos" | number;
 
 /**
- * Conjuros — baraja de tarjetas (aprobada). Refs: docs/design-refs/screens/ConjurosBaraja.dc.html, BarajaMagaTexto.dc.html
+ * Conjuros — baraja de tarjetas (aprobada), debajo de las acciones en la pestaña Acciones.
+ * Refs: docs/design-refs/screens/ConjurosBaraja.dc.html, BarajaMagaTexto.dc.html
  * Arriba, DC/ataque y slots; filtros por nivel; tarjetas que se deslizan en horizontal.
  * Lanzar solo gasta el slot y marca la parte del turno: la app no tira dados ni usa datos de rivales.
+ * Sin conjuros (ni de la clase ni del origen) no se muestra.
  */
-export function SpellsScreen({ tabs }: { tabs?: ReactNode } = {}) {
+export function SpellsSection() {
   const { active: c, update } = useStore();
   // Sin lanzamiento de clase, la pestaña sigue sirviendo para los conjuros de la especie o de una dote.
   const ability = castingAbility(c);
@@ -31,31 +33,22 @@ export function SpellsScreen({ tabs }: { tabs?: ReactNode } = {}) {
   const levels = [...new Set(all.map((s) => s.level))];
   const list = all.filter((s) => (filter === "todos" ? true : filter === "preparados" ? isPrepared(c, s) : s.level === filter));
 
-  if (!ability) {
-    return (
-      <div className="screen">
-        <header className="screen-header"><h1>Conjuros</h1></header>
-        {tabs}
-        <Tile><p className="hint" style={{ margin: 0 }}>Tu clase no lanza conjuros. Si tu especie o una dote te dan alguno, aparecerá aquí.</p></Tile>
-      </div>
-    );
-  }
+  if (!ability) return null;
 
   const slots = Object.entries(c.resources).filter(([k]) => k.startsWith("slot") || k === "pacto");
   const concentrating = c.concentration ? lookupSpell(c, c.concentration) : undefined;
   const max = preparedMax(c);
 
   return (
-    <div className="screen">
-      <header className="screen-header">
-        <h1>Conjuros</h1>
+    <section className="actions-section" aria-labelledby="conjuros-title">
+      <header className="section-header">
+        <h2 id="conjuros-title">Conjuros</h2>
         {max > 0 && (
           <button className="btn prep-open" onClick={() => setPreparing(true)} aria-label={`Preparar conjuros: ${preparedCount(c)} de ${max}`}>
             Preparar <span className="digits">{preparedCount(c)}/{max}</span>
           </button>
         )}
       </header>
-      {tabs}
 
       <Tile className="spell-summary">
         <div className="row between">
@@ -101,6 +94,6 @@ export function SpellsScreen({ tabs }: { tabs?: ReactNode } = {}) {
           renderCard={(s, active, position) => <SpellCard spell={s} en={en?.[s.id]} active={active} position={position} />} />
       )}
       {preparing && <PrepareSheet onClose={() => setPreparing(false)} />}
-    </div>
+    </section>
   );
 }
