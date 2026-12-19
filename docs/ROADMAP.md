@@ -28,7 +28,7 @@
 - [x] Baraja de tarjetas con filtros (nivel, preparados).
 - [x] Datos de hechizos 2024 (SRD 5.2) con componentes V/S/M.
 - [x] Escena 3D de área de efecto con three.js usando `lib/aoe.ts` (cono, esfera, cubo, cilindro, línea, emanación, muro recto o en anillo, y cuadrado o círculo planos en el suelo).
-- [x] Usar un hechizo = gastar espacio y marcar la acción. Sin tirar dados, sin datos de rivales.
+- [x] Usar un hechizo = gastar *slot* y marcar la acción. Sin tirar dados, sin datos de rivales.
 - [x] Pestaña "Enfoque" para el monje en lugar de Conjuros (ahora integrada en Acciones).
 - [x] Pestaña Acciones: acción, acción adicional, reacción y sin acción de la clase, la subclase, la especie, las dotes, las armas y los objetos, con los conjuros debajo.
 - [ ] Guardar las invocaciones del brujo, las metamagias y las maniobras elegidas para mostrar solo esas en Acciones.

@@ -46,13 +46,13 @@ describe("subir de nivel: decisiones", () => {
     expect(up.resources.slot3.max).toBe(2);
   });
 
-  it("los cambios automáticos incluyen bono de competencia, DC, espacios nuevos y la escala de trucos", () => {
+  it("los cambios automáticos incluyen bono de competencia, DC, slots nuevos y la escala de trucos", () => {
     const mago = char("mago", { level: 4 });
     const changes = autoChanges(mago, { ...startLevelUp(mago), hp: { mode: "avg" } });
     const by = (label: string) => changes.find((c) => c.label === label);
     expect(by("Bono de competencia")).toMatchObject({ from: "+2", to: "+3" });
     expect(by("DC de conjuros")).toMatchObject({ from: "14", to: "15" });
-    expect(by("Slots de nivel 3")).toMatchObject({ from: "0", to: "2" });
+    expect(by("*Slots* de nivel 3")).toMatchObject({ from: "0", to: "2" });
     expect(by("Conjuros preparados")).toMatchObject({ from: "7", to: "9" });
     expect(by("Dados de golpe")).toMatchObject({ from: "4", to: "5" });
     expect(by("Trucos de clase")).toBeUndefined();

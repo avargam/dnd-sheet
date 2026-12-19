@@ -1,6 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
-import { RichText } from "../../components/RichText";
+import { Inline, RichText } from "../../components/RichText";
 import { CLASS_OPTIONS, SUBCLASSES } from "../../data/origins";
 import { FEAT_CATEGORIES } from "../../data/feats";
 import { fmt } from "../../lib/calc";
@@ -61,7 +61,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
       {changes.map((c, i) => (
         <div key={`${c.label}-${i}`} className={`levelup-change ${c.feature ? "feature" : ""}`}>
           <div className="row between" style={{ alignItems: "baseline" }}>
-            <b>{c.label}</b>
+            <b><Inline text={c.label} /></b>
             <span className="num levelup-value">{c.from ? `${c.from} → ${c.to}` : c.to}</span>
           </div>
           {c.note && <span className="hint">{c.note}</span>}

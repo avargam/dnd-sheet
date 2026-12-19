@@ -1,4 +1,5 @@
 import { txt, type PanelSpec } from "../data/classes";
+import { Inline } from "../components/RichText";
 import { fmt, spellAttack, spellSaveDC } from "../lib/calc";
 import { spellAbility } from "../lib/spells";
 import type { Character } from "../types/character";
@@ -19,7 +20,7 @@ export function ClassPanel({ spec, c }: { spec: PanelSpec; c: Character }) {
     const r = c.resources[spec.resource];
     return (
       <Tile>
-        <div className="row between"><Label>{txt(spec.title, c)}</Label>{r && <span className="label">{r.current} / {r.max}</span>}</div>
+        <div className="row between"><Label><Inline text={txt(spec.title, c)} /></Label>{r && <span className="label">{r.current} / {r.max}</span>}</div>
         {r && r.max <= 6 && <Pips current={r.current} max={r.max} onToggle={(i) => toggle(spec.resource, i)} />}
         {r && r.max > 6 && <div style={{ height: 10, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * r.current) / r.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>}
         {spec.action && <button className="btn primary" onClick={() => r && r.current > 0 && setRes(spec.resource, r.current - 1)}>{spec.action}</button>}
@@ -33,7 +34,7 @@ export function ClassPanel({ spec, c }: { spec: PanelSpec; c: Character }) {
     return (
       <Tile>
         <div className="row between">
-          <Label>Slots</Label>
+          <Label><i>Slots</i></Label>
           {ability && <span className="label" style={{ color: "var(--lapis-text)" }}>DC {spellSaveDC(c, ability)} · ATK {fmt(spellAttack(c, ability))}</span>}
         </div>
         <div className="row slots-row" style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", rowGap: 6 }}>

@@ -65,7 +65,7 @@ export const CLASSES: Record<ClassId, ClassDef> = {
     primary: { kind: "resource", title: "Puntos de hechicería", resource: "hechiceria", action: "Metamagia" },
     secondary: { kind: "slots" } },
   brujo: { id: "brujo", name: "Brujo", highlight: "CHA", caster: "pact", flourish: "brujo",
-    primary: { kind: "resource", title: (c) => `Magia de pacto · slots de nivel ${pactMagic(c).level}`, resource: "pacto", note: (c) => `DC ${spellSaveDC(c, "CHA")} · ATK ${fmt(spellAttack(c, "CHA"))} · se recuperan con descanso corto` },
+    primary: { kind: "resource", title: (c) => `Magia de pacto · *slots* de nivel ${pactMagic(c).level}`, resource: "pacto", note: (c) => `DC ${spellSaveDC(c, "CHA")} · ATK ${fmt(spellAttack(c, "CHA"))} · se recuperan con descanso corto` },
     secondary: { kind: "features", title: "Invocaciones", items: [
       { name: "Explosión agonizante", text: (c) => `${fmt(abilityMod(c.abilities.CHA))} al daño (mod. CHA)` }, { name: "Armadura de sombras", text: "Armadura de mago a voluntad" } ] } },
   mago: { id: "mago", name: "Mago", highlight: "INT", caster: "full", flourish: "mago",

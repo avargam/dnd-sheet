@@ -2,8 +2,9 @@ import { Fragment, type ReactNode } from "react";
 
 /** **negrita** y *cursiva* dentro de una línea. */
 function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <b key={i}>{part.slice(2, -2)}</b>
+  // La negrita puede llevar cursiva dentro: «***Slot* a puntos:**».
+  return text.split(/(\*\*(?:[^*]|\*[^*]+\*)+\*\*|\*[^*]+\*)/).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <b key={i}>{inline(part.slice(2, -2))}</b>
       : part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <i key={i}>{part.slice(1, -1)}</i>
         : <Fragment key={i}>{part}</Fragment>);
 }
@@ -12,7 +13,7 @@ function inline(text: string): ReactNode[] {
 export const Inline = ({ text }: { text: string }) => <>{inline(text)}</>;
 
 /** La misma línea sin marcas, para aria-label y title. */
-export const plain = (text: string) => text.replace(/\*\*([^*]+)\*\*|\*([^*]+)\*/g, "$1$2");
+export const plain = (text: string) => text.replace(/\*+/g, "");
 
 const cells = (row: string) => row.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 const isRow = (l: string) => l.trim().startsWith("|");

@@ -27,7 +27,7 @@ describe("conjuros del Manual 2024 fuera del SRD", () => {
     expect(PHB_SPELLS_EN["invocar-constructo"].text).toContain("**Berserk Lashing (Clay Only).**");
   });
 
-  it("los dados se pueden tirar con cualquier espacio", () => {
+  it("los dados se pueden tirar con cualquier slot", () => {
     const c = SAMPLE_CHARACTERS[0];
     for (const s of PHB_SPELLS) {
       expect(() => damageText(c, s, Math.max(s.level, 1) + 1), s.id).not.toThrow();

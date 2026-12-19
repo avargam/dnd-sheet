@@ -84,7 +84,7 @@ export interface SpeciesOption {
   text: string;
   /** Velocidad si la cambia (elfo silvano: 35). */
   speed?: number;
-  /** Conjuros que da (trucos a nivel 1; los de nivel 3 y 5 siempre preparados, una vez por descanso largo sin espacio). */
+  /** Conjuros que da (trucos a nivel 1; los de nivel 3 y 5 siempre preparados, una vez por descanso largo sin slot). */
   spells?: GrantedSpell[];
   /** Usos gratis de los conjuros de nivel 1+: «pb» (gnomo del bosque) o uno por descanso largo. */
   freeUses?: "pb";
@@ -124,7 +124,7 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
       ["Oro", "fuego"], ["Verde", "veneno"], ["Rojo", "fuego"], ["Plata", "frío"], ["Blanco", "frío"],
     ].map(([name, dmg]) => ({ name, text: `Dragón ${name.toLowerCase()}: tu aliento hace daño de ${dmg} y tienes resistencia al ${dmg}.` })) } },
   Elfo: { size: "Mediano", speed: 30, traits: [
-    DV(60), { name: "Linaje élfico", text: "Un truco y conjuros a nivel 3 y 5, siempre preparados, que lanzas gratis una vez por descanso largo (o con tus espacios). Usan INT, WIS o CHA, a elección." },
+    DV(60), { name: "Linaje élfico", text: "Un truco y conjuros a nivel 3 y 5, siempre preparados, que lanzas gratis una vez por descanso largo (o con tus *slots*). Usan INT, WIS o CHA, a elección." },
     { name: "Ascendencia feérica", text: "Ventaja en salvaciones para evitar o terminar el estado encantado." },
     { name: "Sentidos agudos", text: "Competencia en Perspicacia, Percepción o Supervivencia." },
     { name: "Trance", text: "Completas un descanso largo en 4 horas de meditación, consciente." } ],
@@ -144,7 +144,7 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
     DV(60), { name: "Astucia gnoma", text: "Ventaja en salvaciones de INT, WIS y CHA." },
     { name: "Linaje gnomo", text: "Sus conjuros usan INT, WIS o CHA, a elección." } ],
     options: { label: "Linaje gnomo", ability: true, choices: [
-      { name: "Gnomo del bosque", text: "Truco *Ilusión menor*. Siempre tienes preparado *Hablar con los animales* y lo lanzas sin espacio tantas veces como tu PB por descanso largo.",
+      { name: "Gnomo del bosque", text: "Truco *Ilusión menor*. Siempre tienes preparado *Hablar con los animales* y lo lanzas sin *slot* tantas veces como tu PB por descanso largo.",
         spells: [{ id: "ilusion-menor", level: 1 }, { id: "hablar-con-los-animales", level: 1 }], freeUses: "pb" },
       { name: "Gnomo de las rocas", text: "Trucos *Reparar* y *Prestidigitación*. Lanzando *Prestidigitación* durante 10 minutos creas un mecanismo Diminuto (AC 5, 1 HP: un juguete, un encendedor, una caja de música…) que reproduce uno de sus efectos cuando alguien lo activa al tocarlo como acción adicional. Puedes tener tres a la vez; cada uno se deshace a las 8 horas o cuando lo desmontas (acción de Utilizar).",
         spells: [{ id: "reparar", level: 1 }, { id: "prestidigitacion", level: 1 }] },
@@ -174,7 +174,7 @@ export const SPECIES_INFO: Record<string, SpeciesInfo> = {
     { name: "Impulso de adrenalina", text: "Correr como acción adicional y ganas HP temporales iguales a tu PB. Usos: tu PB por descanso corto o largo." },
     DV(120), { name: "Aguante incansable", text: "Al caer a 0 HP sin morir, quedas a 1 HP. Una vez por descanso largo." } ] },
   Tiefling: { size: "Mediano o Pequeño", speed: 30, traits: [
-    DV(60), { name: "Legado infernal", text: "Una resistencia, un truco y conjuros a nivel 3 y 5, siempre preparados, que lanzas gratis una vez por descanso largo (o con tus espacios). Usan INT, WIS o CHA, a elección." },
+    DV(60), { name: "Legado infernal", text: "Una resistencia, un truco y conjuros a nivel 3 y 5, siempre preparados, que lanzas gratis una vez por descanso largo (o con tus *slots*). Usan INT, WIS o CHA, a elección." },
     { name: "Presencia sobrenatural", text: "Conoces el truco *Taumaturgia*, con la misma característica que tu legado." } ],
     spells: [{ id: "taumaturgia", level: 1 }],
     options: { label: "Legado infernal", ability: true, choices: [

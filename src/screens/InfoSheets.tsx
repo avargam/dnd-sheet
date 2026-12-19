@@ -59,7 +59,7 @@ export function SpellBody({ spell: s, en }: { spell: Spell; en?: SpellEn }) {
       ) : (
         <>
           <RichText text={s.text} className="rule-summary" />
-          {s.higher && <p className="rule-summary"><b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b> {s.higher}</p>}
+          {s.higher && <RichText text={s.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b>} />}
         </>
       )}
     </>

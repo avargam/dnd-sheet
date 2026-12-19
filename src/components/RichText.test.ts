@@ -21,6 +21,10 @@ describe("RichText", () => {
     expect(html("| a | b | c |\n| 1 | 2 |")).toContain("<td colSpan=\"2\">2</td>");
   });
 
+  it("admite cursiva dentro de la negrita", () => {
+    expect(html("- ***Slot* a puntos:** gastas un *slot*.")).toContain("<li><b><i>Slot</i> a puntos:</b> gastas un <i>slot</i>.</li>");
+  });
+
   it("quita las marcas para las etiquetas accesibles", () => {
     expect(plain("Gasta un *slot* de **nivel 1**")).toBe("Gasta un slot de nivel 1");
   });

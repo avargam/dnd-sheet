@@ -33,7 +33,7 @@ describe("conjuros", () => {
     expect(damageText(mago, spell("desintegrar"), 6)).toBe("10d6+40 fuerza");
   });
 
-  it("escala el daño con el espacio", () => {
+  it("escala el daño con el slot", () => {
     const mago = char("mago");
     expect(damageText(mago, spell("bola-fuego"), 3)).toBe("8d6 fuego");
     expect(damageText(mago, spell("bola-fuego"), 4)).toBe("9d6 fuego");
@@ -77,7 +77,7 @@ describe("conjuros", () => {
     expect(castOptions(char("brujo"), spell("maleficio")).map((o) => o.key)).toEqual(["pacto"]);
   });
 
-  it("lanzar gasta el espacio, marca el turno y fija la concentración", () => {
+  it("lanzar gasta el slot, marca el turno y fija la concentración", () => {
     const mago = char("mago");
     const before = mago.resources.slot3.current;
     const after = castSpell(mago, spell("bola-fuego"), "slot3");
@@ -88,7 +88,7 @@ describe("conjuros", () => {
     expect(castSpell(mago, spell("escudo"), "slot1").turn.reaction).toBe(true);
   });
 
-  it("sin espacios no se lanza; los trucos no gastan nada", () => {
+  it("sin slots no se lanza; los trucos no gastan nada", () => {
     const mago = char("mago");
     const empty = { ...mago, resources: { ...mago.resources, slot3: { ...mago.resources.slot3, current: 0 } } };
     expect(castSpell(empty, spell("bola-fuego"), "slot3")).toBe(empty);
@@ -106,13 +106,13 @@ describe("conjuros", () => {
 });
 
 describe("rituales y preparación", () => {
-  it("como ritual no gasta espacio ni turno", () => {
+  it("como ritual no gasta slot ni turno", () => {
     const mago = char("mago");
     const r = castSpell(mago, spell("detectar-magia"), undefined, { ritual: true });
     expect(r.resources).toBe(mago.resources);
     expect(r.turn).toBe(mago.turn);
     expect(r.concentration).toBe("detectar-magia");
-    expect(castSpell(mago, spell("bola-fuego"), undefined, { ritual: true })).toBe(mago); // no es ritual: sin espacio no se lanza
+    expect(castSpell(mago, spell("bola-fuego"), undefined, { ritual: true })).toBe(mago); // no es ritual: sin slot no se lanza
   });
 
   it("preparar y quitar", () => {

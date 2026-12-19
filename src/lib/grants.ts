@@ -33,7 +33,7 @@ export interface SpellGrant {
   /** Conjuros fijos que ya tiene por su nivel. */
   fixed: string[];
   picks: SpellPick[];
-  /** Usos sin espacio de los de nivel 1+: uno por descanso largo, o tantos como el PB. */
+  /** Usos sin slot de los de nivel 1+: uno por descanso largo, o tantos como el PB. */
   free?: "one" | "pb";
   /** Característica fija (las subclases la dicen: WIS para el monje, INT para el guerrero psiónico). */
   ability?: AbilityKey;
@@ -136,7 +136,7 @@ export const pickOptions = (p: SpellPick): Spell[] =>
     && (!p.ritual || s.ritual),
   ).sort((a, b) => a.name.localeCompare(b.name));
 
-/** Usos gratis (sin espacio) de los conjuros de nivel 1+ que dan la especie y las dotes: id → máximo por descanso largo. */
+/** Usos gratis (sin slot) de los conjuros de nivel 1+ que dan la especie y las dotes: id → máximo por descanso largo. */
 export function freeUses(c: Character): Record<string, number> {
   const out: Record<string, number> = {};
   for (const g of grantedSpells(c)) {

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BottomSheet } from "../components/ui/BottomSheet";
 import { Glyph } from "../components/ui/Glyph";
+import { Inline, RichText, plain } from "../components/RichText";
 import { Tile } from "../components/ui/Primitives";
 import { CATEGORIES, RULES, type Rule, type RuleCategory } from "../data/rules";
 import { useStore } from "../state/store";
@@ -76,8 +77,8 @@ function RulesList() {
       )}
 
       {fullText && (
-        <BottomSheet title={fullText.title} onClose={() => setFullText(null)}>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55 }}>{fullText.text ?? fullText.summary}</p>
+        <BottomSheet title={plain(fullText.title)} onClose={() => setFullText(null)}>
+          <RichText text={fullText.text ?? fullText.summary} className="rule-summary rule-text" />
         </BottomSheet>
       )}
     </>
@@ -98,7 +99,7 @@ function WideRules({ list, openId, onPick }: { list: Rule[]; openId: string | nu
             <Tile key={r.id} className={`rule ${r.id === shown.id ? "picked-tile" : ""}`}>
               <button className="rule-head" aria-current={r.id === shown.id ? "true" : undefined} onClick={() => onPick(r.id)}>
                 <Glyph name={r.icon} active={r.id === shown.id} />
-                <span className="rule-title">{r.title}</span>
+                <span className="rule-title"><Inline text={r.title} /></span>
                 {badge && <span className="rule-badge">{badge}</span>}
               </button>
             </Tile>
@@ -108,10 +109,10 @@ function WideRules({ list, openId, onPick }: { list: Rule[]; openId: string | nu
       <Tile className="split-pane" aria-live="polite">
         <header className="screen-header pane-header">
           <Glyph name={shown.icon} active />
-          <h2>{shown.title}</h2>
+          <h2><Inline text={shown.title} /></h2>
         </header>
         <RuleBody rule={shown} />
-        {shown.text && <p className="rule-summary rule-text">{shown.text}</p>}
+        {shown.text && <RichText text={shown.text} className="rule-summary rule-text" />}
       </Tile>
     </div>
   );
@@ -126,7 +127,7 @@ function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Rule; open: bo
     <Tile className="rule">
       <button className="rule-head" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
         <Glyph name={r.icon} active={open} />
-        <span className="rule-title">{r.title}</span>
+        <span className="rule-title"><Inline text={r.title} /></span>
         {badge && <span className="rule-badge">{badge}</span>}
         <svg className="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
       </button>
@@ -153,7 +154,7 @@ function RuleBody({ rule: r, onFullText }: { rule: Rule; onFullText?: () => void
           ))}
         </div>
       )}
-      <p className="rule-summary">{r.summary}</p>
+      <RichText text={r.summary} className="rule-summary" />
       {(showFull || r.turn) && (
         <div style={{ display: "grid", gridTemplateColumns: showFull && r.turn ? "1fr 1fr" : "1fr", gap: 8 }}>
           {showFull && <button className="btn" onClick={onFullText}>Ver texto completo</button>}

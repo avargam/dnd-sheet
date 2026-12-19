@@ -52,14 +52,14 @@ export function SpellsSection() {
 
       <Tile className="spell-summary">
         <div className="row between">
-          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : classCaster ? "Slots" : `De tu origen · ${ability}`}</span>
+          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : classCaster ? <i>Slots</i> : `De tu origen · ${ability}`}</span>
           <span className="row" style={{ gap: 6 }}>
             <span className="chip num">DC {spellSaveDC(c, ability)}</span>
             <span className="chip num">ATK {fmt(spellAttack(c, ability))}</span>
           </span>
         </div>
         <div className="slot-row">
-          {slots.length === 0 && <span className="hint">{classCaster ? "Sin slots a este nivel." : c.resources.enfoque ? "Sin slots: los de nivel 1+ se lanzan con sus usos gratis o con enfoque." : "Sin slots: los de nivel 1+ se lanzan con sus usos gratis."}</span>}
+          {slots.length === 0 && <span className="hint">{classCaster ? <>Sin <i>slots</i> a este nivel.</> : c.resources.enfoque ? <>Sin <i>slots</i>: los de nivel 1+ se lanzan con sus usos gratis o con enfoque.</> : <>Sin <i>slots</i>: los de nivel 1+ se lanzan con sus usos gratis.</>}</span>}
           {slots.map(([k, r]) => (
             <span key={k} className="row" style={{ gap: 2 }} aria-label={`${k === "pacto" ? "Pacto" : ord(+k.slice(4))}: ${r.current} de ${r.max}`}>
               <span className="slot-lvl">{k === "pacto" ? "Pacto" : ord(+k.slice(4))}</span>

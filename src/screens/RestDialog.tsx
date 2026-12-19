@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Inline } from "../components/RichText";
 import { BottomSheet } from "../components/ui/BottomSheet";
 import { Stepper } from "../components/ui/Controls";
 import { Label, Tile } from "../components/ui/Primitives";
@@ -64,7 +65,7 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
         {changes.length === 0 && !inspiration && <span className="hint">Nada: ya está todo al máximo.</span>}
         {changes.map((ch) => (
           <div key={ch.key} className="row between" style={{ fontSize: 13 }}>
-            <span>{ch.label}</span>
+            <span><Inline text={ch.label} /></span>
             <span><span style={{ color: "var(--muted)" }}>{ch.from} → </span><b>{ch.to}</b><span style={{ color: "var(--muted)" }}> / {ch.max}</span></span>
           </div>
         ))}

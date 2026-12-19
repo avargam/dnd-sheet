@@ -42,7 +42,7 @@ export function SpellGrantsEditor({ d, set, embedded }: {
         <div key={g.source} className="spell-pick-group">
           <span className="label">
             {g.source}
-            {g.free && <span className="hint"> · los de nivel 1+, {g.free === "pb" ? "tantas veces como tu PB" : "una vez"} por descanso largo sin espacio</span>}
+            {g.free && <span className="hint"> · los de nivel 1+, {g.free === "pb" ? "tantas veces como tu PB" : "una vez"} por descanso largo sin <i>slot</i></span>}
           </span>
           {g.fixed.length > 0 && (
             <div className="spell-pick">
