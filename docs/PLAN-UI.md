@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fases 0 a 4 hechas**. En curso: fase 5.
+Estado: **fases 0 a 5 hechas**. Siguiente: fase 6.
 
 ## Objetivos
 
@@ -244,7 +244,7 @@ Criterio: a 360×740 se eligen los dados, el modificador y el modo y se lanza si
 - **Modos**: segmentado de 42 px; los deshabilitados llevan «con 2 d20» dentro.
 - **Opcionales** (vibración al asentarse y agitar para lanzar): no se hicieron. La vibración necesita `@capacitor/haptics`.
 
-## Fase 5 · Menos «hecho con IA» y pulido de los gráficos
+## Fase 5 · Menos «hecho con IA» y pulido de los gráficos ✅
 
 ### 5.1 Tipografía
 - **Texto**: Inter → una humanista con carácter que combine con el manuscrito. Candidata: **Alegreya Sans** (400, 500, 700). Probar también Source Sans 3 y Fira Sans si la legibilidad a 11–12 px no convence.
@@ -280,6 +280,16 @@ El punto medio separa casi todo (98 usos en 31 archivos) y es otro rasgo de text
 - Los comentarios de código no cuentan. Un test impide que vuelva a aparecer «·» en los textos de `src/`.
 
 Criterio: revisión a ojo con la lista de rasgos del diagnóstico; ninguno sigue presente en la hoja, las acciones ni el compendio.
+
+### Resultado
+- **Tipografía**: se probaron Alegreya Sans, Source Sans 3 y Fira Sans a 12 y 14 px. Alegreya Sans quedaba pequeña (ojo medio bajo) y con cifras de estilo antiguo; se eligió **Source Sans 3**. Cifras en **Alegreya** (lining, tabular). Sin peso 500. Inter se quitó del paquete.
+- **Mayúsculas**: `<Label>` pasó a cabecera (`.heading`, Cinzel con rombo); 16 cabeceras que usaban `className="label"` también. Botones, títulos y botones de turno sin `text-transform`; insignias y botones de texto en versalitas. En teléfono los botones de turno quedan a 12 px para que quepa «Adicional».
+- **Recuadros**: `.rule-stat` con filete a la izquierda, `.spell-text` con filete arriba, `.ability-edit.key` subrayado.
+- **Controles**: filas de filtros como pestañas con subrayado (la parte del turno usada se tacha); el resto de opciones con `--r`; primario plano; interruptor con filete de oro; contadores en rombo; casillas de muerte cuadradas.
+- **Gráficos**: los de 5.4, con dos cambios: las esquinas son un `border-image` en nueve cortes y no una máscara (las esquinas quedan fijas y los lados se estiran), y esos recuadros pierden el radio. Nuevos casos de captura: ficha de un conjuro y texto completo de una regla.
+- **Separadores**: 70 textos reescritos. `ActionUse` gana `note` (la consecuencia) para no partir la etiqueta. El subtítulo del personaje es «Bárbaro (Senda del Berserker), Orco». Queda un «·» en `migrate.ts`, que lee subtítulos antiguos.
+- La prueba que recorre todas las combinaciones de acciones (~4 s) tiene límite propio de 20 s: en la suite en paralelo pasaba de los 5 s.
+- Pendiente de probar en el equipo: legibilidad de Source Sans 3 a 12 px en Android y la máscara del borde de papel en el WebView.
 
 ## Fase 6 · Idioma y cierre
 
