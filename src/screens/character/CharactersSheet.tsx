@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { subtitleOf } from "../../data/classes";
+import { accentVars } from "../../data/accents";
 import { exportCharacters, importCharacters } from "../../lib/character";
 import { useStore } from "../../state/store";
 import { saveJson } from "../../lib/native";
@@ -47,7 +48,7 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
         {characters.map((c) => (
           <div key={c.id} role="listitem" className={`tile char-row ${c.id === active.id ? "on" : ""}`}>
             <button className="char-pick" aria-current={c.id === active.id ? "true" : undefined} onClick={() => { setActive(c.id); onClose(); }}>
-              <span className="char-lvl" aria-label={`nivel ${c.level}`}>{c.level}</span>
+              <span className="char-lvl" style={accentVars(c.accent)} aria-label={`nivel ${c.level}`}>{c.level}</span>
               <span className="char-names">
                 <b>{c.name}</b>
                 <span>{subtitleOf(c)}</span>
