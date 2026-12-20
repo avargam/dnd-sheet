@@ -50,7 +50,7 @@ export function SpellsSection() {
 
       <Tile className="spell-summary">
         <div className="row between">
-          <span className="label">{c.classId === "brujo" ? "Magia de pacto" : classCaster ? <i>Slots</i> : `De tu origen · ${ability}`}</span>
+          <span className="heading">{c.classId === "brujo" ? "Magia de pacto" : classCaster ? <i>Slots</i> : `De tu origen · ${ability}`}</span>
           <span className="row gap-3">
             <span className="chip num">DC {spellSaveDC(c, ability)}</span>
             <span className="chip num">ATK {fmt(spellAttack(c, ability))}</span>

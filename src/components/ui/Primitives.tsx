@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 export const Tile = ({ children, className = "", ...rest }: { children: ReactNode; className?: string; lang?: string; "aria-live"?: "polite" | "off"; role?: string }) => (
   <div className={`tile ${className}`} {...rest}>{children}</div>
 );
-export const Label = ({ children }: { children: ReactNode }) => <span className="label">{children}</span>;
+/** Cabecera de un grupo (Habilidades, Ataques, Turno): versalitas con una marca dorada.
+ *  Las etiquetas de un dato (HP, AC, STR) son `<span className="label">`, en mayúsculas espaciadas. */
+export const Label = ({ children }: { children: ReactNode }) => <span className="heading">{children}</span>;
 
 export const Pips = ({ current, max, onToggle }: { current: number; max: number; onToggle?: (i: number) => void }) => (
   <div className="pips">

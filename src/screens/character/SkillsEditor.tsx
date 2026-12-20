@@ -27,7 +27,7 @@ function SlotPicker({ d, set, slot, sources }: {
   return (
     <div className="field-wrap skill-slot">
       <div className="row between">
-        <span className="label" id={`slot-${slot.key}`}>{title}</span>
+        <span className="heading" id={`slot-${slot.key}`}>{title}</span>
         <span className={`hint ${!full && !slot.optional ? "pending" : ""}`}>{picked.length} de {slot.count}</span>
       </div>
       <span className="hint">
@@ -76,7 +76,7 @@ export function SkillsEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
     <Tile>
       <Label>Habilidades</Label>
       <div className="field-wrap">
-        <span className="label">Trasfondo{bg ? ` · ${bg.name}` : ""}</span>
+        <span className="heading">Trasfondo{bg ? ` · ${bg.name}` : ""}</span>
         <span className="hint">{bg ? `${backgroundSkills(d).join(" y ")}, fijas.` : "Elige un trasfondo en Origen: da dos habilidades fijas."}</span>
       </div>
       {skillSlots(d).map((slot) => <SlotPicker key={slot.key} d={d} set={set} slot={slot} sources={sources} />)}

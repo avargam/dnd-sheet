@@ -104,7 +104,7 @@ export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, decl
       {bg && (
         <div className="field-wrap boost-group">
           <div className="row between">
-            <span className="label">Trasfondo · {bg.name}</span>
+            <span className="heading">Trasfondo · {bg.name}</span>
             <span className={`hint ${backgroundBoostValid(bg, bgBoost) || declare("background") ? "" : "pending"}`}>{bg.abilities.join(", ")}</span>
           </div>
           <div className="seg-tabs" role="tablist" aria-label="Reparto del trasfondo">
@@ -133,7 +133,7 @@ export function AbilitiesEditor({ d, set, isNew, method, onMethod, onTouch, decl
         return (
           <div key={slot.key} className="field-wrap boost-group">
             <div className="row between">
-              <span className="label">Dote · {slot.feat}</span>
+              <span className="heading">Dote · {slot.feat}</span>
               <span className={`hint ${chosen || declare(slot.key) ? "" : "pending"}`}>+1{chosen ? ` a ${chosen}` : ": elige"}</span>
             </div>
             <AbilityChips label="+1" options={options} value={chosen} onChange={(a) => set(setFeatBoost(d, slot, a, { declare: declare(slot.key) }))} />

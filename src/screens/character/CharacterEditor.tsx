@@ -288,7 +288,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
           </span>
           {spellGroups.filter((g) => book || g.level === 0).map((g) => (
             <div key={g.level} className="spell-pick-group">
-              <span className="label">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
+              <span className="heading">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
               <div className="spell-pick">
                 {g.spells.map((s) => {
                   const on = d.spells.known.includes(s.id);

@@ -32,7 +32,7 @@ function Levels({ list, en, showSub }: { list: ClassFeature[]; en?: Record<strin
     <>
       {byLevel(list).map(([level, fs]) => (
         <div key={level} className="feature-level">
-          <span className="label">Nivel {level}</span>
+          <span className="heading">Nivel {level}</span>
           {fs.map((f) => <Feature key={f.key} f={f} en={en} showSub={showSub} />)}
         </div>
       ))}

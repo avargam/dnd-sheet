@@ -58,7 +58,7 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
     <BottomSheet title="Preparar conjuros" onClose={onClose} variant="sheet" wide>
       <div className="tile prep-summary">
         <div className="row between">
-          <span className="label">Preparados</span>
+          <span className="heading">Preparados</span>
           <span className={`num prep-count ${full ? "full" : ""}`}>{count} / {max}</span>
         </div>
         <Bar value={count} max={max} />
@@ -68,7 +68,7 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
 
       {landCircle && (
         <div className="tile prep-summary">
-          <span className="label">Tierra del Círculo</span>
+          <span className="heading">Tierra del Círculo</span>
           <div className="row wrap gap-3" role="group" aria-label="Tierra del Círculo">
             {LANDS.map((l) => (
               <button key={l} className="chip-filter" aria-pressed={c.spells.land === l}
@@ -94,7 +94,7 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
         {groups.map((g) => (
           <section key={g.level} className="tile prep-group" aria-label={`Nivel ${g.level}`}>
             <div className="row between">
-              <span className="label">Nivel {g.level}</span>
+              <span className="heading">Nivel {g.level}</span>
               <span className="label">{g.spells.filter((s) => isPrepared(c, s)).length} listos</span>
             </div>
             {g.spells.map((s) => (

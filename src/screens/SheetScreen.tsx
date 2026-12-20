@@ -95,7 +95,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       <div className={`sheet-grid ${c.hp.current === 0 ? "dying" : ""}`}>
         <div className="sg-hp">
         <Tile className="sg-hp-tile">
-          <Label>HP</Label>
+          <span className="label">HP</span>
           <div className="row between">
             <span className="num hp-value">
               {c.hp.current} <span className="hp-max">/ {c.hp.max}</span>
@@ -138,18 +138,18 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
             {/* AC: al tocarla se ajusta un modificador temporal (Escudo, cobertura…). */}
             <button className="tile stat-tile ac-tile"
               onClick={() => setEditingAc(true)} aria-label={`AC ${effectiveAc(c)}${c.acBonus ? `, con ${fmt(c.acBonus)} temporal` : ""}. Ajustar temporalmente`}>
-              <Label>AC</Label>
+              <span className="label">AC</span>
               <span className={`num stat-value ${c.acBonus ? "ac-modified" : ""}`}>{effectiveAc(c)}</span>
               {!!c.acBonus && <span className="ac-temp">{fmt(c.acBonus)} temp</span>}
             </button>
             {/* Iniciativa: DEX y lo que sumen dotes y rasgos; al tocarla, el desglose. */}
             <button className="tile stat-tile ac-tile"
               onClick={() => setShowingInit(true)} aria-label={`Iniciativa ${fmt(ini.bonus)}${iniAdv ? " con ventaja" : ""}. Ver desglose`}>
-              <Label>INIC</Label>
+              <span className="label">INIC</span>
               <span className="num stat-value">{fmt(ini.bonus)}</span>
               {iniAdv && <span className="ac-temp">VENT</span>}
             </button>
-            <Tile className="stat-tile"><Label>SPEED</Label><span className="num stat-value">{c.speed}</span></Tile>
+            <Tile className="stat-tile"><span className="label">SPEED</span><span className="num stat-value">{c.speed}</span></Tile>
           </div>
           <div className="sg-secondary"><ClassPanel spec={def.secondary} c={c} /></div>
           <Tile className="sg-saves">
@@ -169,10 +169,10 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         <button className="text-btn" disabled={!anyUsed} onClick={newTurn}>Nuevo turno</button>
       </div>
       <section aria-label="Turno" className="turn-grid">
-        {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
-          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+        {([["Acción", "action"], ["Adicional", "bonus"], ["Reacción", "reaction"]] as const).map(([l, k]) => (
+          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "usada" : "libre"}</small></button>
         ))}
-        <div className="tile turn-btn turn-move"><Label>Mover</Label><b>{c.speed} ft</b></div>
+        <div className="tile turn-btn turn-move"><span className="label">Mover</span><b>{c.speed} ft</b></div>
       </section>
 
       <div className="pair">

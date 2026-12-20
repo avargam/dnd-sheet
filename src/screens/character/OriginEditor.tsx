@@ -132,7 +132,7 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
       </div>
       {species && (
         <div className="field-wrap">
-          <span className="label">Especie · {d.species}</span>
+          <span className="heading">Especie · {d.species}</span>
           <span className="hint">{species.size} · {species.speed} ft · {species.traits.map((t) => t.name).join(", ")}. Los rasgos se ven en la hoja, pestaña Rasgos.</span>
         </div>
       )}

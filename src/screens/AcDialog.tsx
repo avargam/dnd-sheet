@@ -30,7 +30,7 @@ export function AcDialog({ onClose }: { onClose: () => void }) {
       </p>
       <Tile>
         <div className="row between">
-          <Label>AC</Label>
+          <span className="label">AC</span>
           <span><span className="muted">{baseArmorClass(c)} base {bonus ? `${fmt(bonus)} ` : ""}= </span><b className="num fig">{effectiveAc(c)}</b></span>
         </div>
         <span className="hint">

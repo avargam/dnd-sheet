@@ -77,7 +77,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
           <section className="levelup-col" aria-label="Se aplica solo">
             {wide ? (
               <>
-                <div className="row between"><span className="label">Se aplica solo</span><span className="hint">{changes.length} cambios</span></div>
+                <div className="row between"><span className="heading">Se aplica solo</span><span className="hint">{changes.length} cambios</span></div>
                 {auto}
               </>
             ) : (
@@ -91,7 +91,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
 
           <section className="levelup-col" aria-label="Tus decisiones">
             <div className="row between">
-              <span className="label">Tus decisiones</span>
+              <span className="heading">Tus decisiones</span>
               <span className="hint">{list.filter((d) => d.required && d.done).length} de {list.filter((d) => d.required).length} obligatorias</span>
             </div>
             {list.map((d) => (
@@ -230,7 +230,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
           <span className="hint">De mago, de nivel 1 a {Math.max(...levels)}. Puedes copiar más pagando su coste en la mesa.</span>
           {levels.map((l) => (
             <div key={l} className="spell-pick-group">
-              <span className="label">{ord(l)} nivel</span>
+              <span className="heading">{ord(l)} nivel</span>
               <PickChips spells label={`Conjuros de nivel ${l}`} options={opts.filter((x) => x.level === l)} picked={newBookSpells(before, after)} max={2}
                 onToggle={toggleKnown} />
             </div>
