@@ -748,3 +748,8 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .sg-hp-tile, .sg-primary > .tile, .spell-card { border: 1px solid transparent; border-image: url("../assets/ui/marco.svg") 16 / 16px stretch; border-radius: 0; }
 .sg-hp-tile, .sg-primary > .tile { padding: var(--s5) var(--s6); }
 .spell-card { box-shadow: 0 2px 6px var(--shade-warm); }
+
+/* Idioma: los bloques de texto con lang (el original en inglés, sobre todo) se cortan con guion;
+   los títulos en Cinzel reparten las líneas para no dejar una palabra sola. */
+:not(html)[lang] :is(p, li, dd), :is(p, li, dd):not(html)[lang] { hyphens: auto; -webkit-hyphens: auto; }
+:is(h1, h2, .section-title, .spell-name, .heading) { text-wrap: balance; }
