@@ -11,9 +11,9 @@ const memory = (init: Record<string, string> = {}): KeyValue & { data: Record<st
 };
 
 describe("localStorage", () => {
-  it("sin nada guardado: personajes de ejemplo", () => {
+  it("sin nada guardado: ningún personaje (la app pide crear el primero)", () => {
     const { characters, unreadable } = loadCharacters(memory());
-    expect(characters.map((c) => c.id)).toEqual(SAMPLE_CHARACTERS.map((c) => c.id));
+    expect(characters).toEqual([]);
     expect(unreadable).toBe(0);
   });
 
@@ -38,10 +38,10 @@ describe("localStorage", () => {
     expect(store.data[BACKUP_KEY]).toBe(raw);
   });
 
-  it("JSON ilegible: ejemplos, pero se respalda lo guardado antes de sobrescribirlo", () => {
+  it("JSON ilegible: ningún personaje, pero se respalda lo guardado antes de sobrescribirlo", () => {
     const store = memory({ [KEY]: "{no es json" });
     const { characters, unreadable } = loadCharacters(store);
-    expect(characters.length).toBe(SAMPLE_CHARACTERS.length);
+    expect(characters).toEqual([]);
     expect(unreadable).toBe(1);
     expect(store.data[BACKUP_KEY]).toBe("{no es json");
   });
@@ -49,12 +49,13 @@ describe("localStorage", () => {
   it("sin espacio: saveCharacters avisa con false", () => {
     const full: KeyValue = { getItem: () => null, setItem: () => { throw new DOMException("lleno", "QuotaExceededError"); } };
     expect(saveCharacters(full, SAMPLE_CHARACTERS)).toBe(false);
-    expect(loadCharacters(undefined).characters.length).toBe(SAMPLE_CHARACTERS.length);
+    expect(loadCharacters(undefined).characters).toEqual([]);
   });
 
   it("el personaje activo guardado solo vale si existe", () => {
     const cs = SAMPLE_CHARACTERS;
     expect(loadActive(memory({ [ACTIVE_KEY]: cs[2].id }), cs)).toBe(cs[2].id);
     expect(loadActive(memory({ [ACTIVE_KEY]: "borrado" }), cs)).toBe(cs[0].id);
+    expect(loadActive(memory(), [])).toBe("");
   });
 });

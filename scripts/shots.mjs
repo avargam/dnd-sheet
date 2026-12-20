@@ -5,7 +5,8 @@
 //   npm run shots -- siena --accent siena  todos los personajes con ese color de acento (src/data/accents.ts)
 //   npm run shots -- --compare antes despues   shots/comparar.html con ambas lado a lado
 //
-// Levanta su propio servidor de Vite, fija el personaje y el idioma con localStorage (como lo dejaría la app)
+// Levanta su propio servidor de Vite, carga los personajes de ejemplo (src/data/sampleCharacters.ts: la app ya no
+// los trae, empieza sin personajes) y fija el personaje y el idioma con localStorage (como lo dejaría la app)
 // y desactiva animaciones y transiciones para que dos tandas del mismo código salgan iguales.
 // Los dados se capturan sin lanzar: la bandeja vacía no depende del azar.
 import { chromium } from "playwright";
@@ -81,14 +82,18 @@ async function capture(label, only, accent) {
   const server = await createServer({ root: ROOT, logLevel: "error", server: { port: 0, host: "127.0.0.1" } });
   await server.listen();
   const url = server.resolvedUrls.local[0];
+  const { SAMPLE_CHARACTERS } = await server.ssrLoadModule("/src/data/sampleCharacters.ts");
+  const samples = JSON.stringify(SAMPLE_CHARACTERS);
   const browser = await chromium.launch();
   try {
     for (const s of shots) {
       const ctx = await browser.newContext({ viewport: s.size, deviceScaleFactor: 2, reducedMotion: "reduce" });
-      await ctx.addInitScript(([cls, lang]) => {
+      await ctx.addInitScript(([cls, lang, samples]) => {
+        // Solo la primera vez: al recargar (--accent) se conservan los cambios.
+        if (!localStorage.getItem("dnd-sheet:v1")) localStorage.setItem("dnd-sheet:v1", samples);
         localStorage.setItem("dnd-sheet:active", cls);
         localStorage.setItem("dnd-sheet:spell-lang", lang);
-      }, [s.cls, s.lang]);
+      }, [s.cls, s.lang, samples]);
       const p = await ctx.newPage();
       await p.goto(url);
       await p.addStyleTag({ content: FREEZE });

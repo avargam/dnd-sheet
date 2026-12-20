@@ -8,6 +8,7 @@ export interface StorageIssue { unreadable: number; saveFailed: boolean }
 interface Store {
   characters: Character[];
   activeId: string;
+  /** El personaje abierto. Sin personajes no existe: App muestra entonces la creación del primero y nada lo lee. */
   active: Character;
   setActive: (id: string) => void;
   /** Cambia el personaje activo. */

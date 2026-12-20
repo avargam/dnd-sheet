@@ -1,5 +1,4 @@
 import type { Character } from "../types/character";
-import { SAMPLE_CHARACTERS } from "../data/sampleCharacters";
 import { migrateCharacter } from "./migrate";
 
 export const KEY = "dnd-sheet:v1";
@@ -16,8 +15,6 @@ export interface Loaded {
   unreadable: number;
 }
 
-const samples = () => SAMPLE_CHARACTERS.map(migrateCharacter);
-
 const backup = (store: KeyValue, raw: string) => {
   try { store.setItem(BACKUP_KEY, raw); } catch { /* sin espacio: no hay más que hacer */ }
 };
@@ -25,17 +22,17 @@ const backup = (store: KeyValue, raw: string) => {
 /**
  * Lee los personajes guardados y los pasa al modelo actual. Un personaje dañado se descarta sin perder
  * a los demás; si hubo alguno, o si no se pudo leer nada, lo guardado se copia en BACKUP_KEY antes de que
- * se sobrescriba. Sin nada guardado (o nada legible) quedan los personajes de ejemplo.
+ * se sobrescriba. Sin nada guardado (o nada legible) la lista queda vacía y la app pide crear el primero.
  */
 export function loadCharacters(store: KeyValue | undefined): Loaded {
   let raw: string | null = null;
   try { raw = store?.getItem(KEY) ?? null; } catch { /* sin acceso a localStorage */ }
-  if (!raw) return { characters: samples(), unreadable: 0 };
+  if (!raw) return { characters: [], unreadable: 0 };
   let list: unknown;
   try { list = JSON.parse(raw); } catch { list = null; }
   if (!Array.isArray(list)) {
     backup(store!, raw);
-    return { characters: samples(), unreadable: 1 };
+    return { characters: [], unreadable: 1 };
   }
   const characters: Character[] = [];
   let unreadable = 0;
@@ -43,7 +40,7 @@ export function loadCharacters(store: KeyValue | undefined): Loaded {
     try { characters.push(migrateCharacter(c as Character)); } catch { unreadable++; }
   }
   if (unreadable) backup(store!, raw);
-  return { characters: characters.length ? characters : samples(), unreadable };
+  return { characters, unreadable };
 }
 
 /** Guarda los personajes. Devuelve false si no se pudo (sin espacio o sin acceso). */
@@ -54,7 +51,7 @@ export function saveCharacters(store: KeyValue | undefined, characters: Characte
 export const loadActive = (store: KeyValue | undefined, characters: Character[]) => {
   let id: string | null = null;
   try { id = store?.getItem(ACTIVE_KEY) ?? null; } catch { /* sin acceso */ }
-  return id && characters.some((c) => c.id === id) ? id : characters[0].id;
+  return id && characters.some((c) => c.id === id) ? id : (characters[0]?.id ?? "");
 };
 
 export const saveActive = (store: KeyValue | undefined, id: string) => {
