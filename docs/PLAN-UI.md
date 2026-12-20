@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fases 0 y 1 hechas**. Siguiente: fase 2.
+Estado: **fases 0, 1 y 2 hechas**. Siguiente: fase 3.
 
 ## Objetivos
 
@@ -163,7 +163,7 @@ Los títulos (pantalla, sección, panel, hoja inferior y nombre de tarjeta) van 
 - Cambios visibles esperados: las etiquetas y metadatos suben de 10–11 a 12 px y algunas líneas largas pasan a dos (nota de furia, «Salvación STR o DEX» a 360 px); los títulos de tablet bajan de 24 a 18 px; los puntos de la baraja y los filtros de área son más altos.
 - **Excepción a los 44 px**: los puntos de la baraja tienen 44 de alto pero 22 de ancho (caben hasta 12 por fila; la baraja también se pasa deslizando).
 
-## Fase 2 · Color de acento por personaje
+## Fase 2 · Color de acento por personaje ✅
 
 - **Paleta** de pigmentos de manuscrito: lapislázuli (por defecto), bermellón, verdigrís, púrpura tiria, siena tostada y tinta de carbón.
 - **Valores fijos** por pigmento en `src/data/accents.ts`: los tokens de acento de 1.5, ya comprobados (`--accent-text` ≥ 4.5:1 sobre `--bg` y sobre `--container`; `--on-accent` ≥ 4.5:1 sobre `--accent`). No se usa `color-mix()`, para no depender de la versión del WebView de Android. Un test comprueba los contrastes.
@@ -174,6 +174,16 @@ Los títulos (pantalla, sección, panel, hoja inferior y nombre de tarjeta) van 
 - **Tarjetas de la lista de personajes**: el círculo del nivel en el color de cada uno, para distinguirlos.
 
 Criterio: con cada pigmento, la hoja, las acciones, el editor y un compendio se leen bien (capturas de los 6).
+
+### Resultado
+
+- Paleta en `src/data/accents.ts` (`ACCENTS`, `accentVars`) con su test de contraste: todos los pigmentos dan ≥ 4,5:1 como texto sobre la vitela y sobre un botón pulsado, y la crema da ≥ 4,5:1 sobre el acento, su tono oscuro y su tono claro. El lapislázuli coincide con `tokens.css` (lo comprueba el test).
+- Las variables van en `<html>` y no en `.app`: las hojas inferiores y los desplegables se dibujan en un portal fuera de `.app`. Lo hace `useAccent` (`src/lib/useAccent.ts`): `App` pone el del personaje activo y el editor el del borrador.
+- Selector «Color» bajo el nombre, en Identidad: 2 columnas en teléfono y 3 en tablet, cada opción con su muestra.
+- La migración descarta un acento desconocido (de un archivo importado); los guardados sin acento siguen en lapislázuli.
+- `npm run shots -- <tanda> --accent <id>` captura con todos los personajes en ese color. Revisadas las 6 tandas en teléfono: hoja, acciones, editor, lista de personajes y compendio.
+- **Pendiente para la fase 3**: algunas florituras de clase llevan detalles en azul lapislázuli (las estrellas del mago), que no siguen el acento. Al separar los SVG en la fase 3 se pueden pintar con `currentColor`.
+- **Límite**: `theme-color` cambia la barra del navegador, pero no la barra de estado de la app Android de Capacitor, que es nativa. Para esa haría falta `@capacitor/status-bar`; queda fuera.
 
 ## Fase 3 · Florituras
 

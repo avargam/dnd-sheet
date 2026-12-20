@@ -12,14 +12,15 @@
 - El pergamino **se desplaza con el contenido** como un papel: la página es el contenedor con scroll. La textura se repite en vertical sin costuras (`stitchTiles`) y la viñeta es CSS.
 - Las florituras se pintan en dos capas (mitad superior anclada arriba, mitad inferior anclada abajo, recortadas con `clip-path`) para quedar pegadas a los bordes con cualquier alto o ancho.
 - Botones: marco dorado con filete interior y etiqueta en Cinzel; primario en el color de acento con filete de oro; recurso gastado en tinta apagada con borde punteado.
-- Paleta: vitela `#F1E7CC`, tinta `#23201A`, acento lapislázuli `#27407A` (`--accent`), oro `#A97A1F` / filete `#B8862B`.
+- Paleta: vitela `#F1E7CC`, tinta `#23201A`, oro `#A97A1F` / filete `#B8862B` y un acento (`--accent`) que elige cada personaje.
+- **Acento por personaje** (`src/data/accents.ts`): seis pigmentos de manuscrito (lapislázuli por defecto, bermellón, verdigrís, púrpura tiria, siena tostada y tinta de carbón), con valores fijos (sin `color-mix()`) y contrastes comprobados en `accents.test.ts`. `useAccent` pone las variables `--accent*` en `<html>` (llegan también a las hojas, que se dibujan en un portal) y la barra del navegador (`theme-color`) lo sigue. En el editor se ve en vivo; en la lista de personajes, el círculo del nivel va en el color de cada uno. Los dados conservan sus colores por tipo.
 - Contenedores semitransparentes (`--container`), radio 8 px, borde dorado 1 px. Todas las cabeceras (pantallas, secciones, paneles y hojas) son el mismo componente `SectionHeader`: título, acciones a la derecha y filete doble dorado debajo.
 - Tipografía: **Cinzel** (títulos y números grandes) + **Inter** (texto). Las cifras dentro de textos en Cinzel van en `--font-num`.
 - **Tokens** (`src/styles/tokens.css`): todo tamaño de letra, espacio, radio y color de la app sale de ahí, y `src/styles/tokens.test.ts` lo comprueba.
   - Texto en **tres tamaños**: `--fs-sm` 12 (etiquetas, metadatos, botones), `--fs-md` 14 (texto, controles) y `--fs-lg` 18 (títulos). Las cifras grandes en serif tienen su escala aparte: `--fs-fig` (HP, AC, atributos) y `--fs-fig-xl` (total de los dados), más grandes en tablet.
   - Espacios `--s1…--s8` (2, 4, 6, 8, 12, 16, 24, 32 px); margen lateral de la pantalla `--pad-x`. Radios `--r-xs` a `--r-lg` y `--r-pill`.
   - Colores con nombre de función: `--accent*` (acento), `--gold*`, `--danger*`, papel y sombras.
-  - Sin estilos inline en los componentes, salvo valores calculados en tiempo de ejecución (floritura de la clase, motor de dados, ancho de una barra, posición del desplegable, columnas de `.choice-grid`).
+  - Sin estilos inline en los componentes, salvo valores calculados en tiempo de ejecución (floritura de la clase, motor de dados, ancho de una barra, posición del desplegable, columnas de `.choice-grid`, el acento de otro personaje con `accentVars`).
   - En tablet, los `@media` reorganizan el layout y, donde hace falta, eligen otro token; no escriben números.
 - Toques de 44 px como mínimo (los botones de texto y los × amplían su área con `::after`, sin márgenes negativos; los puntos de la baraja tienen 44 de alto pero no de ancho, porque caben hasta 12 en una fila y la baraja también se pasa deslizando). Frames de referencia: 390 × 844 (teléfono) y 800 × 1232 (tablet vertical, Tab S6 Lite).
 - Florituras: una por clase (`src/assets/flourishes/<clase>.svg`), variante "C · crecimiento asimétrico" más el rincón superior izquierdo de la variante "A".
