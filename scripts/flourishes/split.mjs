@@ -11,6 +11,10 @@
 // motivos que cruzan el corte del tramo se quitan. Las tapas conservan enteros los motivos que asoman sobre el tramo
 // (por eso se pintan M unidades más largas y se solapan con él).
 //
+// En el original, cada lado tiene un tallo largo y, en la otra punta, una esquina corta, con un hueco entre ambos.
+// La tapa de ese extremo se queda solo con la esquina (lo que toca el borde sin huecos de más de GAP unidades): si
+// arrastrara el hueco, en la app la enredadera quedaría cortada; así el tramo que se repite llena ese alto.
+//
 // De paso: quita los puntos azules sueltos de las esquinas y simplifica las polilíneas (menos peso).
 //
 //   node scripts/flourishes/split.mjs
@@ -29,6 +33,8 @@ const BLUE = "#27407A", CREAM = "#FFF8E6";
 /** Dónde puede ir el tramo en cada lado: dentro del tallo y lejos de las esquinas. */
 const TILE_RANGE = { left: [440, 735], right: [70, 420] };
 const TILE_H = [140, 300];
+/** Hueco vertical (en unidades) que separa la esquina del resto del lado. */
+const GAP = 25;
 
 // ——— Limpieza ———
 
@@ -111,6 +117,24 @@ function chooseCut(stem, motifs, [lo, hi]) {
   }
   if (!best) throw new Error("No hay un corte limpio para el tramo");
   return best;
+}
+
+/**
+ * Dónde acaba el bloque de dibujo que toca el borde: la tapa superior (desde 0 hacia `limit`) o la inferior (desde H
+ * hacia `limit`). Une los altos de los elementos (recortados a la franja) mientras no haya un hueco de más de GAP.
+ */
+function cornerEnd(els, limit, fromTop) {
+  const spans = els
+    .map((e) => (fromTop ? [Math.max(e.y0, 0), Math.min(e.y1, limit)] : [H - Math.min(e.y1, H), H - Math.max(e.y0, limit)]))
+    .filter(([a, b]) => b > a)
+    .sort((p, q) => p[0] - q[0]);
+  let end = 0;
+  for (const [a, b] of spans) {
+    if (a > end + GAP) break;
+    end = Math.max(end, b);
+  }
+  const reach = fromTop ? limit : H - limit;
+  return fromTop ? Math.min(end, reach) : H - Math.min(end, reach);
 }
 
 /** Recorta una polilínea a la franja y0–y1 (puede quedar en varios trozos). */
@@ -201,6 +225,8 @@ try {
       const motifs = onSide.filter((e) => !e.stem);
       const cut = chooseCut(ordered, motifs, TILE_RANGE[side]);
       const { a, b, h } = cut;
+      // Las tapas terminan donde acaba su esquina (si hay hueco antes del tramo) y el tramo cubre el resto.
+      const ta = cornerEnd(onSide, a, true), tb = cornerEnd(onSide, b, false);
 
       /** Contenido de una franja: los tallos recortados y los motivos que elige `keep`. */
       const band = (y0, y1, keep) => onSide.map((e) => {
@@ -212,16 +238,16 @@ try {
       }).join("");
 
       const pieces = {
-        top: { box: [x0, 0, HALF, a + M], markup: band(-1, a, (e) => e.cy < a) },
+        top: { box: [x0, 0, HALF, ta + M], markup: band(-1, ta, (e) => e.cy < ta) },
         mid: { box: [x0, a, HALF, h], markup: band(a - 1, b + 1, (e) => e.y0 >= a && e.y1 <= b) },
-        bottom: { box: [x0, b - M, HALF, H - b + M], markup: band(b, H + 1, (e) => e.cy >= b) },
+        bottom: { box: [x0, tb - M, HALF, H - tb + M], markup: band(tb, H + 1, (e) => e.cy >= tb) },
       };
       for (const [name, p] of Object.entries(pieces)) {
         writeFileSync(join(dir, `${name}-${side}.svg`), svgDoc(p.box, only(p.markup, ["gold", "cream"])));
         writeFileSync(join(dir, `${name}-${side}-accent.svg`), accentDoc(p.box, p.markup));
       }
-      manifest.classes[id][side] = { top: +fmt(a + M), mid: +fmt(h), bottom: +fmt(H - b + M) };
-      console.log(`${id} ${side}: tramo ${fmt(a)}–${fmt(b)} (${fmt(h)}), ${cut.inside} motivos dentro, ${cut.crossing} quitados en los cortes`);
+      manifest.classes[id][side] = { top: +fmt(ta + M), mid: +fmt(h), bottom: +fmt(H - tb + M) };
+      console.log(`${id} ${side}: tapas 0–${fmt(ta)} y ${fmt(tb)}–${H}, tramo ${fmt(a)}–${fmt(b)} (${fmt(h)}), ${cut.inside} motivos dentro, ${cut.crossing} quitados en los cortes`);
     }
   }
 } finally {
