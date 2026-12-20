@@ -1,6 +1,7 @@
 import type { Inventory } from "./items";
 import type { Spell } from "./spells";
 import type { Land } from "../data/subclassSpells";
+import type { AccentId } from "../data/accents";
 
 export type ClassId =
   | "barbaro" | "bardo" | "clerigo" | "druida" | "guerrero" | "monje"
@@ -41,6 +42,8 @@ export interface Character {
   id: string;
   classId: ClassId;
   name: string;
+  /** Color de acento (data/accents.ts). Sin definir: lapislázuli. */
+  accent?: AccentId;
   /** Subclase («Senda del Berserker»). Vacía hasta elegirla. */
   subclass: string;
   /** Especie («Orco»). Sus rasgos salen de data/origins.ts (SPECIES_INFO). */
