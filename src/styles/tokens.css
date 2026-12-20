@@ -15,7 +15,7 @@
   --vignette: rgba(184, 150, 79, 0.38);
   --vignette-clear: rgba(184, 150, 79, 0);
 
-  /* ——— Acento (lapislázuli). La fase 2 del plan lo hace elegible por personaje. ——— */
+  /* ——— Acento: lapislázuli por defecto. Cada personaje elige el suyo (src/data/accents.ts lo pone en <html>). ——— */
   --accent: #27407A;
   --accent-strong: #1F3466;
   --accent-hi: #30498A;
