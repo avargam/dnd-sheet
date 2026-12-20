@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fase 0 hecha**, fase 1 en curso.
+Estado: **fases 0 y 1 hechas**. Siguiente: fase 2.
 
 ## Objetivos
 
@@ -77,7 +77,7 @@ Lo que más citan las guías y aparece aquí:
 
 Uso en cada fase: tanda `fase-N` al terminar, `--compare` contra la anterior y revisión a mano de las diferencias.
 
-## Fase 1 · Tokens y limpieza
+## Fase 1 · Tokens y limpieza ✅
 
 Objetivo: que toda medida salga de una escala con nombre. Visualmente se ve casi igual; los cambios visibles son los redondeos de la escala de letra y los arreglos de toque.
 
@@ -149,6 +149,19 @@ Los títulos (pantalla, sección, panel, hoja inferior y nombre de tarjeta) van 
 - Cero márgenes negativos para compensar áreas de toque.
 - Todos los controles con ≥ 44 px de toque.
 - `--compare antes fase-1`: sin regresiones de layout; las diferencias son los redondeos esperados.
+
+### Resultado
+- `tokens.css` reescrito con las escalas; `global.css` sin un solo px en tamaños de letra, espacios ni radios, ni colores escritos a mano.
+- `SectionHeader` en todas las cabeceras (Hoja, Acciones, Objetos, Reglas, Dados, editor, conjuros, paneles de tablet y hojas inferiores). `Bar` y `CloseButton` nuevos en `Primitives`.
+- De ~125 estilos inline quedan solo las excepciones justificadas.
+- `.text-btn`, `.link-btn`, `.tile-close` y `.info-btn` amplían su toque con `::after`; los controles de 32–40 px (pestañas, opciones del desplegable, filtros de área, `prep-open`, `compendium-act`, `train-btn`…) pasan a 44.
+- `Tile` deja pasar `aria-live` (antes lo descartaba en los paneles de tablet).
+- La escena 3D pinta la ficha del lanzador con `--accent`.
+- Ajustes tras revisar las capturas:
+  - **Botones en `--fs-sm`**: en `--fs-md` «DESCANSO CORTO» y «EXPORTAR TODOS» se partían en dos líneas a 360 px. En Cinzel mayúscula, 12 px se lee como el 13 de antes.
+  - **Lista de competencias**: la primera columna pasa de 96 px fijos a `minmax(96px, max-content)`; «HERRAMIENTAS» se pegaba a su valor.
+- Cambios visibles esperados: las etiquetas y metadatos suben de 10–11 a 12 px y algunas líneas largas pasan a dos (nota de furia, «Salvación STR o DEX» a 360 px); los títulos de tablet bajan de 24 a 18 px; los puntos de la baraja y los filtros de área son más altos.
+- **Excepción a los 44 px**: los puntos de la baraja tienen 44 de alto pero 22 de ancho (caben hasta 12 por fila; la baraja también se pasa deslizando).
 
 ## Fase 2 · Color de acento por personaje
 
