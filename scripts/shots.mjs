@@ -27,7 +27,7 @@ const seq = (...steps) => async (p) => { for (const s of steps) await s(p); };
 /**
  * Casos: pantalla y pasos para llegar. `tall`: la página entera (se agranda la ventana a su alto), para ver
  * las florituras en todo el largo. `classes`: con cada clase o solo la primera. `langs`: también en inglés.
- * `phoneOnly`: pestañas que en tablet no existen.
+ * `phoneOnly`: pestañas que en tablet no existen. `only`: la clase con la que se captura (si no es la primera).
  */
 const CASES = [
   { name: "hoja-combate", steps: async () => {}, classes: true, tall: true },
@@ -43,6 +43,9 @@ const CASES = [
   { name: "dados", steps: nav("Dados") },
   { name: "personajes", steps: (p) => p.locator(".char-switch").click() },
   { name: "editor", steps: seq((p) => p.locator(".char-switch").click(), (p) => p.locator(".char-row .text-btn").first().click()), tall: true },
+  { name: "descanso", steps: (p) => p.getByRole("button", { name: "Descanso corto" }).click() },
+  { name: "subir-nivel", steps: (p) => p.locator(".level-badge").click(), only: "mago" },
+  { name: "preparar", steps: seq(nav("Acciones"), (p) => p.locator(".prep-open").click()), only: "mago" },
 ];
 
 const FREEZE = `*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }`;
@@ -54,9 +57,9 @@ function plan(only) {
   for (const c of CASES) {
     for (const [vp, size] of Object.entries(VIEWPORTS)) {
       if (c.phoneOnly && vp === "t") continue;
-      for (const cls of c.classes ? CLASSES : CLASSES.slice(0, 1)) {
+      for (const cls of c.classes ? CLASSES : [c.only ?? CLASSES[0]]) {
         for (const lang of c.langs ? ["es", "en"] : ["es"]) {
-          const file = [c.name, c.classes ? cls : null, lang === "en" ? "en" : null, vp].filter(Boolean).join("_") + ".png";
+          const file = [c.name, c.classes || c.only ? cls : null, lang === "en" ? "en" : null, vp].filter(Boolean).join("_") + ".png";
           if (!only || file.includes(only)) shots.push({ ...c, vp, size, cls, lang, file });
         }
       }
