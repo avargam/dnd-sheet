@@ -1,33 +1,107 @@
-/* Tokens del tema aprobado: "Manuscrito iluminado" (vitela, azul lapislázuli, oro). */
+/* Tokens del tema aprobado: "Manuscrito iluminado" (vitela, acento de pigmento, oro).
+   Todo tamaño de letra, espacio, radio y color de global.css sale de aquí (lo comprueba src/styles/tokens.test.ts). */
 :root {
+  /* ——— Papel y tinta ——— */
   --bg: #F1E7CC;
   --ink: #23201A;
   --muted: #5F5646;
-  --lapis: #27407A;
-  --lapis-text: #27407A;
-  --on-lapis: #FFF8E6;
-  --accent-border: #B8862B;
-  --gold: #A97A1F;
-  --gold-border: rgba(184, 134, 43, 0.95);
+  --muted-soft: rgba(95, 86, 70, 0.18);
   --container: rgba(255, 252, 243, 0.48);
   --container-strong: rgba(255, 252, 243, 0.72);
-  --track: rgba(39, 64, 122, 0.16);
+  --paper-card: rgba(255, 252, 243, 0.86);
+  --paper-solid: #FFFDF6;
+  --nav-bg: rgba(250, 244, 226, 0.9);
+  --btn-pressed: rgba(236, 222, 186, 0.95);
+  --vignette: rgba(184, 150, 79, 0.38);
+  --vignette-clear: rgba(184, 150, 79, 0);
+
+  /* ——— Acento (lapislázuli). La fase 2 del plan lo hace elegible por personaje. ——— */
+  --accent: #27407A;
+  --accent-strong: #1F3466;
+  --accent-hi: #30498A;
+  --accent-text: #27407A;
+  --on-accent: #FFF8E6;
+  --accent-soft: rgba(39, 64, 122, 0.12);
+  --accent-line: rgba(39, 64, 122, 0.45);
+  --accent-rule: inset 0 0 0 2px #2A4580, inset 0 0 0 3px rgba(222, 184, 98, 0.8);
+
+  /* ——— Oro ——— */
+  --gold: #A97A1F;
+  --gold-hi: #D9AE4E;
+  --gold-line: #B8862B;
+  --gold-border: rgba(184, 134, 43, 0.95);
+  --gold-text: #7A5410; /* oro para texto: ~5.5:1 sobre la vitela (el --gold da ~3:1) */
+  --rule-soft: rgba(184, 134, 43, 0.3);
+  --gold-wash: rgba(184, 134, 43, 0.18);
+  --header-rule: 3px double var(--gold-line);
   --btn-rule: inset 0 0 0 2px rgba(255, 252, 243, 0.7), inset 0 0 0 3px rgba(184, 134, 43, 0.45);
-  --btn-rule-lapis: inset 0 0 0 2px #2A4580, inset 0 0 0 3px rgba(222, 184, 98, 0.8);
-  --radius: 8px;
-  --header-rule: 3px double #B8862B;
+  --sheen: rgba(255, 248, 230, 0.55);
+
+  /* ——— Avisos ——— */
+  --danger: #8A2318;
+  --danger-strong: #6E1B12;
+  --danger-soft: #F6E3D6;
+  --danger-line: #D9A58C;
+  --on-danger: #FFF7EA;
+
+  /* ——— Sombras ——— */
+  --shade: rgba(35, 32, 26, 0.3);
+  --shade-warm: rgba(90, 60, 20, 0.25);
+  --overlay: rgba(35, 32, 26, 0.38);
+
+  /* ——— Componentes con colores propios ——— */
+  --coin-po: #E7C46A; --coin-po-dark: var(--gold); --coin-po-ink: #4A3510; --coin-po-line: #8A6A24;
+  --coin-pp: #F2F2EE; --coin-pp-dark: #B8B8B0; --coin-pp-ink: #3F3F3A; --coin-pp-line: #8C8C84;
+  --coin-pc: #E2A475; --coin-pc-dark: #A8653A; --coin-pc-ink: #3E2210; --coin-pc-line: #7A4524;
+  --tray-wood: #8A6A24;
+  --tray-felt: #EAD9AE; --tray-felt-mid: #C7AF78; --tray-felt-edge: #B79B5E;
+  --tray-shade: rgba(90, 60, 20, 0.45);
+  --tray-inlay: rgba(138, 106, 36, 0.55);
+  --r-tray: 20px;
+
+  /* ——— Tipografía: tres tamaños de texto y dos de cifras ——— */
   --font-head: "Cinzel", Georgia, serif;
   --font-body: "Inter", system-ui, sans-serif;
+  --font-num: Georgia, "Times New Roman", serif; /* cifras: en Cinzel el «1» parece una «I» */
+  --fs-sm: 12px;   /* etiquetas, metadatos, avisos */
+  --fs-md: 14px;   /* texto y controles */
+  --fs-lg: 18px;   /* títulos */
+  --fs-fig: 22px;  /* cifras grandes (HP, AC, atributos) */
+  --fs-fig-xl: 40px; /* total de los dados */
+
+  /* ——— Espaciado ——— */
+  --s1: 2px;
+  --s2: 4px;
+  --s3: 6px;
+  --s4: 8px;
+  --s5: 12px;
+  --s6: 16px;
+  --s7: 24px;
+  --s8: 32px;
+  --pad-x: var(--s6); /* margen lateral de la pantalla */
+
+  /* ——— Radios ——— */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+  --r-round: 50%;
+
+  /* ——— Medidas ——— */
+  --touch: 44px;   /* tamaño mínimo de toque */
+  --row-lg: 52px;  /* filas de lista */
   --nav-h: 60px;
   /* Zonas seguras (barras del sistema). En Android, Capacitor inyecta --safe-area-inset-*. */
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
-  --touch: 44px; /* tamaño mínimo de toque */
   /* Ancho máximo de la app y de las florituras. En teléfono (< 600 px) la app es una columna de hasta 480 px;
      en tablet vertical ocupa todo el ancho y las florituras se quedan a escala de teléfono grande. */
   --app-max: 480px;
   --flourish-w: 480px;
+  /* Nombres anteriores, mientras los componentes los usen en estilos inline (se quitan en el commit siguiente). */
+  --lapis: var(--accent); --lapis-text: var(--accent-text); --on-lapis: var(--on-accent); --track: var(--accent-soft);
 }
 @media (min-width: 600px) {
-  :root { --app-max: none; --flourish-w: 560px; }
+  :root { --app-max: none; --flourish-w: 560px; --pad-x: var(--s7); --fs-fig: 30px; --fs-fig-xl: 48px; }
 }
