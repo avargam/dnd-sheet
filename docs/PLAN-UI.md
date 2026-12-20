@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fases 0, 1 y 2 hechas**. Siguiente: fase 3.
+Estado: **fases 0 a 3 hechas**. Siguiente: fase 4.
 
 ## Objetivos
 
@@ -185,7 +185,7 @@ Criterio: con cada pigmento, la hoja, las acciones, el editor y un compendio se 
 - **Pendiente para la fase 3**: algunas florituras de clase llevan detalles en azul lapislázuli (las estrellas del mago), que no siguen el acento. Al separar los SVG en la fase 3 se pueden pintar con `currentColor`.
 - **Límite**: `theme-color` cambia la barra del navegador, pero no la barra de estado de la app Android de Capacitor, que es nativa. Para esa haría falta `@capacitor/status-bar`; queda fuera.
 
-## Fase 3 · Florituras
+## Fase 3 · Florituras ✅
 
 ### 3.1 Alargar las florituras (compendio y páginas altas)
 - Cada SVG se divide en tres piezas por lado: **tapa superior**, **tramo medio repetible** y **tapa inferior**.
@@ -210,6 +210,18 @@ Criterio: con cada pigmento, la hoja, las acciones, el editor y un compendio se 
 - Reducir el peso (40–56 kB cada uno): menos puntos por polilínea, o curvas en vez de cientos de `L`.
 
 Criterio: compendio de conjuros en las 12 clases con floritura en todo el largo y sin uniones visibles. Ningún título se cruza con trazo denso.
+
+### Resultado
+
+- `scripts/flourishes/split.mjs` (en Node y no en Python: usa el Chromium de Playwright para medir la caja de cada motivo con sus transformaciones). Los originales pasan a `scripts/flourishes/source/`. Por clase y lado escribe tapa superior, tramo y tapa inferior en `src/assets/flourishes/<clase>/`, y los altos en `pieces.json`.
+- El corte del tramo se elige donde el tallo vuelve a la misma x (< 0,4) y pendiente, con el menor número de motivos cruzando el corte: 0–2 motivos quitados por lado y 17–41 dentro de cada tramo. Los tramos miden entre 140 y 278 unidades.
+- Las tapas se solapan 14 unidades con el tramo para no cortar los motivos que asoman. `Parchment` pinta una columna flex por lado: tapa, tramo con `round` y tapa. En una página más baja que las dos tapas, las tapas se encogen y se recortan, como antes.
+- **Acento en las florituras**: cada pieza se separa en oro (imagen) y lo que iba en lapislázuli (máscara pintada con `--accent`), así las estrellas del mago o las notas del bardo siguen el color del personaje. Los detalles en crema del brujo se recortan de la máscara.
+- Quitados los puntos azules de las cuatro esquinas.
+- Peso: polilíneas simplificadas (Ramer–Douglas–Peucker, 0,3 px) y sin atributos por defecto. Con gzip, el total baja de 71 a 47 kB.
+- 3.2: el nudo de la esquina se aclara tras el título (`--title-clear`, máscara radial). Los títulos de sección llevan halo (`--halo`). `--pad-x` sube a 20 px en teléfono y `--container` a 0,66 (`--container-strong` a 0,84, para que los botones sigan destacando sobre los recuadros).
+- Revisadas las uniones de las 12 clases (tres tramos seguidos), el compendio en teléfono y en tablet, y las páginas cortas. Las capturas están en `shots/fase-3`, comparadas con `shots/fase-1` en `shots/comparar.html`.
+- **Límite**: una página apenas más alta que las dos tapas estira o encoge el tramo hasta ±50 % (con `round` entra 1 vez). Con dos o más tramos la deformación baja a ±25 % o menos.
 
 ## Fase 4 · Dados en teléfono
 
