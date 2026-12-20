@@ -14,6 +14,7 @@ import { OriginCompendium } from "./compendium/OriginCompendium";
 import { ItemCompendium } from "./compendium/ItemCompendium";
 import { ClassCompendium } from "./ClassFeatures";
 import { SectionHeader } from "../components/ui/SectionHeader";
+import { Icon } from "../components/ui/Icon";
 
 type Section = "reglas" | "conjuros" | "objetos" | "clases" | "origenes";
 const SECTIONS: { id: Section; label: string }[] = [
@@ -148,7 +149,7 @@ function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Shown; open: b
         <Glyph name={r.icon} active={open} />
         <span className="rule-title" lang={r.en ? "en" : undefined}><Inline text={r.title} /></span>
         {badge && <span className="rule-badge">{badge}</span>}
-        <svg className="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+        <Icon name="down" size={18} className="chevron" />
       </button>
       {open && <div id={bodyId} className="rule-body"><RuleBody rule={r} onFullText={onFullText} /></div>}
     </Tile>

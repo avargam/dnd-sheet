@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Icon } from "./Icon";
 
 /** Recuadro. `lang` marca su contenido en otro idioma (el original en inglés de los compendios). Sin `style`: el aspecto va en clases. */
 export const Tile = ({ children, className = "", ...rest }: { children: ReactNode; className?: string; lang?: string; "aria-live"?: "polite" | "off"; role?: string }) => (
@@ -30,6 +31,6 @@ export const Bar = ({ value, max, thick }: { value: number; max: number; thick?:
 /** Botón × de cerrar (hojas, paneles desplegados). */
 export const CloseButton = ({ onClick, label }: { onClick: () => void; label: string }) => (
   <button className="tile-close" onClick={onClick} aria-label={label}>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+    <Icon name="close" />
   </button>
 );

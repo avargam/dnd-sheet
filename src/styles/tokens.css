@@ -33,7 +33,6 @@
   --gold-text: #7A5410; /* oro para texto: ~5.5:1 sobre la vitela (el --gold da ~3:1) */
   --rule-soft: rgba(184, 134, 43, 0.3);
   --gold-wash: rgba(184, 134, 43, 0.18);
-  --header-rule: 3px double var(--gold-line);
   --btn-rule: inset 0 0 0 2px rgba(255, 252, 243, 0.7), inset 0 0 0 3px rgba(184, 134, 43, 0.45);
   --sheen: rgba(255, 248, 230, 0.55);
   --halo: 0 0 3px var(--bg), 0 0 8px var(--bg); /* títulos sobre la floritura */

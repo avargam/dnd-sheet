@@ -5,6 +5,7 @@ import { TIME_LABEL, castOptions, castSpell, damageText, effectEn, healText, isP
 import { useStore } from "../../state/store";
 import type { Spell, SpellEn } from "../../types/spells";
 import { LazyAoeScene } from "./LazyAoeScene";
+import { Icon } from "../../components/ui/Icon";
 
 const TURN_LABEL = { action: "acción", bonus: "acción adicional", reaction: "reacción" } as const;
 const COMPONENTS = [
@@ -105,7 +106,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
           : <RichText text={higher} lead={<b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b>} />)}
         {(higher || text.length > 150) && (
           <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
-            {expanded ? "Ocultar texto ▴" : "Leer texto completo ▾"}
+            {expanded ? "Ocultar texto" : "Leer texto completo"} <Icon name={expanded ? "up" : "down"} size={12} />
           </button>
         )}
       </div>

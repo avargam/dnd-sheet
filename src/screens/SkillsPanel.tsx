@@ -1,18 +1,19 @@
 import { CloseButton, Label, Tile } from "../components/ui/Primitives";
+import { ProfMark } from "../components/ui/ProfMark";
 import { abilityCheckBonus, fmt, skillBonus, skillTraining, skillsFor, type SkillTraining } from "../lib/calc";
 import { SKILL_NAMES, SKILLS, type AbilityKey, type Character } from "../types/character";
 
-const MARK: Record<SkillTraining, { glyph: string; label: string }> = {
-  none: { glyph: "○", label: "sin competencia" },
-  half: { glyph: "◐", label: "Polivalencia (mitad de competencia)" },
-  proficient: { glyph: "●", label: "competente" },
-  expertise: { glyph: "◆", label: "pericia (doble competencia)" },
+const MARK: Record<SkillTraining, string> = {
+  none: "sin competencia",
+  half: "Polivalencia (mitad de competencia)",
+  proficient: "competente",
+  expertise: "pericia (doble competencia)",
 };
 
 const Row = ({ name, bonus, training, muted, picked }: { name: string; bonus: number; training?: SkillTraining; muted?: boolean; picked?: boolean }) => (
   <div className={`row between skill-row ${picked ? "picked" : ""} ${muted ? "muted" : ""}`}>
     <span>
-      {training && <span className="skill-mark" title={MARK[training].label} aria-label={MARK[training].label}>{MARK[training].glyph}</span>}
+      {training && <span className="skill-mark" title={MARK[training]}><ProfMark kind={training} label={MARK[training]} /></span>}
       {name}
     </span>
     <b>{fmt(bonus)}</b>

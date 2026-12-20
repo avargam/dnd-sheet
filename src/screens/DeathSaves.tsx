@@ -1,6 +1,7 @@
 import { Label, Tile } from "../components/ui/Primitives";
 import { useStore } from "../state/store";
 import type { Character } from "../types/character";
+import { Icon } from "../components/ui/Icon";
 
 type Kind = "successes" | "failures";
 
@@ -21,7 +22,7 @@ export function DeathSaves({ c }: { c: Character }) {
       <span className="meta-strong">{label}</span>
       <div className="death-marks" role="group" aria-label={label}>
         {[0, 1, 2].map((i) => (
-          <button key={i} className={`death-mark ${k} ${i < current ? "on" : ""}`} aria-pressed={i < current} aria-label={`${label} ${i + 1}`} onClick={() => toggle(k, i)} />
+          <button key={i} className={`death-mark ${k} ${i < current ? "on" : ""}`} aria-pressed={i < current} aria-label={`${label} ${i + 1}`} onClick={() => toggle(k, i)}>{i < current && <Icon name={k === "successes" ? "check" : "close"} size={16} />}</button>
         ))}
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { Label, Tile } from "../../components/ui/Primitives";
+import { ProfMark } from "../../components/ui/ProfMark";
 import { CLASSES } from "../../data/classes";
 import { backgroundOf } from "../../data/origins";
 import { classExpertise } from "../../lib/levelUp";
@@ -6,10 +7,10 @@ import { backgroundSkills, dropPick, picksOf, skillSlots, skillSources, togglePi
 import { SKILLS, SKILL_NAMES, type Character, type SkillName } from "../../types/character";
 
 type Training = "none" | "proficient" | "expertise";
-const TRAINING: { id: Training; glyph: string; label: string }[] = [
-  { id: "none", glyph: "○", label: "sin competencia" },
-  { id: "proficient", glyph: "●", label: "competente" },
-  { id: "expertise", glyph: "◆", label: "pericia" },
+const TRAINING: { id: Training; label: string }[] = [
+  { id: "none", label: "sin competencia" },
+  { id: "proficient", label: "competente" },
+  { id: "expertise", label: "pericia" },
 ];
 
 /** Pericias que corresponden: las de la clase hasta su nivel y las de Experto en habilidades. */
@@ -86,12 +87,12 @@ export function SkillsEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
             <span className="label">Pericia</span>
             <span className={`hint ${expertise < expected ? "pending" : ""}`}>{expertise} de {expected}</span>
           </div>
-          <span className="hint">Márcala con ◆ en la lista, entre las habilidades con competencia.</span>
+          <span className="hint">Márcala con <ProfMark kind="expertise" /> en la lista, entre las habilidades con competencia.</span>
         </div>
       )}
 
       <span className="label skill-all-label">Todas</span>
-      <span className="hint">○ sin competencia · ● competente · ◆ pericia. Debajo de cada una, de dónde sale.</span>
+      <span className="hint"><ProfMark kind="none" /> sin competencia, <ProfMark kind="proficient" /> competente, <ProfMark kind="expertise" /> pericia. Debajo de cada una, de dónde sale.</span>
       <div className="skill-edit-list">
         {SKILL_NAMES.map((n) => {
           const from = sources.get(n);
@@ -101,7 +102,7 @@ export function SkillsEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
               <span>{n} <small className="hint">{SKILLS[n]}{from ? ` · ${from.join(", ")}` : t !== "none" ? " · a mano" : ""}</small></span>
               <span className="row gap-0">
                 {TRAINING.map((x) => (
-                  <button key={x.id} role="radio" className="train-btn" aria-checked={t === x.id} aria-label={`${n}: ${x.label}`} onClick={() => setTraining(n, x.id)}>{x.glyph}</button>
+                  <button key={x.id} role="radio" className="train-btn" aria-checked={t === x.id} aria-label={`${n}: ${x.label}`} onClick={() => setTraining(n, x.id)}><ProfMark kind={x.id} /></button>
                 ))}
               </span>
             </div>

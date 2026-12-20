@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { usePressHold } from "../lib/usePressHold";
 import { SectionHeader } from "../components/ui/SectionHeader";
+import { Icon } from "../components/ui/Icon";
 
 const ICONS: Record<DieType, string> = {
   d4: '<path d="M12 4l9 15H3z"/>',
@@ -129,9 +130,9 @@ export function DiceScreen() {
           <span className="dice-total-num">{t.result ? t.result.total : t.rolling ? "…" : "—"}</span>
         </div>
         <div className="dice-mod" role="group" aria-label="Modificador">
-          <button className="btn icon" {...modDown} disabled={t.mod <= -20} aria-label="Bajar modificador">−</button>
+          <button className="btn icon" {...modDown} disabled={t.mod <= -20} aria-label="Bajar modificador"><Icon name="minus" size={18} /></button>
           <span className="dice-mod-num">{signed(t.mod)}</span>
-          <button className="btn icon" {...modUp} disabled={t.mod >= 20} aria-label="Subir modificador">+</button>
+          <button className="btn icon" {...modUp} disabled={t.mod >= 20} aria-label="Subir modificador"><Icon name="plus" size={18} /></button>
         </div>
         <button className="btn primary dice-roll" disabled={!canRoll} onClick={t.roll}>Lanzar</button>
       </div>

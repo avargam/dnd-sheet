@@ -11,6 +11,7 @@ import { inspirationTrait, longRest, restPreview, shortRest, spendHitDie, type R
 import { useHoldRepeat } from "../lib/useHoldRepeat";
 import { useStore } from "../state/store";
 import { lookupSpell } from "../lib/spells";
+import { Icon } from "../components/ui/Icon";
 
 const TITLES: Record<RestKind, string> = { short: "Descanso corto", long: "Descanso largo" };
 const NOTES: Record<RestKind, string> = {
@@ -51,8 +52,8 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
           <div className="row between">
             <span className="num fig">{c.hp.current}<span className="unit"> / {c.hp.max} HP</span></span>
             <span className="row gap-3">
-              <button className="btn icon" {...hpDown} aria-label="Quitar 1 HP">−</button>
-              <button className="btn icon" {...hpUp} aria-label="Sumar 1 HP">+</button>
+              <button className="btn icon" {...hpDown} aria-label="Quitar 1 HP"><Icon name="minus" size={18} /></button>
+              <button className="btn icon" {...hpUp} aria-label="Sumar 1 HP"><Icon name="plus" size={18} /></button>
             </span>
           </div>
           <button className="btn" disabled={hd.current === 0 || c.hp.current === c.hp.max} onClick={() => update(spendHitDie)}>Gastar un dado de golpe</button>

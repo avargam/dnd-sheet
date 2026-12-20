@@ -3,6 +3,7 @@ import { useState } from "react";
 import { abilityMod, fmt, saveBonus } from "../lib/calc";
 import { ABILITIES, type AbilityKey } from "../types/character";
 import { Bar, Label, Tile } from "../components/ui/Primitives";
+import { ProfMark } from "../components/ui/ProfMark";
 import { SectionHeader } from "../components/ui/SectionHeader";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
@@ -21,6 +22,7 @@ import { initiative } from "../lib/initiative";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { attacks, unarmedStrike } from "../lib/attacks";
 import { lookupSpell } from "../lib/spells";
+import { Icon } from "../components/ui/Icon";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -68,7 +70,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
         <button className="tile level-badge" onClick={() => setLevelingUp(true)}
           aria-label={c.level < 20 ? `Nivel ${c.level}. Subir a nivel ${c.level + 1}` : `Nivel ${c.level}`}>
           <span className="label">NV</span><span className="num">{c.level}</span>
-          {c.level < 20 && <span className="level-badge-plus" aria-hidden>+</span>}
+          {c.level < 20 && <span className="level-badge-plus" aria-hidden><Icon name="plus" size={12} /></span>}
         </button>
       </>}>
         <button className="char-switch" onClick={onCharacters} aria-label={`${c.name}, ${subtitleOf(c)}. Cambiar o editar personaje`}>
@@ -76,7 +78,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
             <h1 className="section-title">{c.name}</h1>
             <span className="char-sub">{subtitleOf(c)}</span>
           </span>
-          <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+          <Icon name="down" size={14} className="chev" />
         </button>
       </SectionHeader>
 
@@ -102,8 +104,8 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
               {c.hp.temp > 0 && <span className="hp-temp" aria-label={`y ${c.hp.temp} HP temporales`}> +{c.hp.temp} temp</span>}
             </span>
             <span className="row">
-              <button className="btn icon" {...hpDown} aria-label={`Quitar 1 HP${c.hp.temp > 0 ? " (primero los temporales)" : ""} (mantén pulsado para seguir)`}>−</button>
-              <button className="btn icon" {...hpUp} aria-label={`Sumar 1 HP${c.hp.current === c.hp.max ? " temporal" : ""} (mantén pulsado para seguir)`}>+</button>
+              <button className="btn icon" {...hpDown} aria-label={`Quitar 1 HP${c.hp.temp > 0 ? " (primero los temporales)" : ""} (mantén pulsado para seguir)`}><Icon name="minus" size={18} /></button>
+              <button className="btn icon" {...hpUp} aria-label={`Sumar 1 HP${c.hp.current === c.hp.max ? " temporal" : ""} (mantén pulsado para seguir)`}><Icon name="plus" size={18} /></button>
             </span>
           </div>
           <Bar value={c.hp.current} max={c.hp.max} />
@@ -155,7 +157,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
           <Tile className="sg-saves">
             <Label>Salvaciones</Label>
             <div className="saves-grid">
-              {ABILITIES.map((a) => <div key={a} className={`row between save-row ${selected === a ? "picked" : ""}`}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
+              {ABILITIES.map((a) => <div key={a} className={`row between save-row ${selected === a ? "picked" : ""}`}><span className="save-name">{c.saveProficiencies.includes(a) ? <ProfMark kind="proficient" label="con competencia" /> : <ProfMark kind="none" />}{a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
             </div>
           </Tile>
           <div className="sg-skills"><SkillsPanel c={c} ability={selected} onClear={() => setSelected(null)} all={wide} /></div>

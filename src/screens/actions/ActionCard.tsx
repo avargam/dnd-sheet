@@ -3,6 +3,7 @@ import { Inline, RichText, plain } from "../../components/RichText";
 import { KIND_LABEL, TURN_NAME, type CombatAction } from "../../data/actions";
 import { applyUse, canUse, costsOf } from "../../lib/actions";
 import { useStore } from "../../state/store";
+import { Icon } from "../../components/ui/Icon";
 
 /** Letra del círculo de la cabecera: Acción, Adicional, Reacción o sin acción. */
 const BADGE: Record<CombatAction["kind"], string> = { action: "A", bonus: "AA", reaction: "R", other: "★" };
@@ -46,7 +47,7 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
         <RichText text={expanded ? a.text : first} />
         {long && (
           <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
-            {expanded ? "Ocultar texto ▴" : "Leer texto completo ▾"}
+            {expanded ? "Ocultar texto" : "Leer texto completo"} <Icon name={expanded ? "up" : "down"} size={12} />
           </button>
         )}
       </div>

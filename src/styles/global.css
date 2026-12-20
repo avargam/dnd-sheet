@@ -62,7 +62,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .btn.primary:active { background: var(--accent-strong); box-shadow: var(--accent-rule), inset 0 1px 4px var(--shade); }
 /* Recurso ya gastado (p. ej. reacción usada): se ve "en tinta apagada", sin relieve. */
 .btn.spent { background: transparent; color: var(--muted); border-style: dashed; box-shadow: none; }
-.btn.icon { width: var(--touch); padding: 0; font-size: var(--fs-fig); line-height: 1; }
+.btn.icon { width: var(--touch); padding: 0; font-size: var(--fs-fig); line-height: 1; display: inline-grid; place-items: center; }
 .row { display: flex; align-items: center; gap: var(--s4); }
 .between { justify-content: space-between; }
 /* Utilidades de layout y texto (sustituyen a los estilos inline de los componentes). */
@@ -99,7 +99,14 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 
 /* Cabecera única (components/ui/SectionHeader.tsx) de pantallas, secciones, paneles y hojas: título a la izquierda,
    acciones a la derecha, centradas en vertical, y el filete doble debajo. */
-.section-header { display: flex; align-items: center; gap: var(--s4); min-height: var(--touch); padding-bottom: var(--s2); border-bottom: var(--header-rule); }
+/* Bajo el título, un filete con un rombo al centro (assets/ui/rombo.svg): dos líneas que llegan hasta el rombo. */
+.section-header {
+  display: flex; align-items: center; gap: var(--s4); min-height: var(--touch); padding-bottom: var(--s5);
+  background:
+    linear-gradient(var(--gold-line), var(--gold-line)) left calc(100% - 4px) / calc(50% - 16px) 1px no-repeat,
+    linear-gradient(var(--gold-line), var(--gold-line)) right calc(100% - 4px) / calc(50% - 16px) 1px no-repeat,
+    url("../assets/ui/rombo.svg") center bottom / 28px 10px no-repeat;
+}
 .section-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-head); font-size: var(--fs-lg); line-height: 1.15; letter-spacing: 0.02em; text-shadow: var(--halo); }
 .section-actions { flex: none; display: flex; align-items: center; gap: var(--s3); }
 
@@ -187,7 +194,10 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .tile.ability.key[aria-pressed="true"] { background: var(--accent-strong); }
 .tile.ability:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row.picked { color: var(--accent-text); font-weight: 700; }
-.skill-mark { display: inline-block; width: 1.3em; }
+.skill-mark { display: inline-block; width: 1.4em; color: var(--accent-text); }
+.prof-mark { vertical-align: -0.12em; flex: none; }
+.save-name { display: inline-flex; align-items: center; gap: var(--s3); }
+.save-name .prof-mark { color: var(--accent-text); }
 .skills-open { box-shadow: 0 0 0 1px var(--gold); background: var(--container-strong); }
 .tile-close { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; background: none; border: 0; color: var(--muted); }
 /* Rejilla de la hoja. Teléfono: atributos (74 px) | columna lateral. */
@@ -260,9 +270,11 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .death-marks { display: flex; }
 .death-mark { width: var(--touch); height: var(--touch); padding: 0; background: none; border: 0; display: grid; place-items: center; }
 .death-mark::before { content: ""; width: 24px; height: 24px; border-radius: var(--r-xs); border: 2px solid var(--accent); box-sizing: border-box; display: grid; place-items: center; font-size: var(--fs-md); font-weight: 700; line-height: 1; }
-.death-mark.on.successes::before { background: var(--accent); content: "✓"; color: var(--on-accent); }
+.death-mark.on.successes::before { background: var(--accent); }
 .death-mark.failures::before { border-color: var(--ink); }
-.death-mark.on.failures::before { background: var(--ink); content: "✕"; color: var(--on-accent); }
+.death-mark.on.failures::before { background: var(--ink); }
+.death-mark > * , .death-mark::before { grid-area: 1 / 1; }
+.death-mark .icon-svg { color: var(--on-accent); }
 .death-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-sm); }
 .death-status { font-size: var(--fs-sm); color: var(--muted); }
 .death-saves.stable .death-status, .death-saves.dead .death-status { font-size: var(--fs-sm); color: var(--ink); }
@@ -621,7 +633,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .level-badge .label { color: inherit; line-height: 1; }
 .level-badge .num { font-size: var(--fs-lg); }
 .level-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.level-badge-plus { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: var(--r-round); background: var(--gold); color: var(--on-accent); font-size: var(--fs-md); font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+.level-badge-plus { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: var(--r-round); background: var(--gold); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
 .levelup { display: flex; flex-direction: column; gap: var(--s4); }
 .levelup-grid { display: grid; gap: var(--s5); }
 .levelup-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
