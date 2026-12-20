@@ -549,8 +549,9 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .trait .rich-list { padding-left: var(--s6); font-size: var(--fs-sm); color: var(--muted); }
 .trait-fold > summary { display: flex; align-items: center; gap: var(--s4); min-height: var(--touch); cursor: pointer; list-style: none; }
 .trait-fold > summary::-webkit-details-marker { display: none; }
-.trait-fold > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
-.trait-fold[open] > summary::after { content: "▴"; }
+/* Chevrón con el mismo trazo que los iconos (assets/ui/chevron.svg como máscara). */
+.trait-fold > summary::after { content: ""; flex: none; width: 14px; height: 14px; margin-left: auto; background: var(--muted); -webkit-mask: url("../assets/ui/chevron.svg") center / contain no-repeat; mask: url("../assets/ui/chevron.svg") center / contain no-repeat; transition: transform 0.15s; }
+.trait-fold[open] > summary::after { transform: rotate(180deg); }
 .trait-fold .tag { min-height: 20px; padding: 0 var(--s4); font-size: var(--fs-sm); }
 .tag-row { display: flex; flex-wrap: wrap; gap: var(--s3); }
 .tag { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--s4); border-radius: var(--r); background: var(--accent-soft); color: var(--accent-text); font-size: var(--fs-sm); font-weight: 600; }
