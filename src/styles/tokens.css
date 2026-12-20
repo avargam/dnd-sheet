@@ -63,8 +63,9 @@
 
   /* ——— Tipografía: tres tamaños de texto y dos de cifras ——— */
   --font-head: "Cinzel", Georgia, serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --font-num: Georgia, "Times New Roman", serif; /* cifras: en Cinzel el «1» parece una «I» */
+  --font-body: "Source Sans 3", system-ui, sans-serif;
+  /* Cifras: en Cinzel el «1» parece una «I». Alegreya va en el paquete (Georgia no existe en Android). */
+  --font-num: "Alegreya", Georgia, serif;
   --fs-sm: 12px;   /* etiquetas, metadatos, avisos */
   --fs-md: 14px;   /* texto y controles */
   --fs-lg: 18px;   /* títulos */

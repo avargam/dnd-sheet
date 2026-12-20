@@ -165,7 +165,7 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
     const canvas = document.createElement("canvas");
     canvas.width = 256; canvas.height = 96;
     const ctx = canvas.getContext("2d")!;
-    ctx.font = "bold 52px Inter, system-ui, sans-serif";
+    ctx.font = "bold 52px \"Source Sans 3\", system-ui, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.lineWidth = 10; ctx.strokeStyle = "rgba(255,252,243,0.95)"; ctx.fillStyle = COLORS.label;
     ctx.strokeText(label, 128, 48); ctx.fillText(label, 128, 48);

@@ -180,7 +180,7 @@ function faceViews(s: Solid, look: (typeof DIE_LOOK)[string], label: (n: number)
       inr = Math.min(inr, Math.abs(ex * p[1] - ey * p[0]) / Math.hypot(ex, ey));
     }
     const m = [u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, f.n[0], f.n[1], f.n[2], 0, f.c[0], f.c[1], f.c[2], 1];
-    const font = (size: number) => `font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:${size.toFixed(1)}px;color:${look.tx};line-height:1;position:absolute;left:50%;top:50%;`;
+    const font = (size: number) => `font-family:Alegreya,Georgia,serif;font-variant-numeric:lining-nums;font-weight:700;font-size:${size.toFixed(1)}px;color:${look.tx};line-height:1;position:absolute;left:50%;top:50%;`;
 
     let labels: DieLabelView[];
     if (s.vertVal) {
