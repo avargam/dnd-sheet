@@ -6,7 +6,8 @@
 export type AccentId = "lapis" | "bermellon" | "verdigris" | "purpura" | "siena" | "carbon";
 
 export interface Accent {
-  name: { es: string; en: string };
+  /** Nombre del pigmento, en el selector del editor. */
+  name: string;
   /** Fondo de los botones principales, texto destacado. */
   base: string;
   /** Pulsado, elegido. */
@@ -20,12 +21,12 @@ export interface Accent {
 export const DEFAULT_ACCENT: AccentId = "lapis";
 
 export const ACCENTS: Record<AccentId, Accent> = {
-  lapis: { name: { es: "Lapislázuli", en: "Lapis lazuli" }, base: "#27407A", strong: "#1F3466", hi: "#30498A", rule: "#2A4580" },
-  bermellon: { name: { es: "Bermellón", en: "Vermilion" }, base: "#9E3320", strong: "#7E291A", hi: "#A64332", rule: "#A33B28" },
-  verdigris: { name: { es: "Verdigrís", en: "Verdigris" }, base: "#2D6758", strong: "#245246", hi: "#3E7365", rule: "#356D5E" },
-  purpura: { name: { es: "Púrpura tiria", en: "Tyrian purple" }, base: "#672A5B", strong: "#522249", hi: "#733B68", rule: "#6D3362" },
-  siena: { name: { es: "Siena tostada", en: "Burnt sienna" }, base: "#8A4A1F", strong: "#6E3B19", hi: "#935831", rule: "#8F5128" },
-  carbon: { name: { es: "Tinta de carbón", en: "Lamp black" }, base: "#38342E", strong: "#2D2A25", hi: "#48443F", rule: "#403C36" },
+  lapis: { name: "Lapislázuli", base: "#27407A", strong: "#1F3466", hi: "#30498A", rule: "#2A4580" },
+  bermellon: { name: "Bermellón", base: "#9E3320", strong: "#7E291A", hi: "#A64332", rule: "#A33B28" },
+  verdigris: { name: "Verdigrís", base: "#2D6758", strong: "#245246", hi: "#3E7365", rule: "#356D5E" },
+  purpura: { name: "Púrpura tiria", base: "#672A5B", strong: "#522249", hi: "#733B68", rule: "#6D3362" },
+  siena: { name: "Siena tostada", base: "#8A4A1F", strong: "#6E3B19", hi: "#935831", rule: "#8F5128" },
+  carbon: { name: "Tinta de carbón", base: "#38342E", strong: "#2D2A25", hi: "#48443F", rule: "#403C36" },
 };
 
 export const ACCENT_IDS = Object.keys(ACCENTS) as AccentId[];

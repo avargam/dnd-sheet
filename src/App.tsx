@@ -12,6 +12,7 @@ import { DiceScreen } from "./screens/DiceScreen";
 import { CharactersSheet } from "./screens/character/CharactersSheet";
 import { CharacterEditor } from "./screens/character/CharacterEditor";
 import { newCharacter } from "./lib/character";
+import { useAccent } from "./lib/useAccent";
 import type { Character, ClassId } from "./types/character";
 
 /** Personaje en edición: uno nuevo (aún no guardado) o una copia de uno existente. */
@@ -34,6 +35,8 @@ function Shell() {
     return false;
   };
   useEffect(() => onBackButton(() => back.current()), []);
+  // El editor pone el acento del personaje que se edita (se ve el cambio en vivo).
+  useAccent(editing ? null : active.accent);
 
   const startEdit = (e: Editing) => { setPicker(false); setEditClass(e.character.classId); setEditing(e); };
   const close = () => { setEditing(null); setEditClass(null); };

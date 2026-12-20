@@ -47,6 +47,7 @@ describe("tokens de diseño", () => {
     /style=\{\{ width: `\$\{/, // ancho de una barra de progreso (Bar)
     /style=\{\{ left: pos\.left/, // posición de la lista desplegable (Pickers)
     /style=\{\{ "--cols"/, // columnas de .choice-grid
+    /style=\{accentVars\(/, // color de acento de otro personaje (muestras del editor, lista de personajes)
   ];
 
   it("componentes: sin estilos inline salvo las excepciones", () => {

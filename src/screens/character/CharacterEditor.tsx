@@ -16,6 +16,8 @@ import { acFormula, computeArmorClass } from "../../lib/ac";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, type AbilityKey, type Character, type ClassId } from "../../types/character";
 import { fileName } from "./CharactersSheet";
+import { ACCENTS, ACCENT_IDS, DEFAULT_ACCENT, accentVars, type AccentId } from "../../data/accents";
+import { useAccent } from "../../lib/useAccent";
 import { saveJson } from "../../lib/native";
 import { OriginEditor } from "./OriginEditor";
 import { CLASS_PROFICIENCIES } from "../../data/origins";
@@ -40,7 +42,7 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 
 /** Opciones como botones del estilo de la página (en lugar de los menús nativos). Tocar la elegida no la quita. */
 function Choices({ label, options, value, onChange, columns, wideColumns }: {
-  label: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void;
+  label: string; options: { value: string; label: ReactNode }[]; value: string; onChange: (v: string) => void;
   /** Columnas en teléfono y en tablet vertical (ver .choice-grid en global.css). */
   columns: number; wideColumns: number;
 }) {
@@ -72,6 +74,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   onClassChange: (id: ClassId) => void;
 }) {
   const [d, setD] = useState(initial);
+  useAccent(d.accent);
   // En un personaje nuevo, los atributos (matriz estándar) y los HP siguen a la clase hasta que se tocan a mano.
   const [auto, setAuto] = useState({ abilities: isNew, hp: isNew });
   // Cómo se generan las puntuaciones base: al crear, la matriz estándar; al editar, a mano.
@@ -185,6 +188,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             ref={nameInput} aria-invalid={tried && !!nameError} />
         )}</Field>
         {tried && nameError && <span className="form-error">{nameError}</span>}
+        <Choices label="Color" columns={2} wideColumns={3} value={d.accent ?? DEFAULT_ACCENT} onChange={(v) => set({ accent: v as AccentId })}
+          options={ACCENT_IDS.map((k) => ({ value: k, label: <><span className="swatch" style={accentVars(k)} aria-hidden="true" />{ACCENTS[k].name}</> }))} />
         <Choices label="Clase" columns={3} wideColumns={6} options={CLASS_IDS.map((k) => ({ value: k, label: CLASSES[k].name }))} value={d.classId} onChange={(v) => setClass(v as ClassId)} />
         <div className="edit-row">
           <span className="label">Nivel</span>
