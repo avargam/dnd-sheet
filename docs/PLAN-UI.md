@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fases 0 a 3 hechas**. Siguiente: fase 4.
+Estado: **fases 0 a 4 hechas**. Siguiente: fase 5.
 
 ## Objetivos
 
@@ -223,7 +223,7 @@ Criterio: compendio de conjuros en las 12 clases con floritura en todo el largo 
 - Revisadas las uniones de las 12 clases (tres tramos seguidos), el compendio en teléfono y en tablet, y las páginas cortas. Las capturas están en `shots/fase-3`, comparadas con `shots/fase-1` en `shots/comparar.html`.
 - **Límite**: una página apenas más alta que las dos tapas estira o encoge el tramo hasta ±50 % (con `round` entra 1 vez). Con dos o más tramos la deformación baja a ±25 % o menos.
 
-## Fase 4 · Dados en teléfono
+## Fase 4 · Dados en teléfono ✅
 
 Recomendado, combinado:
 1. **Barra de lanzar fija** (`position: sticky` al pie de la pantalla, encima de la barra inferior), con total, modificador compacto (− +0 +) y **Lanzar**. Siempre al alcance del pulgar. La tarjeta del resultado queda para el desglose.
@@ -235,6 +235,14 @@ Recomendado, combinado:
 Opcionales: vibración corta al asentarse (Capacitor Haptics) y agitar para lanzar (`devicemotion`, desactivable).
 
 Criterio: a 360×740 se eligen los dados, el modificador y el modo y se lanza sin desplazar. En tablet nada empeora.
+
+### Resultado
+- Sin desplazar a 360×640, 360×740 y 390×844, también tras lanzar con el historial a la vista. Antes, a 360×740, Lanzar terminaba en el píxel 786 de 680 visibles.
+- **Bandeja**: en vez de `32dvh`, el alto libre de la pantalla (`100dvh` menos las zonas seguras y unos 400 px del resto), entre 170 y 270 px: a 740 px de alto queda en 270 y a 640 en 240. El zoom se calcula midiendo la bandeja (`ResizeObserver`), así vale igual en teléfono y en tablet.
+- **Barra de lanzar**: siempre al pie en teléfono (la pantalla ocupa todo el alto visible); en tablet va tras las fichas, porque la bandeja ya llena el ancho (hasta 560 px de alto) y quedaba un hueco grande.
+- **Fichas**: tocar añade y mantener pulsado (450 ms) quita, repitiendo cada 300 ms. Se dejó fuera **deslizar para quitar**: choca con el desplazamiento de la página. El aviso «Toca un dado para añadirlo y mantenlo pulsado para quitarlo» ocupa el lugar del desglose hasta la primera tirada. Si la mesa está llena, las fichas vacías se atenúan, pero se puede seguir quitando.
+- **Modos**: segmentado de 42 px; los deshabilitados llevan «con 2 d20» dentro.
+- **Opcionales** (vibración al asentarse y agitar para lanzar): no se hicieron. La vibración necesita `@capacitor/haptics`.
 
 ## Fase 5 · Menos «hecho con IA» y pulido de los gráficos
 

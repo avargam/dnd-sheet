@@ -48,7 +48,7 @@
 - Las florituras se pintan por mitades a lo sumo a 560 px de ancho (`--flourish-w`): el trazo no engorda y el centro de los bordes superior e inferior queda libre.
 - Hoja: PG junto a CA/VEL, paneles de clase lado a lado, atributos en fila con las salvaciones alineadas debajo y las 18 habilidades siempre visibles (tocar un atributo las resalta y muestra su prueba).
 - Reglas y Objetos: lista a la izquierda y el elemento elegido completo en un panel fijo a la derecha (sin modal).
-- Acciones y conjuros: dos tarjetas a la vista en cada baraja, ambas activas. Dados: bandeja más grande (solo visual) y los dados en una fila. Editor: opciones, atributos y habilidades en más columnas.
+- Acciones y conjuros: dos tarjetas a la vista en cada baraja, ambas activas. Dados: bandeja más grande (solo visual) y la barra de lanzar justo tras las fichas. Editor: opciones, atributos y habilidades en más columnas.
 
 ## Navegación
 Barra inferior con 5 pestañas: **Hoja · Acciones · Objetos · Reglas · Dados**.
@@ -131,6 +131,8 @@ Buscador y filtros por categoría, lista con **tu número** al lado. Al abrir un
 - Selección múltiple de tipos (d4, d6, d8, d10, d12, d20, d100), máximo 12 dados en mesa.
 - Animación 3D con física (CSS 3D); el resultado está predeterminado y el dado se asienta mostrándolo.
 - Modificador, ventaja/desventaja, historial de las últimas 3 tiradas. Acceso desde la barra de navegación.
+- En teléfono se elige y se lanza sin desplazar: la **barra de lanzar** (total, modificador y Lanzar) va al pie y queda fija si la página se desplaza; **tocar la mesa también lanza**. La bandeja toma el alto libre (`--tray-free`, entre 170 y 270 px; hasta 560 en tablet) y el plano de 320 px se escala con `zoom` (`--tray-k`), sin tocar la física.
+- Selector en **una fila de ocho fichas** (siete dados y el contador de la mesa): tocar añade y mantener pulsado quita (`src/lib/usePressHold.ts`; con teclado, Supr). Los modos son un segmentado y los que no se pueden usar dicen «con 2 d20».
 - Motor: `src/lib/dice/diceEngine.ts` (física con cannon-es); hook de React: `useDiceTray.ts`; pantalla: `screens/DiceScreen.tsx`. Ref: `DadosBandeja`.
 
 ## Notas sobre los HTML de referencia
