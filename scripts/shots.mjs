@@ -2,6 +2,7 @@
 //
 //   npm run shots -- antes                 todas las capturas en shots/antes/
 //   npm run shots -- despues --only dados  solo los casos cuyo nombre contiene «dados»
+//   npm run shots -- siena --accent siena  todos los personajes con ese color de acento (src/data/accents.ts)
 //   npm run shots -- --compare antes despues   shots/comparar.html con ambas lado a lado
 //
 // Levanta su propio servidor de Vite, fija el personaje y el idioma con localStorage (como lo dejaría la app)
@@ -68,7 +69,7 @@ function plan(only) {
   return shots;
 }
 
-async function capture(label, only) {
+async function capture(label, only, accent) {
   const shots = plan(only);
   if (!shots.length) throw new Error(`Ningún caso coincide con «${only}»`);
   const dir = join(OUT, label);
@@ -90,6 +91,16 @@ async function capture(label, only) {
       await p.goto(url);
       await p.addStyleTag({ content: FREEZE });
       await p.locator("nav.nav").waitFor();
+      if (accent) {
+        // La app ya guardó los personajes de ejemplo: se les pone el color y se recarga.
+        await p.evaluate((a) => {
+          const list = JSON.parse(localStorage.getItem("dnd-sheet:v1"));
+          localStorage.setItem("dnd-sheet:v1", JSON.stringify(list.map((c) => ({ ...c, accent: a }))));
+        }, accent);
+        await p.reload();
+        await p.addStyleTag({ content: FREEZE });
+        await p.locator("nav.nav").waitFor();
+      }
       await s.steps(p);
       await p.evaluate(() => document.fonts.ready);
       await p.waitForLoadState("networkidle");
@@ -133,8 +144,8 @@ if (args[0] === "--compare") {
   if (args.length !== 3) throw new Error("Uso: --compare <tanda-a> <tanda-b>");
   await compare(args[1], args[2]);
 } else {
-  const label = args.find((x) => !x.startsWith("--") && args[args.indexOf(x) - 1] !== "--only");
-  if (!label) throw new Error("Uso: npm run shots -- <tanda> [--only <texto>]");
-  const i = args.indexOf("--only");
-  await capture(label, i >= 0 ? args[i + 1] : undefined);
+  const option = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+  const label = args.find((x, i) => !x.startsWith("--") && !["--only", "--accent"].includes(args[i - 1]));
+  if (!label) throw new Error("Uso: npm run shots -- <tanda> [--only <texto>] [--accent <color>]");
+  await capture(label, option("--only"), option("--accent"));
 }
