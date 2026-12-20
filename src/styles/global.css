@@ -14,20 +14,23 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
     radial-gradient(ellipse farthest-corner at 50% 50%, var(--vignette-clear) 55%, var(--vignette) 100%),
     var(--bg) url("../assets/parchment.svg") 0 0 / 100% auto repeat-y;
 }
-/* Florituras (SVG 390×784, "crecimiento asimétrico"): a la izquierda, la esquina superior baja hasta ~45 % y
-   la enredadera inferior sube desde ahí; a la derecha, la enredadera superior llega hasta ~70 %.
-   Cada mitad se pinta en dos capas (arriba anclada arriba, abajo anclada abajo) recortadas a su zona, así no se
-   deforma ni se mete hacia adentro. El SVG se dibuja a lo sumo a --flourish-w de ancho: en pantallas anchas
-   cada mitad queda pegada a su borde con su escala y el centro de los bordes superior e inferior queda libre. */
-.flourish { position: absolute; width: min(100%, var(--flourish-w)); aspect-ratio: 390 / 784; background: no-repeat 0 0 / 100% 100%; pointer-events: none; }
+/* Florituras: cada lado es una columna de tres piezas (scripts/flourishes/split.mjs): la tapa superior, el tramo
+   del tallo que se repite hasta llenar el alto y la tapa inferior. `round` escala el tramo para que entre un número
+   entero de veces, así no queda cortado. Las tapas se solapan --fl-overlap unidades con el tramo para que sus motivos
+   no se corten. En una página más baja que las dos tapas, las tapas se recortan (la de arriba por abajo y viceversa).
+   Cada pieza se pinta dos veces: el oro como imagen y, encima, lo que iba en lapislázuli como máscara en --accent.
+   A lo sumo --flourish-w de ancho: en pantallas anchas cada mitad queda pegada a su borde con su escala. */
+.flourish { position: absolute; top: 0; bottom: 0; width: min(50%, var(--flourish-w) / 2); display: flex; flex-direction: column; pointer-events: none; }
 .flourish.left { left: 0; }
 .flourish.right { right: 0; }
-.flourish.top { top: 0; }
-.flourish.bottom { bottom: 0; }
-.flourish.top.left { clip-path: inset(0 50% 55% 0); }
-.flourish.bottom.left { clip-path: inset(45% 50% 0 0); }
-.flourish.top.right { clip-path: inset(0 0 30% 50%); }
-.flourish.bottom.right { clip-path: inset(70% 0 0 50%); }
+.fl { position: relative; flex: 0 1 auto; min-height: 0; background: no-repeat 0 0 / 100% auto; }
+.fl::after { content: ""; position: absolute; inset: 0; background: var(--accent); -webkit-mask: no-repeat 0 0 / 100% auto; mask: no-repeat 0 0 / 100% auto; }
+.fl.top { aspect-ratio: 195 / var(--fl-top-h); margin-bottom: calc(var(--fl-overlap) / -195 * 100%); background-image: var(--fl-top); }
+.fl.top::after { -webkit-mask-image: var(--fl-top-a); mask-image: var(--fl-top-a); }
+.fl.mid { flex: 1 1 0; background-image: var(--fl-mid); background-repeat: no-repeat round; }
+.fl.mid::after { -webkit-mask-image: var(--fl-mid-a); mask-image: var(--fl-mid-a); -webkit-mask-repeat: no-repeat round; mask-repeat: no-repeat round; }
+.fl.bottom { aspect-ratio: 195 / var(--fl-bottom-h); margin-top: calc(var(--fl-overlap) / -195 * 100%); background-image: var(--fl-bottom); background-position: 0 100%; }
+.fl.bottom::after { -webkit-mask-image: var(--fl-bottom-a); mask-image: var(--fl-bottom-a); -webkit-mask-position: 0 100%; mask-position: 0 100%; }
 .screen { position: relative; z-index: 1; padding: var(--s7) var(--pad-x) var(--s6); display: flex; flex-direction: column; gap: var(--s3); }
 
 .tile { background: var(--container); border: 1px solid var(--gold-border); border-radius: var(--r); padding: var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s2); }

@@ -42,7 +42,7 @@ describe("tokens de diseño", () => {
 
   // Excepciones: valores que dependen de datos en tiempo de ejecución.
   const ALLOWED_INLINE = [
-    /style=\{\{ backgroundImage: `url\(/, // la floritura de la clase (Parchment)
+    /style=\{flourishVars\(/, // las piezas de la floritura de la clase (Parchment)
     /style=\{cssToObject\(/, // transformaciones del motor de dados
     /style=\{\{ width: `\$\{/, // ancho de una barra de progreso (Bar)
     /style=\{\{ left: pos\.left/, // posición de la lista desplegable (Pickers)

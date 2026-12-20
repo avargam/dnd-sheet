@@ -1,0 +1,149 @@
+{
+  "overlap": 14,
+  "classes": {
+    "barbaro": {
+      "left": {
+        "top": 455,
+        "mid": 149,
+        "bottom": 208
+      },
+      "right": {
+        "top": 220.5,
+        "mid": 196.5,
+        "bottom": 395
+      }
+    },
+    "bardo": {
+      "left": {
+        "top": 463.5,
+        "mid": 170.5,
+        "bottom": 178
+      },
+      "right": {
+        "top": 222.5,
+        "mid": 151.5,
+        "bottom": 438
+      }
+    },
+    "brujo": {
+      "left": {
+        "top": 461,
+        "mid": 149,
+        "bottom": 202
+      },
+      "right": {
+        "top": 194,
+        "mid": 235.5,
+        "bottom": 382.5
+      }
+    },
+    "clerigo": {
+      "left": {
+        "top": 472,
+        "mid": 159,
+        "bottom": 181
+      },
+      "right": {
+        "top": 126.5,
+        "mid": 263,
+        "bottom": 422.5
+      }
+    },
+    "druida": {
+      "left": {
+        "top": 454.5,
+        "mid": 186.5,
+        "bottom": 171
+      },
+      "right": {
+        "top": 204,
+        "mid": 220.5,
+        "bottom": 387.5
+      }
+    },
+    "explorador": {
+      "left": {
+        "top": 513,
+        "mid": 147.5,
+        "bottom": 151.5
+      },
+      "right": {
+        "top": 188.5,
+        "mid": 235.5,
+        "bottom": 388
+      }
+    },
+    "guerrero": {
+      "left": {
+        "top": 526.5,
+        "mid": 222.5,
+        "bottom": 63
+      },
+      "right": {
+        "top": 243.5,
+        "mid": 152,
+        "bottom": 416.5
+      }
+    },
+    "hechicero": {
+      "left": {
+        "top": 464.5,
+        "mid": 170.5,
+        "bottom": 177
+      },
+      "right": {
+        "top": 197.5,
+        "mid": 202.5,
+        "bottom": 412
+      }
+    },
+    "mago": {
+      "left": {
+        "top": 474.5,
+        "mid": 149,
+        "bottom": 188.5
+      },
+      "right": {
+        "top": 183,
+        "mid": 235.5,
+        "bottom": 393.5
+      }
+    },
+    "monje": {
+      "left": {
+        "top": 479,
+        "mid": 179,
+        "bottom": 154
+      },
+      "right": {
+        "top": 177.5,
+        "mid": 212,
+        "bottom": 422.5
+      }
+    },
+    "paladin": {
+      "left": {
+        "top": 470.5,
+        "mid": 140,
+        "bottom": 201.5
+      },
+      "right": {
+        "top": 126.5,
+        "mid": 277.5,
+        "bottom": 408
+      }
+    },
+    "picaro": {
+      "left": {
+        "top": 467,
+        "mid": 186.5,
+        "bottom": 158.5
+      },
+      "right": {
+        "top": 200,
+        "mid": 176,
+        "bottom": 436
+      }
+    }
+  }
+}
