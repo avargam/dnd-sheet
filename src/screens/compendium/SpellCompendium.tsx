@@ -106,7 +106,7 @@ export function SpellCompendium() {
         <button className="chip-filter" aria-pressed={noConc} onClick={() => setNoConc((x) => !x)}>Sin concentración</button>
       </div>
       <div className="row between">
-        <span className="label" role="status">{list.length} conjuros{cls !== "todas" ? ` · lista de ${CLASSES[cls].name.toLowerCase()}` : ""}</span>
+        <span className="label" role="status">{list.length} conjuros{cls !== "todas" ? ` de la lista de ${CLASSES[cls].name.toLowerCase()}` : ""}</span>
         <button className="text-btn flush" onClick={() => setEditing("new")}>+ Conjuro propio</button>
       </div>
 
@@ -121,9 +121,9 @@ export function SpellCompendium() {
                   <span className="compendium-name">{nameOf(s)}</span>
                   <span className="compendium-meta">
                     {en?.[s.id]
-                      ? `${s.level === 0 ? "Cantrip" : `Level ${s.level}`} · ${en[s.id].school}`
-                      : `${s.level === 0 ? "Truco" : `${s.level}.º`} · ${s.school}`}
-                    {s.concentration ? (en?.[s.id] ? " · Concentration" : " · Conc.") : ""}{s.ritual ? " · Ritual" : ""}
+                      ? `${s.level === 0 ? "Cantrip" : `Level ${s.level}`}, ${en[s.id].school}`
+                      : `${s.level === 0 ? "Truco" : `${s.level}.º`}, ${s.school.toLowerCase()}`}
+                    {s.concentration ? (en?.[s.id] ? ", concentration" : ", conc.") : ""}{s.ritual ? ", ritual" : ""}
                     {r.tag && <span className="prep-badge">{r.tag}</span>}
                   </span>
                 </button>

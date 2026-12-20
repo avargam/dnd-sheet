@@ -295,7 +295,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
                   const origin = on ? undefined : fromOrigin.get(s.id);
                   return (
                     <ChipWithInfo key={s.id} name={s.name} pressed={on} disabled={!!origin} onToggle={() => toggleSpell(s.id)} onInfo={() => info.showSpell(s.id)}>
-                      {s.name}{origin ? ` · ya lo tienes (${origin})` : ""}
+                      {s.name}{origin ? ` (ya lo tienes por ${origin})` : ""}
                     </ChipWithInfo>
                   );
                 })}

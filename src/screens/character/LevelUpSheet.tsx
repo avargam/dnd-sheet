@@ -82,7 +82,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
               </>
             ) : (
               <details className="levelup-details">
-                <summary className="label">Se aplica solo · {changes.length} cambios</summary>
+                <summary className="label">Se aplica solo ({changes.length} cambios)</summary>
                 {auto}
               </details>
             )}
@@ -152,7 +152,7 @@ function PickChips({ label, options, picked, locked = [], max, onToggle, spells 
       {options.map((o) => {
         const lock = locked.includes(o.id);
         const on = lock || picked.includes(o.id);
-        const text = <>{o.name}{lock ? " · ya lo tienes" : ""}</>;
+        const text = <>{o.name}{lock ? " (ya lo tienes)" : ""}</>;
         return spells
           ? <ChipWithInfo key={o.id} name={o.name} pressed={on} disabled={lock || (!on && fresh.length >= max)} onToggle={() => onToggle(o.id)} onInfo={() => info.showSpell(o.id)}>{text}</ChipWithInfo>
           : (
@@ -181,10 +181,10 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
         <>
           <div className="spell-pick" role="radiogroup" aria-label="Cómo subir los HP">
             <button role="radio" className="chip-filter" aria-checked={s.hp?.mode === "avg"} aria-pressed={s.hp?.mode === "avg"} onClick={() => setS((x) => ({ ...x, hp: { mode: "avg" } }))}>
-              Promedio · {fmt(Math.max(1, hpAverage(after) + bonus))}
+              Promedio ({fmt(Math.max(1, hpAverage(after) + bonus))})
             </button>
             <button role="radio" className="chip-filter" aria-checked={s.hp?.mode === "roll"} aria-pressed={s.hp?.mode === "roll"} onClick={() => setS((x) => ({ ...x, hp: { mode: "roll", roll } }))}>
-              Mi tirada · 1d{die} {fmt(bonus)}
+              Mi tirada (1d{die} {fmt(bonus)})
             </button>
           </div>
           {s.hp?.mode === "roll" && (

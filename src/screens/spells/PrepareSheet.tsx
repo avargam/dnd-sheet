@@ -120,13 +120,13 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
 function PrepRow({ spell: s, on, locked, disabled, onToggle, onLock, onInfo }: {
   spell: Spell; on: boolean; locked?: string; disabled: boolean; onToggle: () => void; onLock: () => void; onInfo: () => void;
 }) {
-  const meta = [s.school, s.concentration && "Concentración", s.ritual && "Ritual"].filter(Boolean).join(" · ");
+  const meta = [s.school, s.concentration && "Concentración", s.ritual && "Ritual"].filter(Boolean).join(", ");
   const fromClass = locked && locked !== "Marcado por ti";
   return (
     <div className={`prep-row ${on ? "on" : ""}`}>
       <div className="grow">
         <div className="prep-name">{s.name}</div>
-        <div className="prep-meta">{meta}{locked && <span className="prep-badge">Siempre · {locked}</span>}</div>
+        <div className="prep-meta">{meta}{locked && <span className="prep-badge">Siempre ({locked})</span>}</div>
       </div>
       <InfoButton label={`Ver ${s.name}`} onClick={onInfo} />
       {!fromClass && (

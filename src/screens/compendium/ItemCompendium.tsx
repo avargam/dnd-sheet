@@ -115,7 +115,7 @@ export function ItemCompendium() {
       </div>
       <span className="label" role="status">
         {section === "magicos" && !magic ? "Cargando objetos mágicos…" : `${list.length} objetos`}
-        {added && ` · Agregado a tu inventario: ${added}`}
+        {added && `. Agregado a tu inventario: ${added}`}
       </span>
 
       {list.length === 0 && (section === "equipo" || magic) && <p className="hint empty">Ningún objeto con estos filtros.</p>}
@@ -132,11 +132,11 @@ export function ItemCompendium() {
                   <span className="compendium-meta">
                     {isGear
                       ? gearEn?.[x.key]
-                        ? [gearEn[x.key].meta, ...(gearEn[x.key].rows ?? []).filter(([k]) => k === "Cost" || k === "Weight").map(([, v]) => v)].join(" · ")
-                        : [GEAR_KIND_LABEL[x.kind], x.cost, x.weight ? `${x.weight} lb` : ""].filter(Boolean).join(" · ")
+                        ? [gearEn[x.key].meta, ...(gearEn[x.key].rows ?? []).filter(([k]) => k === "Cost" || k === "Weight").map(([, v]) => v)].join(", ")
+                        : [GEAR_KIND_LABEL[x.kind], x.cost, x.weight ? `${x.weight} lb` : ""].filter(Boolean).join(", ")
                       : en?.[x.key]
                         ? en[x.key].meta
-                        : [x.type, x.rarity, x.attunement ? "Sintonía" : "", x.variants ? `${x.variants.length} variantes` : ""].filter(Boolean).join(" · ")}
+                        : [x.type, x.rarity, x.attunement ? "Sintonía" : "", x.variants ? `${x.variants.length} variantes` : ""].filter(Boolean).join(", ")}
                     {n > 0 && <span className="prep-badge">En tu inventario{n > 1 ? ` ×${n}` : ""}</span>}
                   </span>
                 </button>
@@ -196,13 +196,13 @@ function MagicDetail({ m, en, loadingEn, onAdd, added }: {
   const base = magicBase(m, v);
   const rows: [string, string][] = [["Tipo", m.type], ["Rareza", v?.rarity ?? m.rarity]];
   if (m.attunement) rows.push(["Sintonía", m.attunement === true ? "Requiere sintonía" : `Requiere sintonía ${m.attunement}`]);
-  if (m.charges) rows.push(["Cargas", `${m.charges.max}${m.charges.recharge ? ` · recupera ${m.charges.recharge} ${m.charges.reset === "dawn" ? "al amanecer" : "al descansar"}` : ""}`]);
+  if (m.charges) rows.push(["Cargas", `${m.charges.max}${m.charges.recharge ? `; recupera ${m.charges.recharge} ${m.charges.reset === "dawn" ? "al amanecer" : "al descansar"}` : ""}`]);
   if (base?.weapon) rows.push(["Arma", `${base.name}: ${base.weapon.dice}${v?.bonus ? `+${v.bonus}` : ""} ${base.weapon.damageType}`]);
   if (base?.armor) rows.push(["Armadura", base.text.replace(/^Armadura \w+: /, `${base.name}: `)]);
   const weight = v?.weight ?? m.weight ?? base?.weight;
   if (weight) rows.push(["Peso", `${weight} lb`]);
   const variantLabel = (x: NonNullable<SrdMagicItem["variants"]>[number]) =>
-    en ? en.variants?.[x.key] ?? x.label : `${x.label}${x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` · ${x.rarity}` : ""}`;
+    en ? en.variants?.[x.key] ?? x.label : `${x.label}${x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` (${x.rarity})` : ""}`;
   return (
     <div className="spell-detail" lang={en ? "en" : undefined}>
       {/* En inglés, como en el libro: la línea de tipo, rareza y sintonía y el texto original. */}

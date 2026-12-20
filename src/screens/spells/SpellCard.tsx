@@ -42,8 +42,8 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
 
   const name = en?.name ?? s.name;
   const subtitle = en
-    ? [en.school, s.level === 0 ? "Cantrip" : `Level ${s.level}`, en.time].join(" · ")
-    : [s.school, s.level === 0 ? "Truco" : `Nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(" · ");
+    ? [en.school, s.level === 0 ? "cantrip" : `level ${s.level}`, en.time].join(", ")
+    : [s.school, s.level === 0 ? "truco" : `nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(", ");
   const range = en?.range ?? s.range;
   const area = s.area && (en ? areaWithAlt(s.area, s.areaAlt, "en") + (s.areaFrom === "self" ? " from you" : "") : areaWithAlt(s.area, s.areaAlt) + (s.areaFrom === "self" ? " desde ti" : ""));
   const material = en ? /\bM \((.+)\)$/.exec(en.components)?.[1] : typeof s.components.m === "string" ? s.components.m : undefined;
@@ -58,19 +58,21 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   stats.push([L.duration, (s.concentration ? L.conc : "") + (en ? (s.concentration ? en.duration.toLowerCase() : en.duration) : s.duration)]);
 
   const cast = (ritual = false) => update((x) => castSpell(x, s, chosen?.key, { ritual }));
-  const castLabel = turnUsed
-    ? `Ya usaste tu ${TURN_LABEL[s.time as keyof typeof TURN_LABEL]}`
+  // El botón dice «Lanzar» y, debajo, qué marca o gasta (o por qué no se puede).
+  const castNote = turnUsed
+    ? `ya usaste tu ${TURN_LABEL[s.time as keyof typeof TURN_LABEL]}`
     : s.level === 0
-      ? `Lanzar${s.time === "minute" ? "" : ` · marca ${TURN_LABEL[s.time]}`}`
+      ? s.time === "minute" ? null : `marca ${TURN_LABEL[s.time]}`
       : noSlot
-        ? options.length ? <>Sin <i>slots</i> de ese nivel</> : <>No tienes <i>slots</i> para este nivel</>
+        ? options.length ? <>sin <i>slots</i> de ese nivel</> : <>no tienes <i>slots</i> para este nivel</>
         : chosen!.key === "pacto"
-          ? <>Lanzar · gasta <i>slot</i> de pacto</>
+          ? <>gasta <i>slot</i> de pacto</>
           : chosen!.key.startsWith("libre:")
-            ? <>Lanzar sin <i>slot</i> · quedan {chosen!.current - 1}</>
+            ? <>sin <i>slot</i>; quedan {chosen!.current - 1}</>
           : chosen!.key === "enfoque"
-            ? "Lanzar · gasta 1 punto de enfoque"
-          : <>Lanzar · gasta <i>slot</i> de <span className="digits">{ord(chosen!.level)}</span></>;
+            ? "gasta 1 punto de enfoque"
+          : <>gasta <i>slot</i> de <span className="digits">{ord(chosen!.level)}</span></>;
+  const ritualButton = <button className="btn stacked" onClick={() => cast(true)}>Lanzar como ritual<small>10 min más, sin <i>slot</i></small></button>;
 
   return (
     <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${name}, ${position}`} lang={en ? "en" : undefined}>
@@ -116,7 +118,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
           <p className="hint flush">
             {full ? `No está preparado y ya tienes ${preparedMax(c)} preparados: quita uno para prepararlo.` : "No está preparado: prepáralo para poder lanzarlo."}
           </p>
-          {s.ritual && c.classId === "mago" && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin <i>slot</i></button>}
+          {s.ritual && c.classId === "mago" && ritualButton}
           <button className="btn" disabled={full} onClick={() => update((x) => togglePrepared(x, s.id))}>Preparar</button>
         </>
       ) : (
@@ -126,16 +128,17 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
               <span className="label">Lanzar con</span>
               <div className="cast-options" role="radiogroup" aria-label="Slot de conjuro">
                 {options.map((o) => (
-                  <button key={o.key} role="radio" aria-checked={o.key === chosen?.key} className="btn cast-option" disabled={o.current <= 0} onClick={() => setSlotKey(o.key)}>
-                    {o.key === "pacto" ? "Pacto" : o.key.startsWith("libre:") ? "Gratis" : o.key === "enfoque" ? "Enfoque" : ord(o.level)} · {o.current}
+                  <button key={o.key} role="radio" aria-checked={o.key === chosen?.key} className="btn cast-option stacked" disabled={o.current <= 0} onClick={() => setSlotKey(o.key)}>
+                    {o.key === "pacto" ? "Pacto" : o.key.startsWith("libre:") ? "Gratis" : o.key === "enfoque" ? "Enfoque" : ord(o.level)}
+                    <small>quedan {o.current}</small>
                   </button>
                 ))}
               </div>
             </div>
           )}
           {breaksConcentration && !turnUsed && !noSlot && <p className="hint flush">Al lanzarlo dejas de concentrarte en {breaksConcentration}.</p>}
-          <button className="btn primary" disabled={turnUsed || noSlot} onClick={() => cast()}>{castLabel}</button>
-          {s.ritual && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin <i>slot</i></button>}
+          <button className="btn primary stacked" disabled={turnUsed || noSlot} onClick={() => cast()}>Lanzar{castNote && <small>{castNote}</small>}</button>
+          {s.ritual && ritualButton}
           {s.level > 0 && <button className="text-btn flush center" onClick={() => update((x) => togglePrepared(x, s.id))}>Quitar de preparados</button>}
         </>
       )}

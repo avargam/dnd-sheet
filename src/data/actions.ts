@@ -70,10 +70,10 @@ const COST: Record<string, (n: number) => string> = {
 };
 const costText = (key: string, n: number) => COST[key]?.(n) ?? "1 uso";
 
-/** Botón que marca la parte del turno («Usar · marca acción adicional»). */
-const mark = (turn: TurnPart, label = "Usar"): ActionUse => ({ label: `${label} · marca ${TURN_NAME[turn]}`, turn });
+/** Botón que marca la parte del turno («Usar», debajo «marca acción adicional»). */
+const mark = (turn: TurnPart, label = "Usar"): ActionUse => ({ label, note: `marca ${TURN_NAME[turn]}`, turn });
 /** Botón que gasta un recurso (y marca la parte del turno, si se indica). */
-const pay = (key: string, n: number, turn?: TurnPart, label = "Usar"): ActionUse => ({ label: `${label} · gasta ${costText(key, n)}`, ...(turn ? { turn } : {}), spend: { key, n } });
+const pay = (key: string, n: number, turn?: TurnPart, label = "Usar"): ActionUse => ({ label, note: `gasta ${costText(key, n)}`, ...(turn ? { turn } : {}), spend: { key, n } });
 
 interface Def {
   id: string;
@@ -501,7 +501,7 @@ const classDefs: Def[] = [
     stats: (c) => [["Daño", `1${martialArtsDie(c)}${fmt(mod(c, "WIS"))} necrótico`, true]], text: "Sumas daño necrótico al golpe.", uses: [pay("enfoque", 1)] },
   { id: "misericordia-definitiva", name: "Mano de la misericordia definitiva", kind: "action", source: "Misericordia 17", has: sub("monje", "Guerrero de la Misericordia", 17),
     text: "Devuelves la vida a una criatura muerta hace menos de 24 horas, con 4d10 + WIS HP y sin varios estados.",
-    uses: [{ label: "Usar · gasta 5 de enfoque y el uso", turn: "action", spend: [{ key: "enfoque", n: 5 }, { key: "uso:misericordia", n: 1 }] }] },
+    uses: [{ label: "Usar", note: "gasta 5 de enfoque y el uso", turn: "action", spend: [{ key: "enfoque", n: 5 }, { key: "uso:misericordia", n: 1 }] }] },
   { id: "paso-sombra", name: "Paso de sombra", kind: "bonus", source: "Sombra 6", has: sub("monje", "Guerrero de la Sombra", 6), tags: ["En luz tenue u oscuridad"],
     text: "Te teletransportas hasta 60 ft a otro espacio en penumbra u oscuridad y tienes ventaja en tu siguiente ataque cuerpo a cuerpo del turno." },
   { id: "manto-sombras", name: "Manto de sombras", kind: "action", source: "Sombra 17", has: sub("monje", "Guerrero de la Sombra", 17), tags: ["En luz tenue u oscuridad"],
@@ -715,7 +715,7 @@ const itemActions = (c: Character): CombatAction[] =>
       id: `objeto:${it.id}`, name: it.name, kind: turn, source: "Objeto", tags: [],
       stats: left ? [[it.control === "counter" ? "Quedan" : "Cargas", left]] : [],
       text: it.text.split(/\n{2,}/)[0],
-      uses: [{ label: `Usar · marca ${TURN_NAME[turn]}${spends ? (it.control === "counter" ? " y gasta uno" : " y gasta una carga") : ""}`, turn, ...(spends ? { item: it.id } : {}) }],
+      uses: [{ label: "Usar", note: `marca ${TURN_NAME[turn]}${spends ? (it.control === "counter" ? " y gasta uno" : " y gasta una carga") : ""}`, turn, ...(spends ? { item: it.id } : {}) }],
     }];
   });
 

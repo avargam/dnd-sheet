@@ -43,6 +43,8 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 /* Cabecera de grupo: Cinzel sin mayúsculas forzadas (sus minúsculas son versalitas) y un rombo dorado. */
 .heading { display: inline-flex; align-items: center; gap: var(--s3); font-family: var(--font-head); font-size: var(--fs-md); font-weight: 700; letter-spacing: 0.02em; line-height: 1.2; color: var(--ink); }
 .heading::before { content: ""; flex: none; width: 5px; height: 5px; transform: rotate(45deg); background: var(--gold-line); }
+/* Valor junto a una etiqueta o cabecera («Trasfondo  Sabio»): texto normal, sin versalitas. */
+.label-value { margin-left: var(--s4); font-family: var(--font-body); font-size: var(--fs-md); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .num { font-family: var(--font-head); font-weight: 700; line-height: 1.05; }
 /* Botones: marco dorado con filete interior (como las cabeceras), etiqueta en Cinzel. Primario = lapislázuli con filete de oro. */
 .btn {
@@ -54,6 +56,8 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
   transition: transform 0.06s, background-color 0.15s, box-shadow 0.15s;
 }
+/* Botón de dos líneas: la acción y, debajo, qué marca o gasta. */
+.btn.stacked { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); min-height: 52px; padding-block: var(--s3); }
 .btn small { font-family: var(--font-body); font-size: var(--fs-md); font-weight: 600; letter-spacing: 0.04em; font-variant-caps: all-small-caps; }
 .btn:active { transform: translateY(1px); background: var(--btn-pressed); box-shadow: var(--btn-rule), inset 0 1px 3px var(--shade-warm); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -631,7 +635,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 /* Rasgos de clase (Hoja › Clase y Reglas › Clases) */
 .class-features { gap: var(--s4); }
 .feature-level { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--gold-border); }
-.feature-meta { font-weight: 400; color: var(--muted); font-size: var(--fs-sm); }
+.feature-meta { margin-left: var(--s4); font-weight: 400; color: var(--muted); font-size: var(--fs-sm); }
 .class-feature .feature-text { margin: 0; }
 .class-feature .rich-list { margin: var(--s1) 0; padding-left: var(--s6); }
 .feature-upcoming { opacity: .8; display: flex; flex-direction: column; gap: var(--s4); }

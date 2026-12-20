@@ -62,4 +62,13 @@ describe("tokens de diseño", () => {
       .flatMap((f) => offending(f, read(f), (line) => COLOR.test(line.replace(/&#\d+;/g, ""))));
     expect(bad).toEqual([]);
   });
+
+  it("sin «·» como separador en los textos (docs/PLAN-UI.md, 5.5)", () => {
+    // Se quitan los comentarios; migrate.ts lo lee en subtítulos guardados con el formato antiguo.
+    const stripComments = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, "")).replace(/(^|[^:])\/\/.*$/gm, "$1");
+    const bad = [...files(".", ".ts"), ...files(".", ".tsx")]
+      .filter((f) => !/\.test\.tsx?$/.test(f) && !f.endsWith("migrate.ts"))
+      .flatMap((f) => offending(f, stripComments(read(f)), (line) => line.includes("·")));
+    expect(bad).toEqual([]);
+  });
 });

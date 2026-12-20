@@ -27,7 +27,7 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
       <header className="spell-head">
         <div className="grow">
           <h2 className="spell-name"><Inline text={a.name} /></h2>
-          <div className="spell-sub">{a.source} · {KIND_LABEL[a.kind]}</div>
+          <div className="spell-sub">{a.source}, {KIND_LABEL[a.kind].toLowerCase()}</div>
         </div>
         <span className="spell-level num" aria-hidden>{BADGE[a.kind]}</span>
       </header>
@@ -54,8 +54,9 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
       {a.uses.map((u, i) => {
         const why = !canUse(c, u) ? blocked(u) : undefined;
         return (
-          <button key={u.label} className={`btn ${i === a.uses.length - 1 ? "primary" : ""}`} disabled={!!why} onClick={() => update((x) => applyUse(x, u))}>
-            <Inline text={why ? `${u.label.split(" · ")[0]} · ${why.toLowerCase()}` : u.label} />
+          <button key={`${u.label}|${u.note}`} className={`btn stacked ${i === a.uses.length - 1 ? "primary" : ""}`} disabled={!!why} onClick={() => update((x) => applyUse(x, u))}>
+            <Inline text={u.label} />
+            {(why || u.note) && <small><Inline text={why ? why.toLowerCase() : u.note!} /></small>}
           </button>
         );
       })}

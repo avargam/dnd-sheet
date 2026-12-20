@@ -35,12 +35,12 @@ export function ClassPanel({ spec, c }: { spec: PanelSpec; c: Character }) {
       <Tile>
         <div className="row between">
           <Label><i>Slots</i></Label>
-          {ability && <span className="label accent">DC {spellSaveDC(c, ability)} · ATK {fmt(spellAttack(c, ability))}</span>}
+          {ability && <span className="row gap-3"><span className="label accent">DC {spellSaveDC(c, ability)}</span><span className="label accent">ATK {fmt(spellAttack(c, ability))}</span></span>}
         </div>
         <div className="row slots-row">
           {slots.map(([k, r]) => (
             <button key={k} className="slot-btn" onClick={() => setRes(k, r.current > 0 ? r.current - 1 : r.max)} aria-label={`Slot de nivel ${k.slice(4)}`}>
-              <span className="label">{k.slice(4)}.º · {r.current}/{r.max}</span>
+              <span className="label">{k.slice(4)}.º <span className="label-value">{r.current}/{r.max}</span></span>
               <Gems current={r.current} max={r.max} />
             </button>
           ))}

@@ -80,7 +80,7 @@ function SpeciesFeatPicker({ d, set }: { d: Character; set: (patch: Partial<Char
   const options = speciesFeatOptions(d);
   return (
     <div className="field-wrap">
-      <label className="label" htmlFor={id}>Versátil · dote de origen</label>
+      <label className="label" htmlFor={id}>Versátil: dote de origen</label>
       {/* La elegida se mantiene en la lista aunque ahora coincida con otra. */}
       <Select id={id} value={d.speciesFeat ?? ""} onChange={(v) => set({ speciesFeat: v })} placeholder="Elige una dote…"
         groups={[{ options: [...new Set([...(d.speciesFeat ? [d.speciesFeat] : []), ...options])].map((n) => ({ value: n, label: n })) }]}
@@ -132,8 +132,8 @@ export function OriginEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
       </div>
       {species && (
         <div className="field-wrap">
-          <span className="heading">Especie · {d.species}</span>
-          <span className="hint">{species.size} · {species.speed} ft · {species.traits.map((t) => t.name).join(", ")}. Los rasgos se ven en la hoja, pestaña Rasgos.</span>
+          <span className="heading">Especie<span className="label-value">{d.species}</span></span>
+          <span className="hint">{species.size}, {species.speed} ft. {species.traits.map((t) => t.name).join(", ")}. Los rasgos se ven en la hoja, pestaña Rasgos.</span>
         </div>
       )}
       {speciesGivesFeat(d.species) && <SpeciesFeatPicker d={d} set={set} />}

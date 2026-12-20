@@ -199,7 +199,7 @@ function AttacksTile() {
   // El golpe sin armas siempre está: con su daño y las opciones de Agarrar y Empujar.
   const u = unarmedStrike(c);
   // El monje puede usar DEX para la DC (Artes marciales).
-  const save = `Salvación STR o DEX${u.dcAbility === "DEX" ? " · DC con DEX" : ""}`;
+  const save = `Salvación STR o DEX${u.dcAbility === "DEX" ? " (DC con DEX)" : ""}`;
   return (
     <Tile className="attacks">
       <Label>Ataques</Label>
@@ -208,7 +208,7 @@ function AttacksTile() {
           <span className="attack-name">
             {a.name}
             <small>
-              {a.ability}{a.proficient ? "" : " · sin competencia"}{a.range ? ` · ${a.range} ft` : ""}{a.mastery ? ` · ${a.mastery}` : ""}
+              {[a.ability, a.proficient ? "" : "sin competencia", a.range ? `${a.range} ft` : "", a.mastery].filter(Boolean).join(", ")}
             </small>
           </span>
           <b className="num attack-hit" aria-label={`ataque ${fmt(a.toHit)}`}>{fmt(a.toHit)}</b>
@@ -216,7 +216,7 @@ function AttacksTile() {
         </div>
       ))}
       <div className="attack-row">
-        <span className="attack-name">Golpe sin armas<small>{u.ability}{u.source ? ` · ${u.source}` : ""}</small></span>
+        <span className="attack-name">Golpe sin armas<small>{u.ability}{u.source ? `, ${u.source}` : ""}</small></span>
         <b className="num attack-hit" aria-label={`ataque ${fmt(u.toHit)}`}>{fmt(u.toHit)}</b>
         <span className="attack-dmg">{u.damage}{u.alt && <small>{u.alt}</small>}</span>
       </div>

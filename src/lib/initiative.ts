@@ -38,7 +38,7 @@ export function initiative(c: Character): Initiative {
   if (isSub(c, "picaro", "Asesino", 3)) advantage.push({ label: "Asesinar", source: "Asesino 3" });
   for (const it of c.inventory.items) {
     // Arma de advertencia: basta con tenerla al alcance y estar sintonizado (también da ventaja a los aliados a 30 ft).
-    if (it.srd?.startsWith("weapon-of-warning") && it.attuned) advantage.push({ label: it.name, source: "Objeto sintonizado · también aliados a 30 ft" });
+    if (it.srd?.startsWith("weapon-of-warning") && it.attuned) advantage.push({ label: it.name, source: "Objeto sintonizado; también a aliados a 30 ft" });
   }
 
   const onRoll: InitiativeSource[] = [];

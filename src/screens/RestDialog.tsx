@@ -47,7 +47,7 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
         <Tile>
           <div className="row between">
             <Label>Dados de golpe</Label>
-            <span className="meta-strong">{hd.current} / {hd.max} · d{HIT_DIE[c.classId]} {fmt(con)}</span>
+            <span className="meta-strong">{hd.current} / {hd.max} (d{HIT_DIE[c.classId]} {fmt(con)})</span>
           </div>
           <div className="row between">
             <span className="num fig">{c.hp.current}<span className="unit"> / {c.hp.max} HP</span></span>
@@ -92,7 +92,7 @@ export function RestDialog({ kind, onClose }: { kind: RestKind; onClose: () => v
             const room = ch.max - ch.current;
             return (
               <div key={it.id} className="row between list-line">
-                <span className="grow">{it.name}<br /><span className="muted">{ch.current} → <b className="ink">{ch.current + gain}</b> / {ch.max} · tira {ch.recharge}</span></span>
+                <span className="grow">{it.name}<br /><span className="muted">{ch.current} → <b className="ink">{ch.current + gain}</b> / {ch.max}, tira {ch.recharge}</span></span>
                 <Stepper value={gain} max={room} label={`cargas que recupera ${it.name}`} onStep={(d) => setRolled((r) => ({ ...r, [it.id]: Math.max(0, Math.min(room, (r[it.id] ?? 0) + d)) }))} />
               </div>
             );

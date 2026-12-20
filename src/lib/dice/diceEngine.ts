@@ -498,7 +498,7 @@ export function summarize(res: RollResult[], mod: number, mode?: "adv" | "dis" |
     if (t === "d20" && mode && vals.length >= 2) {
       const keep = mode === "adv" ? Math.max(...vals) : Math.min(...vals);
       total += keep;
-      parts.push({ label: mode === "adv" ? "d20 ventaja" : "d20 desventaja", text: `${vals.map((v) => (v === keep ? String(v) : `(${v})`)).join(" · ")} → ${keep}` });
+      parts.push({ label: mode === "adv" ? "d20 ventaja" : "d20 desventaja", text: `${vals.map((v) => (v === keep ? String(v) : `(${v})`)).join(", ")} → ${keep}` });
       continue;
     }
     vals.forEach((v) => { total += v; });

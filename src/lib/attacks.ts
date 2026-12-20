@@ -153,7 +153,7 @@ export function unarmedStrike(c: Character): UnarmedStrike {
   };
 }
 
-export const attackLabel = (a: Attack) => `${fmt(a.toHit)} · ${a.damage}`;
+export const attackLabel = (a: Attack) => `${fmt(a.toHit)}, ${a.damage}`;
 
 /**
  * AC según la armadura y el escudo equipados (2024): ligera, base + DEX; intermedia, base + DEX (máx. 2); pesada, base.

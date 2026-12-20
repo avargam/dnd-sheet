@@ -41,7 +41,7 @@ export function DeathSaves({ c }: { c: Character }) {
       <span className="death-status" role="status">
         {status === "stable" && <><b className="death-verdict">Estable</b> Inconsciente; recuperas 1 HP en 1d4 horas.</>}
         {status === "dead" && <b className="death-verdict">Muerto</b>}
-        {status === "dying" && "DC 10 al inicio de tu turno · 20 natural: recuperas 1 HP · 1 natural: dos fracasos · daño a 0 HP: un fracaso (dos si es crítico)."}
+        {status === "dying" && "DC 10 al inicio de tu turno. Con un 20 natural recuperas 1 HP; con un 1 natural, dos fracasos. Recibir daño a 0 HP es un fracaso (dos si es crítico)."}
       </span>
     </Tile>
   );

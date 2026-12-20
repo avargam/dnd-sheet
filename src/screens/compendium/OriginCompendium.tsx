@@ -57,7 +57,7 @@ export function OriginCompendium() {
           return (
             <Tile key={name} className="traits-tile">
               <b className="origin-name">{name}</b>
-              <span className="hint">{sp.size} · {sp.speed} ft</span>
+              <span className="hint">{sp.size}, {sp.speed} ft</span>
               {sp.traits.map((t) => <div key={t.name} className="trait"><b>{t.name}</b><RichText text={t.text} className="feature-text" /></div>)}
               {sp.options && (
                 <div className="trait">
@@ -96,7 +96,7 @@ function FeatTile({ f, en, showCat }: { f: Feat; en?: Record<string, FeatEn>; sh
   const meta = orig
     ? [orig.category]
     : [showCat && FEAT_CATEGORIES.find((c) => c.id === f.category)!.label, f.prereq && `Requisito: ${f.prereq}`, f.repeatable && "Repetible"];
-  const line = meta.filter(Boolean).join(" · ");
+  const line = meta.filter(Boolean).join(", ");
   return (
     <Tile className="traits-tile" lang={orig ? "en" : undefined}>
       <b className="origin-name">{orig?.name ?? f.name}</b>

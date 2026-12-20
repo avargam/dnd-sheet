@@ -42,7 +42,7 @@ export function SkillsPanel({ c, ability, onClear, all }: { c: Character; abilit
   return (
     <Tile className="skills-open">
       <div className="row between">
-        <Label>Habilidades · {ability}</Label>
+        <Label>Habilidades de {ability}</Label>
         <CloseButton onClick={onClear} label="Cerrar habilidades del atributo" />
       </div>
       <Row name={`Prueba de ${ability}`} bonus={abilityCheckBonus(c, ability)} muted />
@@ -60,7 +60,7 @@ function AllSkills({ c, ability, onClear }: { c: Character; ability: AbilityKey 
   return (
     <Tile className={ability ? "skills-open" : undefined}>
       <div className="row between">
-        <Label>Habilidades{ability && ` · prueba de ${ability} ${fmt(abilityCheckBonus(c, ability))}`}</Label>
+        <Label>Habilidades{ability && <span className="label-value">prueba de {ability} {fmt(abilityCheckBonus(c, ability))}</span>}</Label>
         {ability
           ? <CloseButton onClick={onClear} label="Quitar el resaltado del atributo" />
           : <span className="hint">Toca un atributo para resaltar sus habilidades</span>}
