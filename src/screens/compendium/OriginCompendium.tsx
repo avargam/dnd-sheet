@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Inline, RichText } from "../../components/RichText";
-import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { FEATS, FEAT_CATEGORIES, featKey, type Feat, type FeatCategory, type FeatEn } from "../../data/feats";
 import { useFeatsEn } from "../../lib/useFeatsEn";
@@ -15,16 +14,13 @@ const KINDS: { id: Kind; label: string }[] = [
 /** Compendio de orígenes 2024: trasfondos, especies con sus rasgos y todas las dotes. Solo lectura. */
 export function OriginCompendium() {
   const [kind, setKind] = useState<Kind>("trasfondos");
-  const { lang, setLang, en } = useFeatsEn();
+  const { lang, en } = useFeatsEn();
   const origins = useOriginsEn(lang);
   const loading = lang === "en" && (!en || !origins);
   return (
     <>
-      <div className="row gap-3">
-        <div className="chips-scroll grow" role="group" aria-label="Orígenes">
-          {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
-        </div>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los orígenes" />
+      <div className="chips-scroll" role="group" aria-label="Orígenes">
+        {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
       </div>
       <div className="origin-list">
         {loading && kind !== "dotes" && <span className="hint">Cargando el texto en inglés…</span>}

@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
-import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { CLASSES } from "../../data/classes";
 import { SPELLS, SPELL_CLASSES } from "../../data/spells";
@@ -54,7 +53,7 @@ export function SpellCompendium() {
   const [noConc, setNoConc] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [editing, setEditing] = useState<Spell | "new" | null>(null);
-  const { lang, setLang, en } = useSpellLang();
+  const { lang, en } = useSpellLang();
   const nameOf = (s: Spell) => en?.[s.id]?.name ?? s.name;
 
   const all = useMemo(() => [...(c.customSpells ?? []), ...SPELLS], [c.customSpells]);
@@ -91,7 +90,6 @@ export function SpellCompendium() {
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "en" ? "Buscar: «fire», «heal», «curar»…" : "Buscar: «fuego», «curar», «invisible»…"} aria-label="Buscar conjuros" />
         </label>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los conjuros" />
       </div>
       <div className="chips-scroll" role="group" aria-label="Clase">
         {(["todas", ...CASTERS] as const).map((k) => (

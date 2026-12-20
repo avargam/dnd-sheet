@@ -1,20 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { SpellEn } from "../types/spells";
 
 export type SpellLang = "es" | "en";
 /** Preferencia de idioma de los compendios (conjuros, rasgos de clase y objetos mágicos). */
 const KEY = "dnd-sheet:spell-lang";
 
+// Un solo valor para toda la app: el selector de la cabecera de Reglas cambia a la vez todos los compendios.
+let current: SpellLang = (() => { try { return localStorage.getItem(KEY) === "en" ? "en" : "es"; } catch { return "es"; } })();
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
+const setLangPref = (l: SpellLang) => {
+  if (l === current) return;
+  current = l;
+  try { localStorage.setItem(KEY, l); } catch { /* sin storage */ }
+  listeners.forEach((fn) => fn());
+};
+
 /** Idioma de los compendios, recordado entre visitas y compartido por todos. */
 export function useLangPref() {
-  const [lang, setLangState] = useState<SpellLang>(() => {
-    try { return localStorage.getItem(KEY) === "en" ? "en" : "es"; } catch { return "es"; }
-  });
-  const setLang = (l: SpellLang) => {
-    setLangState(l);
-    try { localStorage.setItem(KEY, l); } catch { /* sin storage */ }
-  };
-  return { lang, setLang };
+  const lang = useSyncExternalStore(subscribe, () => current);
+  return { lang, setLang: setLangPref };
 }
 
 // El texto en inglés (~330 kB) se carga aparte la primera vez que se elige y queda en memoria: el del SRD y el del Manual.

@@ -576,7 +576,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .seg-tabs.four { grid-template-columns: repeat(4, 1fr); }
 .seg-tabs.four button { font-size: var(--fs-sm); letter-spacing: 0.02em; padding: 0 var(--s1); }
 .seg-tabs.five { grid-template-columns: repeat(5, 1fr); }
-.seg-tabs.five button { font-size: var(--fs-sm); letter-spacing: 0; padding: 0 var(--s1); }
+.seg-tabs.five button { letter-spacing: 0; padding: 0 var(--s1); }
 .compendium-list { gap: var(--s2); }
 .compendium-row { flex-direction: row; align-items: center; gap: var(--s3); padding: 0 var(--s4) 0 0; }
 .compendium-pick { flex: 1; min-width: 0; min-height: 52px; display: flex; flex-direction: column; justify-content: center; gap: var(--s1); padding: var(--s3) var(--s4); border: 0; background: none; text-align: left; }
@@ -606,8 +606,11 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .rich-table th { font-weight: 700; }
 .rich-table caption { caption-side: top; text-align: left; font-weight: 700; padding: 0 var(--s3) var(--s2); }
 .split-pane .rich-table { font-size: var(--fs-md); }
-.lang-toggle { flex: none; gap: var(--s2); }
-.lang-toggle .chip-filter { padding: 0 var(--s5); }
+.lang-toggle { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--gold-border); border-radius: var(--r); overflow: hidden; background: var(--container); }
+.lang-toggle button { min-width: 40px; min-height: var(--touch); padding: 0 var(--s3); border: 0; background: transparent; color: var(--accent-text); font: inherit; font-size: var(--fs-sm); font-weight: 700; letter-spacing: 0.06em; }
+.lang-toggle button + button { border-left: 1px solid var(--gold-border); }
+.lang-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.lang-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 
 /* Ataques de la hoja: nombre · bono · daño */
 .attacks { gap: var(--s2); }

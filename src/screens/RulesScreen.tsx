@@ -33,9 +33,11 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  */
 export function RulesScreen() {
   const [section, setSection] = useState<Section>("reglas");
+  const { lang, setLang } = useLangPref();
   return (
     <div className="screen">
-      <SectionHeader title="Reglas" />
+      {/* Un solo selector de idioma para los cinco compendios, siempre en el mismo sitio. */}
+      <SectionHeader title="Reglas" actions={<LangToggle lang={lang} setLang={setLang} label="Idioma de los compendios" />} />
       <div className="seg-tabs five" role="tablist" aria-label="Compendios">
         {SECTIONS.map((x) => <button key={x.id} role="tab" aria-selected={section === x.id} onClick={() => setSection(x.id)}>{x.label}</button>)}
       </div>
@@ -61,7 +63,7 @@ function RulesList() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [fullText, setFullText] = useState<Rule | null>(null);
   const wide = useMediaQuery(WIDE);
-  const { lang, setLang } = useLangPref();
+  const { lang } = useLangPref();
   const en = useRulesEn(lang);
 
   const query = norm(q.trim());
@@ -80,13 +82,10 @@ function RulesList() {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar regla o condición" aria-label="Buscar regla o condición" />
       </label>
 
-      <div className="row gap-3">
-        <div className="chips-scroll grow" role="group" aria-label="Categorías">
-          {[{ id: "todo" as const, label: "Todo" }, ...CATEGORIES].map((c) => (
-            <button key={c.id} className="chip-filter" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>
-          ))}
-        </div>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de las reglas" />
+      <div className="chips-scroll" role="group" aria-label="Categorías">
+        {[{ id: "todo" as const, label: "Todo" }, ...CATEGORIES].map((c) => (
+          <button key={c.id} className="chip-filter" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>
+        ))}
       </div>
       {lang === "en" && !en && <span className="hint">Cargando el texto en inglés…</span>}
 

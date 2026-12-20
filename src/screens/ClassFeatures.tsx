@@ -79,16 +79,13 @@ export function ClassCompendium() {
   const active = useStore().active;
   const [classId, setClassId] = useState<ClassId>(active.classId);
   const [picked, setPicked] = useState<Partial<Record<ClassId, string>>>(active.subclass ? { [active.classId]: active.subclass } : {});
-  const { features, lang, setLang, en } = useClassFeatures();
+  const { features, lang, en } = useClassFeatures();
   const sub = picked[classId] ?? SRD_SUBCLASS[classId];
   const srd = sub === SRD_SUBCLASS[classId];
   return (
     <>
-      <div className="row gap-3">
-        <div className="chips-scroll grow" role="group" aria-label="Clases">
-          {CLASS_IDS.map((id) => <button key={id} className="chip-filter" aria-pressed={classId === id} onClick={() => setClassId(id)}>{CLASSES[id].name}</button>)}
-        </div>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los rasgos" />
+      <div className="chips-scroll" role="group" aria-label="Clases">
+        {CLASS_IDS.map((id) => <button key={id} className="chip-filter" aria-pressed={classId === id} onClick={() => setClassId(id)}>{CLASSES[id].name}</button>)}
       </div>
       {!features ? <span className="hint">Cargando rasgos…</span> : (
         <>

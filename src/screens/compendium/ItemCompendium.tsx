@@ -3,7 +3,6 @@ import { RichText } from "../../components/RichText";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { Select } from "../../components/ui/Pickers";
 import { Glyph } from "../../components/ui/Glyph";
-import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { SRD_GEAR } from "../../data/itemsSrd";
 import { GEAR_KIND_LABEL, itemFromGear, itemFromMagic, magicBase, magicIcon, magicItemName } from "../../lib/itemCompendium";
@@ -65,7 +64,7 @@ export function ItemCompendium() {
   const [picked, setPicked] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const magic = useMagicItems(section === "magicos");
-  const { lang, setLang } = useLangPref();
+  const { lang } = useLangPref();
   const en = useMagicItemsEn(section === "magicos" && lang === "en");
   const gearEn = useGearEn(section === "equipo" && lang === "en");
   const query = norm(q.trim());
@@ -106,7 +105,6 @@ export function ItemCompendium() {
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={section === "equipo" ? "Buscar: «espada», «cuerda», «rope»…" : "Buscar: «capa», «invisible», «bag of holding»…"} aria-label="Buscar objetos" />
         </label>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los objetos" />
       </div>
       <div className="chips-scroll" role="group" aria-label="Filtrar por tipo">
         {section === "equipo"

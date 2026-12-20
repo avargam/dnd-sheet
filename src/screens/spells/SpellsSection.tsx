@@ -42,11 +42,14 @@ export function SpellsSection() {
 
   return (
     <section className="actions-section" aria-labelledby="conjuros-title">
-      <SectionHeader level={2} id="conjuros-title" title="Conjuros" actions={max > 0 && (
-        <button className="btn prep-open" onClick={() => setPreparing(true)} aria-label={`Preparar conjuros: ${preparedCount(c)} de ${max}`}>
-          Preparar <span className="digits">{preparedCount(c)}/{max}</span>
-        </button>
-      )} />
+      <SectionHeader level={2} id="conjuros-title" title="Conjuros" actions={<>
+        <LangToggle lang={lang} setLang={setLang} label="Idioma de los conjuros" />
+        {max > 0 && (
+          <button className="btn prep-open" onClick={() => setPreparing(true)} aria-label={`Preparar conjuros: ${preparedCount(c)} de ${max}`}>
+            Preparar <span className="digits">{preparedCount(c)}/{max}</span>
+          </button>
+        )}
+      </>} />
 
       <Tile className="spell-summary">
         <div className="row between">
@@ -74,15 +77,12 @@ export function SpellsSection() {
         </div>
       )}
 
-      <div className="row gap-3">
-        <div className="chips-scroll grow" role="group" aria-label="Filtrar conjuros">
-          {(["preparados", "todos", ...levels] as Filter[]).map((f) => (
-            <button key={String(f)} className="chip-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
-              {f === "preparados" ? "Preparados" : f === "todos" ? "Todos" : f === 0 ? "Trucos" : ord(f)}
-            </button>
-          ))}
-        </div>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los conjuros" />
+      <div className="chips-scroll" role="group" aria-label="Filtrar conjuros">
+        {(["preparados", "todos", ...levels] as Filter[]).map((f) => (
+          <button key={String(f)} className="chip-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+            {f === "preparados" ? "Preparados" : f === "todos" ? "Todos" : f === 0 ? "Trucos" : ord(f)}
+          </button>
+        ))}
       </div>
 
       {list.length === 0 ? (
