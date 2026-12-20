@@ -27,6 +27,11 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .fl::after { content: ""; position: absolute; inset: 0; background: var(--accent); -webkit-mask: no-repeat 0 0 / 100% auto; mask: no-repeat 0 0 / 100% auto; }
 .fl.top { aspect-ratio: 195 / var(--fl-top-h); margin-bottom: calc(var(--fl-overlap) / -195 * 100%); background-image: var(--fl-top); }
 .fl.top::after { -webkit-mask-image: var(--fl-top-a); mask-image: var(--fl-top-a); }
+/* Zona despejada tras el título de la pantalla: el nudo de la esquina se aclara (sin desaparecer) detrás del h1. */
+.flourish.left .fl.top {
+  -webkit-mask-image: var(--title-clear);
+  mask-image: var(--title-clear);
+}
 .fl.mid { flex: 1 1 0; background-image: var(--fl-mid); background-repeat: no-repeat round; }
 .fl.mid::after { -webkit-mask-image: var(--fl-mid-a); mask-image: var(--fl-mid-a); -webkit-mask-repeat: no-repeat round; mask-repeat: no-repeat round; }
 .fl.bottom { aspect-ratio: 195 / var(--fl-bottom-h); margin-top: calc(var(--fl-overlap) / -195 * 100%); background-image: var(--fl-bottom); background-position: 0 100%; }
@@ -92,7 +97,7 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 /* Cabecera única (components/ui/SectionHeader.tsx) de pantallas, secciones, paneles y hojas: título a la izquierda,
    acciones a la derecha, centradas en vertical, y el filete doble debajo. */
 .section-header { display: flex; align-items: center; gap: var(--s4); min-height: var(--touch); padding-bottom: var(--s2); border-bottom: var(--header-rule); }
-.section-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-head); font-size: var(--fs-lg); line-height: 1.15; letter-spacing: 0.04em; text-transform: uppercase; }
+.section-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-head); font-size: var(--fs-lg); line-height: 1.15; letter-spacing: 0.04em; text-transform: uppercase; text-shadow: var(--halo); }
 .section-actions { flex: none; display: flex; align-items: center; gap: var(--s3); }
 
 /* Área de toque de 44 px alrededor de un control dibujado más chico, sin cambiar su caja ni la del renglón. */
