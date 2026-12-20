@@ -13,7 +13,9 @@
 //
 // En el original, cada lado tiene un tallo largo y, en la otra punta, una esquina corta, con un hueco entre ambos.
 // La tapa de ese extremo se queda solo con la esquina (lo que toca el borde sin huecos de más de GAP unidades): si
-// arrastrara el hueco, en la app la enredadera quedaría cortada; así el tramo que se repite llena ese alto.
+// arrastrara el hueco, en la app la enredadera quedaría cortada; así el tramo que se repite llena ese alto. Para que
+// el tallo de la esquina siga en el del tramo, la tapa lleva un conector: una curva del mismo trazo que sale del
+// extremo del tallo de la esquina con su dirección y llega al tallo del tramo con la suya.
 //
 // De paso: quita los puntos azules sueltos de las esquinas y simplifica las polilíneas (menos peso).
 //
@@ -137,6 +139,38 @@ function cornerEnd(els, limit, fromTop) {
   return fromTop ? Math.min(end, reach) : H - Math.min(end, reach);
 }
 
+/**
+ * Curva que une el extremo del tallo de la esquina (la polilínea más larga de la tapa, junto al borde) con el tallo
+ * del tramo a la altura `ty` de la tapa, que en la app cae a `ty - cut + a` del tramo. "" si no hay tallo de esquina.
+ */
+function joint(els, side, cut, ty, stem, a) {
+  const near = (x) => (side === "left" ? x < 40 : x > W - 40);
+  // Polilíneas sin transformar (sueltas o dentro de un <g> sin transform) que bajan junto al borde.
+  const corner = els
+    .filter((e) => !e.stem && e.y1 <= cut + 2 && !/^<g[^>]*transform=/.test(e.markup))
+    .flatMap((e) => [...e.markup.matchAll(/<path d="(M[-\d. ]+(?:L[-\d. ]+)+)"[^>]*\/>/g)])
+    .filter((m) => !/transform=/.test(m[0]))
+    .map((m) => ({ tag: m[0], pts: parsePoly(m[1]) }))
+    .map((c) => ({ ...c, ys: c.pts.map((p) => p[1]), xs: c.pts.map((p) => p[0]) }))
+    .filter((c) => Math.max(...c.ys) - Math.min(...c.ys) > 60 && c.xs.every(near))
+    .sort((p, q) => Math.max(...q.ys) - Math.max(...p.ys))[0];
+  if (!corner) return "";
+  const { pts } = corner;
+  const atEnd = pts[pts.length - 1][1] >= pts[0][1];
+  const end = atEnd ? pts[pts.length - 1] : pts[0];
+  const prev = atEnd ? pts[Math.max(0, pts.length - 5)] : pts[Math.min(pts.length - 1, 4)];
+  const ymid = ty - cut + a;
+  const [tx, s] = [xAt(stem, ymid), slopeAt(stem, ymid)];
+  const k = (ty - end[1]) / 3;
+  if (!(k > 2) || Number.isNaN(tx)) return "";
+  const len = Math.hypot(end[0] - prev[0], end[1] - prev[1]) || 1;
+  const c1 = [end[0] + ((end[0] - prev[0]) / len) * k, end[1] + ((end[1] - prev[1]) / len) * k];
+  const c2 = [tx - s * k, ty - k];
+  const d = `M${fmt(end[0])} ${fmt(end[1])} C${[c1, c2, [tx, ty]].map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join(" ")}`;
+  // Llega al borde superior del tramo (donde `round` no lo ha escalado aún) y entra un poco en él, así no queda un corte.
+  return corner.tag.replace(/ d="[^"]+"/, ` d="${d} L${fmt(tx + s * 2)} ${fmt(ty + 2)}"`);
+}
+
 /** Recorta una polilínea a la franja y0–y1 (puede quedar en varios trozos). */
 function clipPoly(pts, y0, y1) {
   const runs = [];
@@ -180,16 +214,20 @@ function only(markup, kinds, recolor) {
   return s;
 }
 
-const svgDoc = ([x, y, w, h], body) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)}" width="${fmt(w)}" height="${fmt(h)}" fill="none">${body}</svg>\n`;
+/**
+ * `stretch`: el tramo se estira en alto (`background-repeat: round`). Sin preserveAspectRatio="none" el SVG se
+ * centraría en su baldosa sin estirarse y dejaría una franja vacía arriba y abajo: un corte entre tramo y tramo.
+ */
+const svgDoc = ([x, y, w, h], body, stretch = false) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fmt(x)} ${fmt(y)} ${fmt(w)} ${fmt(h)}" width="${fmt(w)}" height="${fmt(h)}"${stretch ? ' preserveAspectRatio="none"' : ""} fill="none">${body}</svg>\n`;
 
-function accentDoc(box, markup) {
+function accentDoc(box, markup, stretch) {
   const accent = only(markup, ["accent"]);
   const cream = only(markup, ["cream"], "#000");
-  if (!cream) return svgDoc(box, accent);
+  if (!cream) return svgDoc(box, accent, stretch);
   // Lo que en el original va en crema sobre el azul tapa el acento: se recorta de la máscara.
   const [x, y, w, h] = box.map(fmt);
-  return svgDoc(box, `<defs><mask id="crema" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${cream}</mask></defs><g mask="url(#crema)">${accent}</g>`);
+  return svgDoc(box, `<defs><mask id="crema" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${cream}</mask></defs><g mask="url(#crema)">${accent}</g>`, stretch);
 }
 
 // ——— Principal ———
@@ -238,13 +276,13 @@ try {
       }).join("");
 
       const pieces = {
-        top: { box: [x0, 0, HALF, ta + M], markup: band(-1, ta, (e) => e.cy < ta) },
+        top: { box: [x0, 0, HALF, ta + M], markup: band(-1, ta, (e) => e.cy < ta) + (ta < a ? joint(onSide, side, ta, ta, ordered, a) : "") },
         mid: { box: [x0, a, HALF, h], markup: band(a - 1, b + 1, (e) => e.y0 >= a && e.y1 <= b) },
         bottom: { box: [x0, tb - M, HALF, H - tb + M], markup: band(tb, H + 1, (e) => e.cy >= tb) },
       };
       for (const [name, p] of Object.entries(pieces)) {
-        writeFileSync(join(dir, `${name}-${side}.svg`), svgDoc(p.box, only(p.markup, ["gold", "cream"])));
-        writeFileSync(join(dir, `${name}-${side}-accent.svg`), accentDoc(p.box, p.markup));
+        writeFileSync(join(dir, `${name}-${side}.svg`), svgDoc(p.box, only(p.markup, ["gold", "cream"]), name === "mid"));
+        writeFileSync(join(dir, `${name}-${side}-accent.svg`), accentDoc(p.box, p.markup, name === "mid"));
       }
       manifest.classes[id][side] = { top: +fmt(ta + M), mid: +fmt(h), bottom: +fmt(H - tb + M) };
       console.log(`${id} ${side}: tapas 0–${fmt(ta)} y ${fmt(tb)}–${H}, tramo ${fmt(a)}–${fmt(b)} (${fmt(h)}), ${cut.inside} motivos dentro, ${cut.crossing} quitados en los cortes`);
