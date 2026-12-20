@@ -116,49 +116,63 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 .gem { width: 14px; height: 14px; transform: rotate(45deg); border-radius: var(--r-xs); border: 2px solid var(--accent); display: inline-block; margin: var(--s1) var(--s2); }
 .gem.on { background: var(--accent); }
 
-/* Dados (CSS 3D). La bandeja mide 320 px y la física la limita a ±150 px (lib/dice/diceEngine.ts). */
-.tray { position: relative; height: 270px; perspective: 900px; perspective-origin: 50% 30%; flex: none; }
+/* Dados (CSS 3D). El plano mide 320 px y la física la limita a ±150 px (lib/dice/diceEngine.ts).
+   .tray decide el alto según la pantalla; .tray-stage mide 270 px y se escala con zoom (--tray-k, desde DiceScreen)
+   para llenarlo sin tocar la física. --tray-free es el alto visible menos lo que ocupa el resto de la pantalla
+   (cabecera, desglose, modos, fichas y barra: unos 400 px), así se lanza sin desplazar en teléfonos bajos. */
+.tray { position: relative; height: clamp(170px, var(--tray-free), 270px); flex: none; }
+.tray.ready { cursor: pointer; }
+.tray-stage { height: 270px; perspective: 900px; perspective-origin: 50% 30%; zoom: var(--tray-k, 1); }
 .tray-plane { position: absolute; left: calc(50% - 160px); top: -25px; width: 320px; height: 320px; transform-style: preserve-3d; transform: rotateX(52deg); }
 .tray-bed { position: absolute; inset: 0; border-radius: var(--r-tray); border: 5px solid var(--tray-wood); background: radial-gradient(circle at 50% 42%, var(--tray-felt), var(--tray-felt-mid) 75%, var(--tray-felt-edge)); box-shadow: inset 0 0 40px var(--tray-shade), 0 0 0 2px var(--gold-line); }
 .tray-inlay { position: absolute; inset: 14px; border: 1px solid var(--tray-inlay); border-radius: var(--r-lg); }
-.dice-screen { gap: var(--s4); }
-.dice-result { flex-direction: row; align-items: center; gap: var(--s4); min-height: 84px; padding: var(--s4) var(--s4) var(--s4) var(--s5); background: var(--container-strong); }
-.dice-total { display: flex; flex-direction: column; min-width: 64px; }
-.dice-total-num { font-family: var(--font-num); font-weight: 700; font-size: var(--fs-fig-xl); line-height: 1.05; color: var(--accent-text); }
-.dice-parts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-sm); line-height: 1.35; }
+.tray-hint { position: absolute; left: 0; right: 0; bottom: 14%; text-align: center; font-size: var(--fs-sm); font-style: italic; color: var(--muted); pointer-events: none; }
+/* La pantalla ocupa al menos el alto visible para que la barra de lanzar quede siempre al pie. */
+.page:has(> .dice-screen) { display: flex; flex-direction: column; }
+.dice-screen { --tray-free: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 400px); flex: 1 0 auto; gap: var(--s4); padding-bottom: var(--s4); }
+.dice-parts { min-height: 36px; display: flex; flex-direction: column; justify-content: center; gap: var(--s1); padding: 0 var(--s2); font-size: var(--fs-sm); line-height: 1.35; }
 .dice-parts span { color: var(--muted); }
 .dice-parts .hint { margin: 0; }
-.dice-mod { display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
-.dice-mod-num { min-width: 34px; text-align: center; font-family: var(--font-num); font-weight: 700; font-size: var(--fs-lg); }
-.dice-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); }
-.dice-modes .chip-filter { padding: 0 var(--s4); }
-.dice-modes .chip-filter[aria-checked="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--gold-line); }
-.dice-modes .chip-filter:disabled { opacity: 0.45; }
-.dice-hint { text-align: center; }
-.dice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
-.die-tile { display: flex; flex-direction: column; border: 1px solid var(--gold-border); border-radius: var(--r); background: var(--container-strong); overflow: hidden; }
-.die-tile.on { border: 1.5px solid var(--accent); background: var(--accent-soft); }
-.die-add, .die-sub { border: 0; background: transparent; color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 0; touch-action: manipulation; }
-.die-add { height: 50px; flex-direction: column; gap: var(--s1); font-size: var(--fs-sm); font-weight: 700; }
-.die-add svg { color: var(--accent); }
-.die-sub { height: 44px; gap: var(--s3); border-top: 1px solid var(--rule-soft); background: var(--accent-soft); color: var(--accent); }
-.die-add:disabled, .die-sub:disabled { opacity: 0.4; }
-.die-add:focus-visible, .die-sub:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.die-count { font-family: var(--font-num); font-weight: 700; font-size: var(--fs-lg); min-width: 16px; color: var(--ink); }
-.die-tile.table-count { align-items: center; justify-content: center; gap: var(--s1); border-style: dashed; border-color: var(--muted); background: transparent; }
-.die-tile.table-count .die-count { font-size: var(--fs-lg); }
-.dice-roll { min-height: 52px; font-size: var(--fs-lg); }
+/* Segmentado de modos: un solo control; los modos que no se pueden usar dicen por qué. */
+.dice-modes { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--gold-border); border-radius: var(--r); background: var(--container); overflow: hidden; }
+.dice-modes button { min-height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; padding: 0 var(--s2); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-md); font-weight: 700; line-height: 1.1; touch-action: manipulation; }
+.dice-modes button + button { border-left: 1px solid var(--gold-border); }
+.dice-modes button[aria-checked="true"] { background: var(--accent); color: var(--on-accent); }
+.dice-modes button:disabled { color: var(--muted); }
+.dice-modes small { font-size: var(--fs-sm); font-weight: 400; font-style: italic; }
+.dice-modes button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* Selector: una fila de ocho fichas (siete dados y el contador de la mesa). */
+.dice-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s2); }
+.die-tile { position: relative; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1); padding: 0; border: 1px solid var(--gold-border); border-radius: var(--r); background: var(--container-strong); color: var(--ink); font: inherit; font-size: var(--fs-sm); font-weight: 700; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.die-tile svg { color: var(--accent); }
+.die-tile.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+.die-tile.full:not(.on) { opacity: 0.45; }
+.die-tile:active { background: var(--accent-soft); }
+.die-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.die-count { position: absolute; top: var(--s1); right: var(--s1); min-width: 18px; height: 18px; padding: 0 var(--s2); border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font-family: var(--font-num); font-size: var(--fs-sm); line-height: 18px; text-align: center; }
+.die-tile.table-count { border-style: dashed; border-color: var(--muted); background: transparent; }
+.die-tile.table-count .label { letter-spacing: 0; text-transform: none; }
+.die-total { font-family: var(--font-num); font-size: var(--fs-sm); white-space: nowrap; }
 .dice-history { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2) var(--s4); font-size: var(--fs-sm); color: var(--muted); }
 .dice-history .latest { color: var(--ink); font-weight: 700; }
-/* Tablet vertical: bandeja más grande (zoom: la física sigue en su escala de 320 px) y los dados en una fila. */
+/* Barra de lanzar: al pie de la pantalla y fija si la página se desplaza. */
+.dice-bar { position: sticky; bottom: var(--s4); z-index: 1; margin-top: auto; display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s4) var(--s4) var(--s5); border: 1px solid var(--gold-border); border-radius: var(--r-lg); background: var(--nav-bg); box-shadow: 0 2px 10px var(--shade); }
+.dice-total { display: flex; flex-direction: column; min-width: 44px; }
+.dice-total-num { font-family: var(--font-num); font-weight: 700; font-size: var(--fs-fig); line-height: 1.05; color: var(--accent-text); }
+.dice-mod { display: flex; align-items: center; gap: var(--s2); }
+.dice-mod-num { min-width: 34px; text-align: center; font-family: var(--font-num); font-weight: 700; font-size: var(--fs-lg); }
+.dice-roll { flex: 1; min-width: 0; min-height: 52px; padding: 0 var(--s3); font-size: var(--fs-lg); letter-spacing: 0.04em; }
+/* Tablet vertical: bandeja más grande y fichas más altas. */
 @media (min-width: 600px) {
-  .tray { zoom: 1.55; }
-  .dice-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s4); }
-  .die-add { height: 60px; font-size: var(--fs-md); }
-  .dice-result { min-height: 96px; padding: var(--s4) var(--s6); }
+  .tray { height: clamp(270px, var(--tray-free), 560px); }
+  .die-tile { height: 76px; font-size: var(--fs-md); }
+  .dice-grid { gap: var(--s4); }
   .dice-parts { font-size: var(--fs-md); }
   .dice-history { font-size: var(--fs-md); }
   .dice-screen { gap: var(--s5); }
+  /* En tablet la bandeja ya ocupa el ancho y no puede crecer más: la barra va tras las fichas y no al pie. */
+  .dice-bar { margin-top: 0; padding: var(--s4) var(--s5) var(--s4) var(--s6); gap: var(--s6); }
+  .dice-roll { flex: 0 1 280px; margin-left: auto; }
 }
 
 /* Atributos seleccionables (despliegan sus habilidades en el panel de habilidades). */
