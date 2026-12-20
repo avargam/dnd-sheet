@@ -28,4 +28,11 @@ describe("RichText", () => {
   it("quita las marcas para las etiquetas accesibles", () => {
     expect(plain("Gasta un *slot* de **nivel 1**")).toBe("Gasta un slot de nivel 1");
   });
+
+  it("lee las citas del Manual con su encabezado y sus párrafos", () => {
+    const out = html("Intro.\n\n> ### Expanding a Spellbook\n>\n> First **bold**.\n>\n>Second.\n\nAfter.");
+    expect(out).toBe("<p>Intro.</p><blockquote class=\"rich-quote\"><p class=\"rich-heading \"><b>Expanding a Spellbook</b></p><p>First <b>bold</b>.</p><p>Second.</p></blockquote><p>After.</p>");
+    expect(out).not.toContain("&gt;");
+    expect(out).not.toContain("#");
+  });
 });

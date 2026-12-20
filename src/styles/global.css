@@ -600,6 +600,9 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
 
 /* Texto del SRD en inglés (RichText): listas y tablas dentro de la ficha de un conjuro. */
 .rich-list { margin: 0; padding-left: var(--s7); font-size: var(--fs-md); line-height: 1.5; }
+/* Recuadro del Manual (cita «>»): filete dorado a la izquierda, sin caja. */
+.rich-quote { margin: 0; padding: var(--s1) 0 var(--s1) var(--s6); border-left: 2px solid var(--gold-line); display: flex; flex-direction: column; gap: var(--s3); }
+.rich-heading { font-family: var(--font-head); }
 .rich-table-wrap { overflow-x: auto; }
 .rich-table { border-collapse: collapse; font-size: var(--fs-sm); line-height: 1.35; width: 100%; }
 .rich-table th, .rich-table td { border-bottom: 1px solid var(--gold-border); padding: var(--s2) var(--s3); text-align: left; vertical-align: top; }
