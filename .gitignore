@@ -7,3 +7,6 @@ __pycache__/
 
 # Manuales de referencia (material con copyright, no se versiona)
 docs/*.pdf
+
+# Capturas de scripts/shots.mjs (se regeneran)
+shots/
