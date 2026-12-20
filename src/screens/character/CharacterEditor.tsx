@@ -63,13 +63,17 @@ function Choices({ label, options, value, onChange, columns, wideColumns }: {
  * Lo que se juega en la mesa (HP actuales, recursos gastados, objetos, conjuros preparados) se maneja
  * desde las otras pestañas; aquí se define el personaje.
  */
-export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, onDelete, onClassChange }: {
+export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, onDelete, onClassChange, headerAction, intro }: {
   initial: Character;
   isNew: boolean;
   canDelete: boolean;
   onSave: (c: Character) => void;
-  onCancel: () => void;
+  /** Sin él no hay «Cancelar» (el primer personaje: no hay a dónde volver); en su lugar va `headerAction`. */
+  onCancel?: () => void;
   onDelete: () => void;
+  headerAction?: ReactNode;
+  /** Texto bajo la cabecera (la bienvenida al crear el primer personaje). */
+  intro?: ReactNode;
   /** Avisa al cambiar de clase (para la floritura del pergamino). */
   onClassChange: (id: ClassId) => void;
 }) {
@@ -180,7 +184,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
   return (
     <div className="screen editor">
-      <SectionHeader title={isNew ? "Nuevo personaje" : "Editar personaje"} actions={<button className="text-btn" onClick={onCancel}>Cancelar</button>} />
+      <SectionHeader title={isNew ? "Nuevo personaje" : "Editar personaje"} actions={onCancel ? <button className="text-btn" onClick={onCancel}>Cancelar</button> : headerAction} />
+      {intro}
 
       <Tile>
         <Field label="Nombre">{(id) => (

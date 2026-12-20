@@ -48,7 +48,7 @@ src/
   types/character.ts   modelo del personaje
   data/
     classes.ts         las 12 clases base 2024 y sus dos paneles de clase
-    sampleCharacters.ts  12 personajes de ejemplo (nivel 5, inventados)
+    sampleCharacters.ts  12 personajes de ejemplo (nivel 5, inventados) para las pruebas y las capturas; la app empieza sin personajes
     rules.ts           reglas de ejemplo (texto propio)
     spells.ts          conjuros escritos a mano + catálogo; spellsSrd.ts se genera con scripts/srd/gen.py
     origins.ts         subclases, especies y sus rasgos, trasfondos, dotes de origen, idiomas, competencias

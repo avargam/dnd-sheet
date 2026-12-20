@@ -11,14 +11,57 @@ import { RulesScreen } from "./screens/RulesScreen";
 import { DiceScreen } from "./screens/DiceScreen";
 import { CharactersSheet } from "./screens/character/CharactersSheet";
 import { CharacterEditor } from "./screens/character/CharacterEditor";
-import { newCharacter } from "./lib/character";
+import { importCharacters, newCharacter } from "./lib/character";
 import { useAccent } from "./lib/useAccent";
 import type { Character, ClassId } from "./types/character";
 
 /** Personaje en edición: uno nuevo (aún no guardado) o una copia de uno existente. */
 type Editing = { character: Character; isNew: boolean };
 
+/** Sin personajes (la primera vez) se crea uno propio; con alguno, la app. */
 function Shell() {
+  const { characters } = useStore();
+  return characters.length ? <Main /> : <FirstCharacter />;
+}
+
+/** Primera vez: el editor de un personaje nuevo, sin «Cancelar», y la opción de importar uno ya guardado. */
+function FirstCharacter() {
+  const { add } = useStore();
+  const [initial] = useState(() => newCharacter());
+  const [cls, setCls] = useState<ClassId>(initial.classId);
+  const [error, setError] = useState<string | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const onImport = async (f: File | undefined) => {
+    if (!f) return;
+    try { add(importCharacters(await f.text(), [])); } catch (e) { setError(e instanceof Error ? e.message : "No se pudo importar"); }
+    if (file.current) file.current.value = "";
+  };
+  return (
+    <div className="app editing">
+      <StorageWarning />
+      <Parchment key="primer-personaje" flourish={CLASSES[cls].flourish}>
+        <CharacterEditor
+          initial={initial}
+          isNew
+          canDelete={false}
+          onClassChange={setCls}
+          onSave={(c) => add([c])}
+          onDelete={() => {}}
+          headerAction={<>
+            <button className="text-btn" onClick={() => file.current?.click()}>Importar</button>
+            <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+          </>}
+          intro={<>
+            <p className="hint">Crea tu personaje para empezar, o importa uno que hayas exportado antes.</p>
+            {error && <p className="form-error" role="alert">{error}</p>}
+          </>}
+        />
+      </Parchment>
+    </div>
+  );
+}
+
+function Main() {
   const [tab, setTab] = useState<Tab>("hoja");
   const [picker, setPicker] = useState(false);
   const [editing, setEditing] = useState<Editing | null>(null);
