@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fase 0 hecha**. La fase 1 espera correcciones (ver «Decisiones abiertas»).
+Estado: **fase 0 hecha**, fase 1 en curso.
 
 ## Objetivos
 
@@ -79,72 +79,81 @@ Uso en cada fase: tanda `fase-N` al terminar, `--compare` contra la anterior y r
 
 ## Fase 1 · Tokens y limpieza
 
-Objetivo: que toda medida salga de una escala con nombre. Visualmente debería verse casi igual; los cambios visibles son los redondeos y los arreglos de toque.
+Objetivo: que toda medida salga de una escala con nombre. Visualmente se ve casi igual; los cambios visibles son los redondeos de la escala de letra y los arreglos de toque.
+
+Decisiones tomadas (revisión del 20-12-2026):
+1. **Tres tamaños de letra como máximo** para el texto. Las cifras grandes en serif (HP, AC, atributos, total de los dados) no son texto corrido y van en su propia escala de dos pasos.
+2. **Tablet**: se mantienen los `@media` para reorganizar el layout y los ajustes a mano donde hagan falta, pero siempre con tokens (un `@media` elige otro token, no escribe un número).
+3. **`--lapis` → `--accent`** en esta fase.
+4. **Un solo componente de cabecera** (`<SectionHeader>`) para pantallas, secciones, paneles y hojas inferiores.
+5. **Todos los estilos inline pasan a clases**, salvo los justificados (valores calculados en tiempo de ejecución).
+6. **Test de tokens**: sí.
+7. **Opacidad de los contenedores**: en la fase 3.
 
 ### 1.1 Escalas en `tokens.css`
 
-| Grupo | Tokens propuestos | Valores actuales que absorben |
+| Grupo | Tokens | Valores actuales que absorben |
 |---|---|---|
-| Letra | `--fs-xs 11`, `--fs-sm 12`, `--fs-md 14`, `--fs-lg 16`, `--fs-xl 18`, `--fs-2xl 22`, `--fs-3xl 28`, `--fs-4xl 36` | 10 → xs · 11.5 → xs · 13 → sm o md · 15 → md o lg · 17 → lg o xl · 19, 20, 21 → xl o 2xl · 24, 26 → 2xl o 3xl · 30, 34 → 3xl o 4xl · 40, 48 (dados) → `--fs-display` aparte |
-| Espaciado | `--sp-1 2`, `--sp-2 4`, `--sp-3 6`, `--sp-4 8`, `--sp-5 12`, `--sp-6 16`, `--sp-7 24` | 1 → 2 · 3, 5 → 4 o 6 · 9, 10 → 8 o 12 · 14 → 12 o 16 · 20, 28 → 24 |
-| Radios | `--r-xs 4`, `--r-sm 6`, `--r 8`, `--r-lg 12`, `--r-pill 999px` | 1, 3 → xs · 10 → r o lg · 14, 20 → lg |
-| Alturas | `--touch 44`, `--row 44`, `--row-lg 52`, `--mark 24` (lo dibujado dentro de un toque mayor) | 40, 36, 34, 32 → 44 de toque · 20, 26, 30 → marcas |
-| Interlineado | `--lh-tight 1.15`, `--lh 1.4`, `--lh-text 1.5` | 1, 1.05, 1.15, 1.35, 1.4, 1.45, 1.5 |
+| Letra (texto) | `--fs-sm 12`, `--fs-md 14`, `--fs-lg 18` | 10, 11, 11.5, 12 → sm · 13, 14, 15 → md · 16–21 → lg |
+| Cifras (serif) | `--fs-fig 22` (tablet 30), `--fs-fig-xl 40` (tablet 48) | 22, 24, 26 → fig · 30, 34 (tablet) → fig · 40, 48 → fig-xl |
+| Espaciado | `--s1 2`, `--s2 4`, `--s3 6`, `--s4 8`, `--s5 12`, `--s6 16`, `--s7 24`, `--s8 32` | 1 → 2 · 3 → 4 · 5 → 6 · 9, 10 → 8 o 12 · 14 → 12 o 16 · 18, 20, 22, 26, 28 → 16 o 24 · 30 → 32 |
+| Radios | `--r-xs 4`, `--r-sm 6`, `--r 8`, `--r-lg 12`, `--r-pill`, `--r-round 50%` | 1, 3 → xs · 10 → r · 14 → lg · la bandeja de dados (20) queda como token propio |
+| Alturas | `--touch 44`, `--row-lg 52` | los controles de 32–40 px pasan a 44 de toque |
 
-Decisión de redondeo caso a caso, mirando la captura: el 13 de un texto de cuerpo va a 14; el 13 de una etiqueta, a 12.
+Los títulos (pantalla, sección, panel, hoja inferior y nombre de tarjeta) van todos a `--fs-lg`: la jerarquía la dan Cinzel, las mayúsculas y el filete, no el tamaño.
 
-### 1.2 Tablet con un factor, no con 40 ajustes
-- `--scale: 1` en teléfono y `1.15` desde 600 px; los tokens de letra se calculan con él (`--fs-md: calc(14px * var(--scale))`).
-- Se borran los `font-size` repetidos dentro de los `@media (min-width: 600px)`. Quedan solo los cambios de layout (rejillas, columnas).
-- Fuera los `!important` de `.sg-stats`, `.slots-row` y `.turn-btn`: se resuelven con clases en vez de estilos inline.
+### 1.2 Tablet
+- Los `@media (min-width: 600px)` quedan para el layout (rejillas, columnas, paneles fijos).
+- Los ajustes de tamaño que siguen haciendo falta en tablet eligen otro token (`.save-row { font-size: var(--fs-md) }`), sin números.
+- Las cifras crecen en tablet redefiniendo `--fs-fig` y `--fs-fig-xl` en el `@media` de `tokens.css`.
+- Fuera los `!important` de `.sg-stats`, `.slots-row` y `.turn-btn`.
 
-### 1.3 Ritmo vertical y botones en renglón
-- Dos espacios fijos: entre bloques de pantalla (`--stack`: 8 teléfono, 12 tablet) y dentro de un recuadro (`--stack-in`: 4–6).
-- **Botón de texto en cabecera** (`.text-btn`): el toque de 44 px se logra con un `::before` absoluto que amplía el área tocable, sin márgenes negativos. El renglón mide lo que mide su texto.
-  - Lo mismo para `.tile-close`, `.link-btn`, `.prep-open` y `.concentration .text-btn`.
-- **Cabeceras** (`.screen-header`, `.section-header`, `.pane-header`) en un solo componente `<SectionHeader title actions>` con la misma alineación (línea base del título con la de las acciones).
-- Filas de lista: una sola altura (`--row-lg`) y el mismo padding lateral en objetos, reglas, compendio, personajes y preparar.
+### 1.3 Ritmo y botones en renglón
+- Espaciado solo con `--s1…--s8`, también en `padding` y `margin`. El margen lateral de la pantalla es un token (`--pad-x`), y lo que sangra hasta el borde (baraja, chips) lo usa en vez de repetir `-16px`.
+- **Botones de texto** (`.text-btn`, `.tile-close`, `.link-btn`): el toque de 44 px se logra con un `::before` absoluto que amplía el área tocable, sin márgenes negativos. El renglón mide lo que mide su texto.
+- **`<SectionHeader>`** (`src/components/ui/SectionHeader.tsx`): título (`h1` o `h2`), icono opcional y acciones a la derecha, centradas en vertical, con el filete doble debajo. Sustituye a `.screen-header`, `.section-header`, `.pane-header` y a la cabecera de `BottomSheet`. La hoja usa su variante con el selector de personaje como título.
 
 ### 1.4 Estilos inline a clases
-- `SheetScreen.tsx`: subtítulo del nombre, fila de inspiración y nivel, AC/INIC/SPEED (3 veces el mismo estilo), fila de turno, descansos.
-- Barras de progreso (HP en `SheetScreen`, recursos en `ClassPanel`, `prep-bar`) → componente `<Bar value max>`.
+- Todos pasan a clases. Utilidades nuevas para lo que se repetía: `.grow` (`flex: 1; min-width: 0`), `.wrap`, `.gap-*` sobre `.row`, `.empty` (aviso centrado de lista vacía), `.flush` (sin margen).
+- Barras de progreso (HP, recursos de clase, preparar) → componente `<Bar value max>`.
 - Chips de `ClassPanel` → `.tag`.
-- `RestDialog`, `LevelUpSheet`, `ItemsScreen`, `ItemForm`, `PrepareSheet`, compendios: revisar uno por uno. Lo que es layout puntual puede quedar con tokens (`style={{ gap: "var(--sp-3)" }}`); un número a mano, no.
-- `Tile` y `Gems` dejan de aceptar `style` donde no haga falta.
+- Excepciones justificadas, que se quedan inline:
+  - la imagen de la floritura (depende de la clase),
+  - las transformaciones del motor de dados (calculadas en cada fotograma),
+  - el ancho de las barras de progreso,
+  - la posición de la lista desplegable (`Pickers`),
+  - las columnas de `.choice-grid` (variables CSS `--cols`).
+- `Tile` deja de aceptar `style`.
 
 ### 1.5 Color con nombre de función
-- Acento: `--accent`, `--accent-strong` (pulsado), `--accent-soft` (fondo tenue 10–16 %), `--accent-text` (texto, ≥ 4.5:1), `--on-accent`, `--accent-rule` (filete interior del botón). Sustituye a `--lapis`, `--lapis-text`, `--on-lapis`, `--track`, `--btn-rule-lapis` y todos los hex y `rgba` del azul.
-- Estados: `--danger` y `--danger-soft` (unifica `#8A2318` y `#8A2A1A` con su fondo `#F6E3D6` y su borde `#D9A58C`), `--note` (el ocre `#7A5410` de insignias y avisos).
-- Oro: `--gold` (relleno, filetes), `--gold-border`, y `--gold-text` nuevo, un ocre más oscuro con ≥ 4.5:1 para texto.
-- Filetes tenues: `--rule-soft` (las ~8 variantes `rgba(184, 134, 43, .25/.3/.35/.55)`).
+- Acento: `--accent`, `--accent-strong` (pulsado), `--accent-hi` (parte alta del degradado; se va en la fase 5), `--accent-soft` (fondo tenue), `--accent-line` (borde tenue), `--accent-text`, `--on-accent`, `--accent-rule` (filete interior del botón). Sustituye a `--lapis`, `--lapis-text`, `--on-lapis`, `--track`, `--btn-rule-lapis` y a todos los hex y `rgba` del azul.
+- Estados: `--danger`, `--danger-strong`, `--danger-soft`, `--danger-line`, `--on-danger` (unifica `#8A2318` y `#8A2A1A`).
+- Oro: `--gold`, `--gold-hi`, `--gold-line`, `--gold-border`, `--gold-text` (`#7A5410`, ~5.5:1 sobre la vitela; sustituye al dorado como texto y al ocre de insignias y avisos), `--rule-soft` y `--gold-wash`.
+- Papel y sombras: `--container`, `--container-strong`, `--paper-card`, `--btn-pressed`, `--nav-bg`, `--overlay`, `--shade`, `--shade-warm`, `--vignette`.
+- Colores de componentes con su propio token en `tokens.css`: monedas, bandeja de dados.
+- `--font-num`: la serif de las cifras (hoy Georgia; se cambia en la fase 5) en un solo sitio.
 - `AoeScene` lee el acento con `getComputedStyle` (prepara la fase 2).
 
 ### 1.6 Toques mínimos
-- Todo lo listado en «Toques bajo 44 px» llega a 44 de área tocable. Lo dibujado puede seguir más chico (punto de la baraja, «i» de información) con el área ampliada por `::before` o padding.
+- Todo lo listado en «Toques bajo 44 px» llega a 44 de área tocable. Lo dibujado puede seguir más chico (punto de la baraja, «i» de información) con el área ampliada.
 
 ### 1.7 Control automático
-- Test de vitest que lea `global.css` y los `.tsx` y falle con `font-size`, `gap`, `border-radius` o colores hex escritos a mano fuera de `tokens.css` (con una lista corta de excepciones: dados, monedas).
+- `src/styles/tokens.test.ts` lee `global.css` y los `.tsx` y falla con:
+  - un `font-size`, `gap`, `padding`, `margin` o `border-radius` con un número en px en vez de un token,
+  - un color (`#hex`, `rgb()`, `rgba()`) fuera de `tokens.css`,
+  - un `style={{…}}` en un `.tsx` fuera de la lista de excepciones.
+- El motor de dados (`src/lib/dice/`) y la escena 3D quedan fuera: generan sus estilos y colores en código.
 
 ### Criterios de aceptación
-- Sin `font-size` en px fuera de `tokens.css`; sin hex fuera de `tokens.css` y las excepciones.
+- El test de tokens, `npm test` y `npm run typecheck` pasan.
 - Cero márgenes negativos para compensar áreas de toque.
 - Todos los controles con ≥ 44 px de toque.
-- `npm test` y `npm run typecheck` pasan.
-- `--compare antes fase-1`: sin regresiones de layout; las diferencias son redondeos esperados.
-
-### Decisiones abiertas (para corregir antes de empezar)
-1. **Escala de letra**: ¿8 pasos como arriba, o menos (p. ej. 11 / 13 / 15 / 18 / 22 / 28 / 36)?
-2. **Tablet**: ¿factor único (`--scale`), o mantener tamaños elegidos a mano para tablet?
-3. **Renombrar `--lapis` → `--accent`** ya en esta fase (recomendado, prepara la 2), o dejarlo para la fase 2.
-4. **`<SectionHeader>`**: ¿unificar las tres cabeceras en un componente, o solo igualar el CSS?
-5. **Alcance de los inline**: ¿todos, o solo los que llevan números a mano?
-6. **Test de tokens**: ¿lo quieres, o basta con revisarlo a mano?
-7. **Opacidad de los contenedores** (0.48 → 0.62–0.7): técnicamente es de la fase 3, pero afecta a todo. ¿Aquí o allá?
+- `--compare antes fase-1`: sin regresiones de layout; las diferencias son los redondeos esperados.
 
 ## Fase 2 · Color de acento por personaje
 
 - **Paleta** de pigmentos de manuscrito: lapislázuli (por defecto), bermellón, verdigrís, púrpura tiria, siena tostada y tinta de carbón.
-- **Valores fijos** por pigmento en `src/data/accents.ts`: los 6 tokens de 1.5, ya comprobados (`--accent-text` ≥ 4.5:1 sobre `--bg` y sobre `--container`; `--on-accent` ≥ 4.5:1 sobre `--accent`). No se usa `color-mix()`, para no depender de la versión del WebView de Android. Un test comprueba los contrastes.
+- **Valores fijos** por pigmento en `src/data/accents.ts`: los tokens de acento de 1.5, ya comprobados (`--accent-text` ≥ 4.5:1 sobre `--bg` y sobre `--container`; `--on-accent` ≥ 4.5:1 sobre `--accent`). No se usa `color-mix()`, para no depender de la versión del WebView de Android. Un test comprueba los contrastes.
 - **Modelo**: `Character.accent?: AccentId`. Opcional: los guardados siguen en lapislázuli sin migrar. Se exporta e importa con el personaje.
 - **Aplicación**: las variables se ponen en `.app` según el personaje activo. En el editor, las del personaje que se edita (se ve el cambio en vivo).
 - **Selector**: muestras en Identidad del editor, botones con el estilo de la app, con el nombre del pigmento.
@@ -171,7 +180,7 @@ Criterio: con cada pigmento, la hoja, las acciones, el editor y un compendio se 
 - **Zona despejada** tras el título: `mask-image` con un degradado radial en las capas superiores que aclara el nudo justo detrás del `h1`. La forma de la máscara se ajusta a la cabecera común (fase 1.3).
 - Halo sutil del color de la vitela en `h1` y `h2` de sección (`text-shadow` de 1–2 capas).
 - Margen lateral del teléfono 16 → 20 px, para que los `h2` y los bordes de los recuadros no caigan sobre el tallo.
-- Contenedores más opacos (ver decisión 7 de la fase 1). Sin `backdrop-filter`, que es caro en el WebView.
+- Contenedores más opacos (`--container` de 0.48 a 0.62–0.7, decidido para esta fase). Sin `backdrop-filter`, que es caro en el WebView.
 
 ### 3.3 Limpieza de los SVG
 - Quitar o rediseñar los puntos azules de las esquinas (un remate dorado intencionado si se quiere conservar algo).
