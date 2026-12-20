@@ -120,7 +120,7 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
 function PrepRow({ spell: s, on, locked, disabled, onToggle, onLock, onInfo }: {
   spell: Spell; on: boolean; locked?: string; disabled: boolean; onToggle: () => void; onLock: () => void; onInfo: () => void;
 }) {
-  const meta = [s.school, s.concentration && "Concentración", s.ritual && "Ritual"].filter(Boolean).join(", ");
+  const meta = [s.school, s.concentration && "concentración", s.ritual && "ritual"].filter(Boolean).join(", ");
   const fromClass = locked && locked !== "Marcado por ti";
   return (
     <div className={`prep-row ${on ? "on" : ""}`}>
