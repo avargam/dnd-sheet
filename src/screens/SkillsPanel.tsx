@@ -1,18 +1,19 @@
-import { Label, Tile } from "../components/ui/Primitives";
+import { CloseButton, Label, Tile } from "../components/ui/Primitives";
+import { ProfMark } from "../components/ui/ProfMark";
 import { abilityCheckBonus, fmt, skillBonus, skillTraining, skillsFor, type SkillTraining } from "../lib/calc";
 import { SKILL_NAMES, SKILLS, type AbilityKey, type Character } from "../types/character";
 
-const MARK: Record<SkillTraining, { glyph: string; label: string }> = {
-  none: { glyph: "○", label: "sin competencia" },
-  half: { glyph: "◐", label: "Polivalencia (mitad de competencia)" },
-  proficient: { glyph: "●", label: "competente" },
-  expertise: { glyph: "◆", label: "pericia (doble competencia)" },
+const MARK: Record<SkillTraining, string> = {
+  none: "sin competencia",
+  half: "Polivalencia (mitad de competencia)",
+  proficient: "competente",
+  expertise: "pericia (doble competencia)",
 };
 
 const Row = ({ name, bonus, training, muted, picked }: { name: string; bonus: number; training?: SkillTraining; muted?: boolean; picked?: boolean }) => (
-  <div className={`row between skill-row ${picked ? "picked" : ""}`} style={{ color: muted ? "var(--muted)" : undefined }}>
+  <div className={`row between skill-row ${picked ? "picked" : ""} ${muted ? "muted" : ""}`}>
     <span>
-      {training && <span className="skill-mark" title={MARK[training].label} aria-label={MARK[training].label}>{MARK[training].glyph}</span>}
+      {training && <span className="skill-mark" title={MARK[training]}><ProfMark kind={training} label={MARK[training]} /></span>}
       {name}
     </span>
     <b>{fmt(bonus)}</b>
@@ -41,8 +42,8 @@ export function SkillsPanel({ c, ability, onClear, all }: { c: Character; abilit
   return (
     <Tile className="skills-open">
       <div className="row between">
-        <Label>Habilidades · {ability}</Label>
-        <button className="tile-close" onClick={onClear} aria-label="Cerrar habilidades del atributo">×</button>
+        <Label>Habilidades de {ability}</Label>
+        <CloseButton onClick={onClear} label="Cerrar habilidades del atributo" />
       </div>
       <Row name={`Prueba de ${ability}`} bonus={abilityCheckBonus(c, ability)} muted />
       {skills.map((n) => <Row key={n} name={n} bonus={skillBonus(c, n)} training={skillTraining(c, n)} />)}
@@ -59,9 +60,9 @@ function AllSkills({ c, ability, onClear }: { c: Character; ability: AbilityKey 
   return (
     <Tile className={ability ? "skills-open" : undefined}>
       <div className="row between">
-        <Label>Habilidades{ability && ` · prueba de ${ability} ${fmt(abilityCheckBonus(c, ability))}`}</Label>
+        <Label>Habilidades{ability && <span className="label-value">prueba de {ability} {fmt(abilityCheckBonus(c, ability))}</span>}</Label>
         {ability
-          ? <button className="tile-close" onClick={onClear} aria-label="Quitar el resaltado del atributo">×</button>
+          ? <CloseButton onClick={onClear} label="Quitar el resaltado del atributo" />
           : <span className="hint">Toca un atributo para resaltar sus habilidades</span>}
       </div>
       <div className="skills-columns">

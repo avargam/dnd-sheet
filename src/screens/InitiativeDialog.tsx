@@ -15,7 +15,7 @@ export function InitiativeDialog({ onClose }: { onClose: () => void }) {
         <div className="row between">
           <Label>Iniciativa</Label>
           <span>
-            <b className="num" style={{ fontSize: 22 }}>{fmt(ini.bonus)}</b>
+            <b className="num fig">{fmt(ini.bonus)}</b>
             {ini.advantage.length > 0 && <span className="init-adv"> con ventaja</span>}
           </span>
         </div>
@@ -38,7 +38,7 @@ export function InitiativeDialog({ onClose }: { onClose: () => void }) {
           {ini.onRoll.map((a) => <div key={a.label} className="init-row"><span>{a.label}<small>{a.source}</small></span></div>)}
         </Tile>
       )}
-      <p className="hint" style={{ margin: 0, fontStyle: "normal" }}>
+      <p className="intro">
         Es una prueba de DEX: tira 1d20 y suma el bono. Sorprendido o incapacitado: desventaja. Invisible: ventaja. Ventaja y desventaja se anulan.
       </p>
       <button className="btn primary" onClick={onClose}>Listo</button>

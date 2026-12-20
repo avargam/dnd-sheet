@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Inline, plain } from "../../components/RichText";
 import { Deck } from "../../components/ui/Deck";
 import { Gems, Tile } from "../../components/ui/Primitives";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 import { KIND_LABEL, TURN_NAME, actionResources, combatActions, type ActionKind } from "../../data/actions";
 import { resourceLabel } from "../../lib/resources";
 import { isPrepared, knownSpells } from "../../lib/spells";
@@ -28,10 +29,9 @@ export function ActionsScreen() {
 
   return (
     <div className="screen">
-      <header className="screen-header">
-        <h1>Acciones</h1>
+      <SectionHeader title="Acciones" actions={
         <button className="text-btn" disabled={!anyUsed} onClick={() => update((x) => ({ ...x, turn: { action: false, bonus: false, reaction: false } }))}>Nuevo turno</button>
-      </header>
+      } />
 
       {resources.length > 0 && (
         <Tile className="spell-summary">
@@ -39,7 +39,7 @@ export function ActionsScreen() {
             {resources.map((k) => {
               const r = c.resources[k];
               return (
-                <span key={k} className="row" style={{ gap: 4 }} aria-label={`${plain(resourceLabel(k))}: ${r.current} de ${r.max}`}>
+                <span key={k} className="row gap-2" aria-label={`${plain(resourceLabel(k))}: ${r.current} de ${r.max}`}>
                   <span className="slot-lvl"><Inline text={resourceLabel(k)} /></span>
                   {r.max <= 10 ? <Gems current={r.current} max={r.max} small /> : <b className="num">{r.current}/{r.max}</b>}
                 </span>
@@ -65,7 +65,7 @@ export function ActionsScreen() {
       <Deck items={list} label="Baraja de acciones" resetKey={`${c.id}:${kind}`}
         renderCard={(a, active, position) => <ActionCard action={a} active={active} position={position} />} />
       {spells.length > 0 && (
-        <p className="hint" style={{ margin: 0 }}>
+        <p className="hint flush">
           Conjuros de {TURN_NAME[kind as Exclude<ActionKind, "other">]} preparados: {spells.map((s) => s.name).join(", ")}. Están abajo.
         </p>
       )}

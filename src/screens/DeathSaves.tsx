@@ -1,6 +1,7 @@
 import { Label, Tile } from "../components/ui/Primitives";
 import { useStore } from "../state/store";
 import type { Character } from "../types/character";
+import { Icon } from "../components/ui/Icon";
 
 type Kind = "successes" | "failures";
 
@@ -18,10 +19,10 @@ export function DeathSaves({ c }: { c: Character }) {
   const status = failures >= 3 ? "dead" : successes >= 3 ? "stable" : "dying";
   const marks = (k: Kind, current: number, label: string) => (
     <div className="row between">
-      <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
+      <span className="meta-strong">{label}</span>
       <div className="death-marks" role="group" aria-label={label}>
         {[0, 1, 2].map((i) => (
-          <button key={i} className={`death-mark ${k} ${i < current ? "on" : ""}`} aria-pressed={i < current} aria-label={`${label} ${i + 1}`} onClick={() => toggle(k, i)} />
+          <button key={i} className={`death-mark ${k} ${i < current ? "on" : ""}`} aria-pressed={i < current} aria-label={`${label} ${i + 1}`} onClick={() => toggle(k, i)}>{i < current && <Icon name={k === "successes" ? "check" : "close"} size={16} />}</button>
         ))}
       </div>
     </div>
@@ -40,7 +41,7 @@ export function DeathSaves({ c }: { c: Character }) {
       <span className="death-status" role="status">
         {status === "stable" && <><b className="death-verdict">Estable</b> Inconsciente; recuperas 1 HP en 1d4 horas.</>}
         {status === "dead" && <b className="death-verdict">Muerto</b>}
-        {status === "dying" && "DC 10 al inicio de tu turno · 20 natural: recuperas 1 HP · 1 natural: dos fracasos · daño a 0 HP: un fracaso (dos si es crítico)."}
+        {status === "dying" && "DC 10 al inicio de tu turno. Con un 20 natural recuperas 1 HP; con un 1 natural, dos fracasos. Recibir daño a 0 HP es un fracaso (dos si es crítico)."}
       </span>
     </Tile>
   );

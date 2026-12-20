@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Icon } from "./Icon";
 
 /** Icono «i» de los botones que abren la explicación de un conjuro o una dote. */
 const InfoGlyph = () => (
@@ -165,7 +166,7 @@ export function Select({ id, value, onChange, groups, placeholder, label, info }
         onKeyDown={(e) => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) { e.preventDefault(); setOpen(true); } }}
       >
         <span className={current ? "select-value" : "select-value placeholder"}>{current?.label ?? placeholder}</span>
-        <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+        <Icon name="down" size={14} className="chev" />
       </button>
       {open && pos && !infoFor && createPortal(
         <div ref={pop} className="select-pop" role="listbox" aria-label={label ?? placeholder} onKeyDown={onKey}

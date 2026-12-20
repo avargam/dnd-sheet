@@ -33,14 +33,14 @@ describe("acciones de combate", () => {
           const list = combatActions(c);
           expect(new Set(list.map((a) => a.id)).size).toBe(list.length);
           for (const a of list) {
-            const strings = [a.name, a.source, a.text, ...a.tags, ...a.stats.flat().map(String), ...a.uses.map((u) => u.label)];
+            const strings = [a.name, a.source, a.text, ...a.tags, ...a.stats.flat().map(String), ...a.uses.flatMap((u) => [u.label, u.note ?? ""])];
             for (const s of strings) expect(`${classId}/${subclass}/${level}/${a.id}: ${s}`).not.toMatch(/NaN|undefined|null|\[object/);
             for (const u of a.uses) for (const x of costsOf(u)) expect([a.id, x.key, !!c.resources[x.key]]).toEqual([a.id, x.key, true]);
           }
         }
       }
     }
-  });
+  }, 20_000); // barrido de todas las combinaciones: ~4 s solo, más con la suite en paralelo
 
   it("Atacar es una sola acción con todas las armas, el golpe sin armas y la DC de Agarrar", () => {
     const c = sample("guerrero");

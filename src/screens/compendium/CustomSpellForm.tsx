@@ -75,10 +75,10 @@ export function CustomSpellForm({ initial, onClose, onSaved }: { initial?: Spell
         <Field label="Duración">{(id) => <input id={id} className="field" value={s.duration} onChange={(e) => set({ duration: e.target.value })} />}</Field>
       </div>
       <div className="custom-switches">
-        <label className="row" style={{ gap: 8 }}><Switch on={!!s.components.v} onChange={(on) => comp("v", on)} label="Verbal" /> Verbal</label>
-        <label className="row" style={{ gap: 8 }}><Switch on={!!s.components.s} onChange={(on) => comp("s", on)} label="Somático" /> Somático</label>
-        <label className="row" style={{ gap: 8 }}><Switch on={!!s.concentration} onChange={(on) => set({ concentration: on || undefined })} label="Concentración" /> Concentración</label>
-        <label className="row" style={{ gap: 8 }}><Switch on={!!s.ritual} onChange={(on) => set({ ritual: on || undefined })} label="Ritual" /> Ritual</label>
+        <label className="row"><Switch on={!!s.components.v} onChange={(on) => comp("v", on)} label="Verbal" /> Verbal</label>
+        <label className="row"><Switch on={!!s.components.s} onChange={(on) => comp("s", on)} label="Somático" /> Somático</label>
+        <label className="row"><Switch on={!!s.concentration} onChange={(on) => set({ concentration: on || undefined })} label="Concentración" /> Concentración</label>
+        <label className="row"><Switch on={!!s.ritual} onChange={(on) => set({ ritual: on || undefined })} label="Ritual" /> Ritual</label>
       </div>
       <Field label="Material (opcional)">{(id) => (
         <input id={id} className="field" value={typeof s.components.m === "string" ? s.components.m : ""} onChange={(e) => set({ components: { ...s.components, m: e.target.value || undefined } })} />

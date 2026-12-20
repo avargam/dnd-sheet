@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { subtitleOf } from "../../data/classes";
+import { accentVars } from "../../data/accents";
 import { exportCharacters, importCharacters } from "../../lib/character";
 import { useStore } from "../../state/store";
 import { saveJson } from "../../lib/native";
@@ -39,7 +40,7 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
       <div className="char-io">
         <button className="btn" onClick={() => file.current?.click()}>Importar</button>
         <button className="btn" onClick={() => saveJson(fileName(null), exportCharacters(characters)).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar todos</button>
-        {backup && <button className="btn" style={{ gridColumn: "1 / -1" }} onClick={() => saveJson("personajes-respaldo.json", backup).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar copia de respaldo</button>}
+        {backup && <button className="btn span-all" onClick={() => saveJson("personajes-respaldo.json", backup).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar copia de respaldo</button>}
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>
       {msg && <p className={msg.ok ? "hint" : "form-error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
@@ -47,7 +48,7 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
         {characters.map((c) => (
           <div key={c.id} role="listitem" className={`tile char-row ${c.id === active.id ? "on" : ""}`}>
             <button className="char-pick" aria-current={c.id === active.id ? "true" : undefined} onClick={() => { setActive(c.id); onClose(); }}>
-              <span className="char-lvl" aria-label={`nivel ${c.level}`}>{c.level}</span>
+              <span className="char-lvl" style={accentVars(c.accent)} aria-label={`nivel ${c.level}`}>{c.level}</span>
               <span className="char-names">
                 <b>{c.name}</b>
                 <span>{subtitleOf(c)}</span>

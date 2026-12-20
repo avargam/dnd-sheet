@@ -9,6 +9,7 @@ import { SAMPLE_INVENTORIES, emptyInventory } from "../data/sampleInventories";
 import { SAMPLE_SPELLS, emptySpells } from "../data/sampleSpells";
 import { SAMPLE_ORIGINS } from "../data/sampleOrigins";
 import { SPELLS_BY_ID } from "../data/spells";
+import { isAccentId } from "../data/accents";
 import { LANDS, type Land } from "../data/subclassSpells";
 import { SKILLS, type AbilityKey, type Character, type ClassId, type SkillEntry, type SkillName } from "../types/character";
 
@@ -109,5 +110,7 @@ export function migrateCharacter(raw: Character): Character {
   const acAuto = typeof raw.acAuto === "boolean" ? raw.acAuto : raw.armorClass === ac;
   // Concentración: en un conjuro conocido o siempre preparado (los de clase y subclase no se guardan en la lista).
   const conc = raw.concentration;
-  return { ...c, acAuto, armorClass: acAuto ? ac : c.armorClass, concentration: conc && (known.includes(conc) || alwaysPrepared(c).some((x) => x.id === conc)) ? conc : undefined };
+  // Color de acento: uno desconocido (de un archivo importado) vuelve al de por defecto.
+  const { accent, ...noAccent } = c;
+  return { ...noAccent, ...(isAccentId(accent) ? { accent } : {}), acAuto, armorClass: acAuto ? ac : c.armorClass, concentration: conc && (known.includes(conc) || alwaysPrepared(c).some((x) => x.id === conc)) ? conc : undefined };
 }

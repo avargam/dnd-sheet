@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
-import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { CLASSES } from "../../data/classes";
 import { SPELLS, SPELL_CLASSES } from "../../data/spells";
@@ -14,6 +13,7 @@ import type { Character, ClassId } from "../../types/character";
 import type { Spell, SpellEn } from "../../types/spells";
 import { CustomSpellForm } from "./CustomSpellForm";
 import { SpellBody } from "../InfoSheets";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const CASTERS = (Object.keys(CLASSES) as ClassId[]).filter((k) => CLASSES[k].caster !== "none");
@@ -53,7 +53,7 @@ export function SpellCompendium() {
   const [noConc, setNoConc] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [editing, setEditing] = useState<Spell | "new" | null>(null);
-  const { lang, setLang, en } = useSpellLang();
+  const { lang, en } = useSpellLang();
   const nameOf = (s: Spell) => en?.[s.id]?.name ?? s.name;
 
   const all = useMemo(() => [...(c.customSpells ?? []), ...SPELLS], [c.customSpells]);
@@ -85,12 +85,11 @@ export function SpellCompendium() {
 
   return (
     <>
-      <div className="row" style={{ gap: 6 }}>
-        <label className="tile search" style={{ flex: 1, minWidth: 0 }}>
+      <div className="row gap-3">
+        <label className="tile search grow">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "en" ? "Buscar: «fire», «heal», «curar»…" : "Buscar: «fuego», «curar», «invisible»…"} aria-label="Buscar conjuros" />
         </label>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los conjuros" />
       </div>
       <div className="chips-scroll" role="group" aria-label="Clase">
         {(["todas", ...CASTERS] as const).map((k) => (
@@ -105,11 +104,11 @@ export function SpellCompendium() {
         <button className="chip-filter" aria-pressed={noConc} onClick={() => setNoConc((x) => !x)}>Sin concentración</button>
       </div>
       <div className="row between">
-        <span className="label" role="status">{list.length} conjuros{cls !== "todas" ? ` · lista de ${CLASSES[cls].name.toLowerCase()}` : ""}</span>
-        <button className="text-btn" style={{ margin: 0 }} onClick={() => setEditing("new")}>+ Conjuro propio</button>
+        <span className="label" role="status">{list.length} conjuros{cls !== "todas" ? ` de la lista de ${CLASSES[cls].name.toLowerCase()}` : ""}</span>
+        <button className="text-btn flush" onClick={() => setEditing("new")}>+ Conjuro propio</button>
       </div>
 
-      {list.length === 0 && <p className="hint" style={{ textAlign: "center" }}>Ningún conjuro con estos filtros.</p>}
+      {list.length === 0 && <p className="hint empty">Ningún conjuro con estos filtros.</p>}
       <div className={wide ? "split list-first" : undefined}>
         <div className="split-list compendium-list" role="list">
           {list.map((s) => {
@@ -120,9 +119,9 @@ export function SpellCompendium() {
                   <span className="compendium-name">{nameOf(s)}</span>
                   <span className="compendium-meta">
                     {en?.[s.id]
-                      ? `${s.level === 0 ? "Cantrip" : `Level ${s.level}`} · ${en[s.id].school}`
-                      : `${s.level === 0 ? "Truco" : `${s.level}.º`} · ${s.school}`}
-                    {s.concentration ? (en?.[s.id] ? " · Concentration" : " · Conc.") : ""}{s.ritual ? " · Ritual" : ""}
+                      ? `${s.level === 0 ? "Cantrip" : `Level ${s.level}`}, ${en[s.id].school}`
+                      : `${s.level === 0 ? "Truco" : `${s.level}.º`}, ${s.school.toLowerCase()}`}
+                    {s.concentration ? (en?.[s.id] ? ", concentration" : ", conc.") : ""}{s.ritual ? ", ritual" : ""}
                     {r.tag && <span className="prep-badge">{r.tag}</span>}
                   </span>
                 </button>
@@ -133,7 +132,7 @@ export function SpellCompendium() {
         </div>
         {wide && shown && (
           <Tile className="split-pane" aria-live="polite">
-            <header className="screen-header pane-header"><h2>{nameOf(shown)}</h2></header>
+            <SectionHeader level={2} title={nameOf(shown)} />
             {detail}
           </Tile>
         )}

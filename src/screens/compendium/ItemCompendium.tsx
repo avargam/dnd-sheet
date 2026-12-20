@@ -3,7 +3,6 @@ import { RichText } from "../../components/RichText";
 import { BottomSheet } from "../../components/ui/BottomSheet";
 import { Select } from "../../components/ui/Pickers";
 import { Glyph } from "../../components/ui/Glyph";
-import { LangToggle } from "../../components/ui/LangToggle";
 import { Tile } from "../../components/ui/Primitives";
 import { SRD_GEAR } from "../../data/itemsSrd";
 import { GEAR_KIND_LABEL, itemFromGear, itemFromMagic, magicBase, magicIcon, magicItemName } from "../../lib/itemCompendium";
@@ -11,6 +10,7 @@ import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { useLangPref } from "../../lib/useSpellLang";
 import { useStore } from "../../state/store";
 import type { Item, SrdGear, SrdGearEn, SrdMagicItem, SrdMagicItemEn } from "../../types/items";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 type Section = "equipo" | "magicos";
@@ -64,7 +64,7 @@ export function ItemCompendium() {
   const [picked, setPicked] = useState<string | null>(null);
   const [added, setAdded] = useState<string | null>(null);
   const magic = useMagicItems(section === "magicos");
-  const { lang, setLang } = useLangPref();
+  const { lang } = useLangPref();
   const en = useMagicItemsEn(section === "magicos" && lang === "en");
   const gearEn = useGearEn(section === "equipo" && lang === "en");
   const query = norm(q.trim());
@@ -100,12 +100,11 @@ export function ItemCompendium() {
           <button key={s} role="tab" aria-selected={section === s} onClick={() => { setSection(s); setPicked(null); }}>{s === "equipo" ? "Equipo" : "Objetos mágicos"}</button>
         ))}
       </div>
-      <div className="row" style={{ gap: 6 }}>
-        <label className="tile search" style={{ flex: 1, minWidth: 0 }}>
+      <div className="row gap-3">
+        <label className="tile search grow">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={section === "equipo" ? "Buscar: «espada», «cuerda», «rope»…" : "Buscar: «capa», «invisible», «bag of holding»…"} aria-label="Buscar objetos" />
         </label>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los objetos" />
       </div>
       <div className="chips-scroll" role="group" aria-label="Filtrar por tipo">
         {section === "equipo"
@@ -114,10 +113,10 @@ export function ItemCompendium() {
       </div>
       <span className="label" role="status">
         {section === "magicos" && !magic ? "Cargando objetos mágicos…" : `${list.length} objetos`}
-        {added && ` · Agregado a tu inventario: ${added}`}
+        {added && `. Agregado a tu inventario: ${added}`}
       </span>
 
-      {list.length === 0 && (section === "equipo" || magic) && <p className="hint" style={{ textAlign: "center" }}>Ningún objeto con estos filtros.</p>}
+      {list.length === 0 && (section === "equipo" || magic) && <p className="hint empty">Ningún objeto con estos filtros.</p>}
       <div className={wide ? "split list-first" : undefined}>
         <div className="split-list compendium-list" role="list">
           {list.map((x) => {
@@ -131,11 +130,11 @@ export function ItemCompendium() {
                   <span className="compendium-meta">
                     {isGear
                       ? gearEn?.[x.key]
-                        ? [gearEn[x.key].meta, ...(gearEn[x.key].rows ?? []).filter(([k]) => k === "Cost" || k === "Weight").map(([, v]) => v)].join(" · ")
-                        : [GEAR_KIND_LABEL[x.kind], x.cost, x.weight ? `${x.weight} lb` : ""].filter(Boolean).join(" · ")
+                        ? [gearEn[x.key].meta, ...(gearEn[x.key].rows ?? []).filter(([k]) => k === "Cost" || k === "Weight").map(([, v]) => v)].join(", ")
+                        : [GEAR_KIND_LABEL[x.kind], x.cost, x.weight ? `${x.weight} lb` : ""].filter(Boolean).join(", ")
                       : en?.[x.key]
                         ? en[x.key].meta
-                        : [x.type, x.rarity, x.attunement ? "Sintonía" : "", x.variants ? `${x.variants.length} variantes` : ""].filter(Boolean).join(" · ")}
+                        : [x.type, x.rarity, x.attunement ? "Sintonía" : "", x.variants ? `${x.variants.length} variantes` : ""].filter(Boolean).join(", ")}
                     {n > 0 && <span className="prep-badge">En tu inventario{n > 1 ? ` ×${n}` : ""}</span>}
                   </span>
                 </button>
@@ -146,7 +145,7 @@ export function ItemCompendium() {
         </div>
         {wide && shown && (
           <Tile className="split-pane" aria-live="polite">
-            <header className="screen-header pane-header"><h2>{nameOf(shown)}</h2></header>
+            <SectionHeader level={2} title={nameOf(shown)} />
             {detail}
           </Tile>
         )}
@@ -177,7 +176,7 @@ function GearDetail({ g, en, loadingEn, onAdd, added }: { g: SrdGear; en?: SrdGe
   return (
     <div className="spell-detail" lang={en ? "en" : undefined}>
       <div className="spell-sub">{en ? <i>{en.meta}</i> : GEAR_KIND_LABEL[g.kind]}</div>
-      {rows.length > 0 && <dl className="prof-list">{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>}
+      {rows.length > 0 && <dl className="prof-list">{rows.map(([k, v]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>}
       {loadingEn && <span className="hint">Cargando el texto en inglés…</span>}
       {en ? en.text && <RichText text={en.text} className="rule-summary" /> : <p className="rule-summary">{g.text}</p>}
       <button className="btn primary" lang="es" onClick={onAdd}>Agregar al inventario</button>
@@ -195,13 +194,13 @@ function MagicDetail({ m, en, loadingEn, onAdd, added }: {
   const base = magicBase(m, v);
   const rows: [string, string][] = [["Tipo", m.type], ["Rareza", v?.rarity ?? m.rarity]];
   if (m.attunement) rows.push(["Sintonía", m.attunement === true ? "Requiere sintonía" : `Requiere sintonía ${m.attunement}`]);
-  if (m.charges) rows.push(["Cargas", `${m.charges.max}${m.charges.recharge ? ` · recupera ${m.charges.recharge} ${m.charges.reset === "dawn" ? "al amanecer" : "al descansar"}` : ""}`]);
+  if (m.charges) rows.push(["Cargas", `${m.charges.max}${m.charges.recharge ? `; recupera ${m.charges.recharge} ${m.charges.reset === "dawn" ? "al amanecer" : "al descansar"}` : ""}`]);
   if (base?.weapon) rows.push(["Arma", `${base.name}: ${base.weapon.dice}${v?.bonus ? `+${v.bonus}` : ""} ${base.weapon.damageType}`]);
   if (base?.armor) rows.push(["Armadura", base.text.replace(/^Armadura \w+: /, `${base.name}: `)]);
   const weight = v?.weight ?? m.weight ?? base?.weight;
   if (weight) rows.push(["Peso", `${weight} lb`]);
   const variantLabel = (x: NonNullable<SrdMagicItem["variants"]>[number]) =>
-    en ? en.variants?.[x.key] ?? x.label : `${x.label}${x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` · ${x.rarity}` : ""}`;
+    en ? en.variants?.[x.key] ?? x.label : `${x.label}${x.rarity !== m.variants![0].rarity || m.rarity.includes(" a ") ? ` (${x.rarity})` : ""}`;
   return (
     <div className="spell-detail" lang={en ? "en" : undefined}>
       {/* En inglés, como en el libro: la línea de tipo, rareza y sintonía y el texto original. */}
@@ -213,7 +212,7 @@ function MagicDetail({ m, en, loadingEn, onAdd, added }: {
             groups={[{ options: m.variants.map((x) => ({ value: x.key, label: variantLabel(x) })) }]} />
         </div>
       )}
-      {!en && <dl className="prof-list">{rows.map(([k, val]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>}
+      {!en && <dl className="prof-list">{rows.map(([k, val]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>}
       {loadingEn && <span className="hint">Cargando el texto en inglés…</span>}
       <RichText text={en?.text ?? m.text} className="rule-summary" />
       <button className="btn primary" lang="es" onClick={() => onAdd(itemFromMagic(m, v))}>Agregar {v ? `«${magicItemName(m, v)}»` : "al inventario"}</button>

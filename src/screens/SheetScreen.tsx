@@ -2,7 +2,9 @@ import { CLASSES, subtitleOf } from "../data/classes";
 import { useState } from "react";
 import { abilityMod, fmt, saveBonus } from "../lib/calc";
 import { ABILITIES, type AbilityKey } from "../types/character";
-import { Label, Tile } from "../components/ui/Primitives";
+import { Bar, Label, Tile } from "../components/ui/Primitives";
+import { ProfMark } from "../components/ui/ProfMark";
+import { SectionHeader } from "../components/ui/SectionHeader";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { DeathSaves } from "./DeathSaves";
@@ -20,6 +22,7 @@ import { initiative } from "../lib/initiative";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { attacks, unarmedStrike } from "../lib/attacks";
 import { lookupSpell } from "../lib/spells";
+import { Icon } from "../components/ui/Icon";
 
 /**
  * Hoja de personaje — LAYOUT ÚNICO para todas las clases (aprobado).
@@ -53,32 +56,31 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
 
   return (
     <div className="screen">
-      <header className="screen-header">
-        <button className="char-switch" onClick={onCharacters} aria-label={`${c.name}, ${subtitleOf(c)}. Cambiar o editar personaje`}>
-          <span style={{ minWidth: 0 }}>
-            <h1>{c.name}</h1>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>{subtitleOf(c)}</div>
-          </span>
-          <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+      <SectionHeader actions={<>
+        <button
+          className="inspiration"
+          aria-pressed={c.heroicInspiration}
+          aria-label={`Inspiración heroica: ${c.heroicInspiration ? "la tienes" : "no la tienes"}`}
+          title="Inspiración heroica"
+          onClick={() => update((x) => ({ ...x, heroicInspiration: !x.heroicInspiration }))}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
         </button>
-        <div className="row" style={{ gap: 6, marginBottom: -4, flex: "none" }}>
-          <button
-            className="inspiration"
-            aria-pressed={c.heroicInspiration}
-            aria-label={`Inspiración heroica: ${c.heroicInspiration ? "la tienes" : "no la tienes"}`}
-            title="Inspiración heroica"
-            onClick={() => update((x) => ({ ...x, heroicInspiration: !x.heroicInspiration }))}
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
-          </button>
-          {wide && c.level < 20 && <button className="btn level-up-btn" onClick={() => setLevelingUp(true)}>Subir a nivel {c.level + 1}</button>}
-          <button className="tile level-badge" onClick={() => setLevelingUp(true)}
-            aria-label={c.level < 20 ? `Nivel ${c.level}. Subir a nivel ${c.level + 1}` : `Nivel ${c.level}`}>
-            <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
-            {c.level < 20 && <span className="level-badge-plus" aria-hidden>+</span>}
-          </button>
-        </div>
-      </header>
+        {wide && c.level < 20 && <button className="btn level-up-btn" onClick={() => setLevelingUp(true)}>Subir a nivel {c.level + 1}</button>}
+        <button className="tile level-badge" onClick={() => setLevelingUp(true)}
+          aria-label={c.level < 20 ? `Nivel ${c.level}. Subir a nivel ${c.level + 1}` : `Nivel ${c.level}`}>
+          <span className="label">NV</span><span className="num">{c.level}</span>
+          {c.level < 20 && <span className="level-badge-plus" aria-hidden><Icon name="plus" size={12} /></span>}
+        </button>
+      </>}>
+        <button className="char-switch" onClick={onCharacters} aria-label={`${c.name}, ${subtitleOf(c)}. Cambiar o editar personaje`}>
+          <span className="grow">
+            <h1 className="section-title">{c.name}</h1>
+            <span className="char-sub">{subtitleOf(c)}</span>
+          </span>
+          <Icon name="down" size={14} className="chev" />
+        </button>
+      </SectionHeader>
 
       {!wide && (
         <div className="seg-tabs three" role="tablist" aria-label="Secciones de la hoja">
@@ -95,18 +97,18 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
       <div className={`sheet-grid ${c.hp.current === 0 ? "dying" : ""}`}>
         <div className="sg-hp">
         <Tile className="sg-hp-tile">
-          <Label>HP</Label>
+          <span className="label">HP</span>
           <div className="row between">
             <span className="num hp-value">
               {c.hp.current} <span className="hp-max">/ {c.hp.max}</span>
               {c.hp.temp > 0 && <span className="hp-temp" aria-label={`y ${c.hp.temp} HP temporales`}> +{c.hp.temp} temp</span>}
             </span>
             <span className="row">
-              <button className="btn icon" {...hpDown} aria-label={`Quitar 1 HP${c.hp.temp > 0 ? " (primero los temporales)" : ""} (mantén pulsado para seguir)`}>−</button>
-              <button className="btn icon" {...hpUp} aria-label={`Sumar 1 HP${c.hp.current === c.hp.max ? " temporal" : ""} (mantén pulsado para seguir)`}>+</button>
+              <button className="btn icon" {...hpDown} aria-label={`Quitar 1 HP${c.hp.temp > 0 ? " (primero los temporales)" : ""} (mantén pulsado para seguir)`}><Icon name="minus" size={18} /></button>
+              <button className="btn icon" {...hpUp} aria-label={`Sumar 1 HP${c.hp.current === c.hp.max ? " temporal" : ""} (mantén pulsado para seguir)`}><Icon name="plus" size={18} /></button>
             </span>
           </div>
-          <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
+          <Bar value={c.hp.current} max={c.hp.max} />
           {c.concentration && (
             <span className="hint conc-hint">
               Concentrado en <b>{lookupSpell(c, c.concentration)?.name ?? "un conjuro"}</b>. Si recibes daño: salvación de CON, DC 10 o la mitad del daño (máx. 30). A 0 HP se pierde.
@@ -127,35 +129,35 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
               aria-label={`${a} ${fmt(abilityMod(c.abilities[a]))}: ver sus habilidades`}
               onClick={() => setSelected((x) => (x === a ? null : a))}
             >
-              <span className="label" style={{ color: "inherit" }}>{a}</span>
+              <span className="label">{a}</span>
               <span className="num ability-mod">{fmt(abilityMod(c.abilities[a]))}</span>
-              <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
+              <span className="ability-score">{c.abilities[a]}</span>
             </button>
           ))}
         </div>
         <div className="sg-side">
-          <div className="row sg-stats" style={{ gap: 5 }}>
+          <div className="row sg-stats">
             {/* AC: al tocarla se ajusta un modificador temporal (Escudo, cobertura…). */}
-            <button className="tile ac-tile" style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}
+            <button className="tile stat-tile ac-tile"
               onClick={() => setEditingAc(true)} aria-label={`AC ${effectiveAc(c)}${c.acBonus ? `, con ${fmt(c.acBonus)} temporal` : ""}. Ajustar temporalmente`}>
-              <Label>AC</Label>
+              <span className="label">AC</span>
               <span className={`num stat-value ${c.acBonus ? "ac-modified" : ""}`}>{effectiveAc(c)}</span>
               {!!c.acBonus && <span className="ac-temp">{fmt(c.acBonus)} temp</span>}
             </button>
             {/* Iniciativa: DEX y lo que sumen dotes y rasgos; al tocarla, el desglose. */}
-            <button className="tile ac-tile" style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}
+            <button className="tile stat-tile ac-tile"
               onClick={() => setShowingInit(true)} aria-label={`Iniciativa ${fmt(ini.bonus)}${iniAdv ? " con ventaja" : ""}. Ver desglose`}>
-              <Label>INIC</Label>
+              <span className="label">INIC</span>
               <span className="num stat-value">{fmt(ini.bonus)}</span>
               {iniAdv && <span className="ac-temp">VENT</span>}
             </button>
-            <Tile style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>SPEED</Label><span className="num stat-value">{c.speed}</span></Tile>
+            <Tile className="stat-tile"><span className="label">SPEED</span><span className="num stat-value">{c.speed}</span></Tile>
           </div>
           <div className="sg-secondary"><ClassPanel spec={def.secondary} c={c} /></div>
           <Tile className="sg-saves">
             <Label>Salvaciones</Label>
             <div className="saves-grid">
-              {ABILITIES.map((a) => <div key={a} className={`row between save-row ${selected === a ? "picked" : ""}`}><span>{c.saveProficiencies.includes(a) ? "●" : "○"} {a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
+              {ABILITIES.map((a) => <div key={a} className={`row between save-row ${selected === a ? "picked" : ""}`}><span className="save-name">{c.saveProficiencies.includes(a) ? <ProfMark kind="proficient" label="con competencia" /> : <ProfMark kind="none" />}{a}</span><b>{fmt(saveBonus(c, a))}</b></div>)}
             </div>
           </Tile>
           <div className="sg-skills"><SkillsPanel c={c} ability={selected} onClear={() => setSelected(null)} all={wide} /></div>
@@ -164,18 +166,18 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
 
       <AttacksTile />
 
-      <div className="row between" style={{ marginTop: 4 }}>
+      <div className="row between turn-head">
         <Label>Turno</Label>
         <button className="text-btn" disabled={!anyUsed} onClick={newTurn}>Nuevo turno</button>
       </div>
-      <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
-        {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
-          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+      <section aria-label="Turno" className="turn-grid">
+        {([["Acción", "action"], ["Adicional", "bonus"], ["Reacción", "reaction"]] as const).map(([l, k]) => (
+          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "usada" : "libre"}</small></button>
         ))}
-        <div className="tile turn-btn" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
+        <div className="tile turn-btn turn-move"><span className="label">Mover</span><b>{c.speed} ft</b></div>
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 4 }}>
+      <div className="pair">
         <button className="btn" onClick={() => setResting("short")}>Descanso corto</button>
         <button className="btn" onClick={() => setResting("long")}>Descanso largo</button>
       </div>
@@ -197,7 +199,7 @@ function AttacksTile() {
   // El golpe sin armas siempre está: con su daño y las opciones de Agarrar y Empujar.
   const u = unarmedStrike(c);
   // El monje puede usar DEX para la DC (Artes marciales).
-  const save = `Salvación STR o DEX${u.dcAbility === "DEX" ? " · DC con DEX" : ""}`;
+  const save = `Salvación STR o DEX${u.dcAbility === "DEX" ? " (DC con DEX)" : ""}`;
   return (
     <Tile className="attacks">
       <Label>Ataques</Label>
@@ -206,7 +208,7 @@ function AttacksTile() {
           <span className="attack-name">
             {a.name}
             <small>
-              {a.ability}{a.proficient ? "" : " · sin competencia"}{a.range ? ` · ${a.range} ft` : ""}{a.mastery ? ` · ${a.mastery}` : ""}
+              {[a.ability, a.proficient ? "" : "sin competencia", a.range ? `${a.range} ft` : "", a.mastery].filter(Boolean).join(", ")}
             </small>
           </span>
           <b className="num attack-hit" aria-label={`ataque ${fmt(a.toHit)}`}>{fmt(a.toHit)}</b>
@@ -214,7 +216,7 @@ function AttacksTile() {
         </div>
       ))}
       <div className="attack-row">
-        <span className="attack-name">Golpe sin armas<small>{u.ability}{u.source ? ` · ${u.source}` : ""}</small></span>
+        <span className="attack-name">Golpe sin armas<small>{u.ability}{u.source ? `, ${u.source}` : ""}</small></span>
         <b className="num attack-hit" aria-label={`ataque ${fmt(u.toHit)}`}>{fmt(u.toHit)}</b>
         <span className="attack-dmg">{u.damage}{u.alt && <small>{u.alt}</small>}</span>
       </div>

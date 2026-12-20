@@ -10,6 +10,7 @@ import { ItemDetail, ItemDetailBody } from "./ItemDetail";
 import { ItemForm } from "./ItemForm";
 import { ItemCompendium } from "./compendium/ItemCompendium";
 import { BottomSheet } from "../components/ui/BottomSheet";
+import { SectionHeader } from "../components/ui/SectionHeader";
 import { useMediaQuery, WIDE } from "../lib/useMediaQuery";
 import { CoinsForm } from "./CoinsForm";
 import { StartingGearSheet } from "./StartingGear";
@@ -51,29 +52,26 @@ export function ItemsScreen() {
 
   return (
     <div className="screen">
-      <header className="screen-header">
-        <h1>Objetos</h1>
-        <span className="row" style={{ gap: 6 }}>
-          <button className="btn" onClick={() => setBrowsing(true)}>Compendio</button>
-          <button className="btn primary" onClick={() => setEditing("new")} aria-label="Nuevo objeto propio">+ Nuevo</button>
-        </span>
-      </header>
+      <SectionHeader title="Objetos" actions={<>
+        <button className="btn" onClick={() => setBrowsing(true)}>Compendio</button>
+        <button className="btn primary" onClick={() => setEditing("new")} aria-label="Nuevo objeto propio">+ Nuevo</button>
+      </>} />
 
       <Tile>
         <div className="row between"><Label>Monedas</Label><button className="text-btn" onClick={() => setSheet("coins")}>Recibir o pagar</button></div>
         <div className="coins">
         {COINS.map(({ key, name }) => (
           <div key={key} className="row between coin-row">
-            <span className="row"><span className={`coin ${key}`} aria-hidden>{key}</span><span style={{ fontWeight: 700, fontSize: 14 }}>{name}</span></span>
+            <span className="row"><span className={`coin ${key}`} aria-hidden>{key}</span><b>{name}</b></span>
             <Stepper value={inv.coins[key]} label={name} onStep={(d) => setCoin(key, d)} />
           </div>
         ))}
         </div>
       </Tile>
 
-      <div className="row between" style={{ fontSize: 12, padding: "0 2px" }}>
-        <span>Carga <b style={{ color: weight > capacity ? "#8A2A1A" : undefined }}>{weight}</b> / {capacity} lb</span>
-        <span className="row" style={{ gap: 4 }}>Sintonía <b>{attunedCount(inv)} / {MAX_ATTUNED}</b></span>
+      <div className="row between load-line">
+        <span>Carga <b className={weight > capacity ? "over" : undefined}>{weight}</b> / {capacity} lb</span>
+        <span className="row gap-2">Sintonía <b>{attunedCount(inv)} / {MAX_ATTUNED}</b></span>
       </div>
 
       <div className="chips-scroll" role="group" aria-label="Filtrar objetos">
@@ -83,11 +81,11 @@ export function ItemsScreen() {
       </div>
 
       {items.length === 0 && (
-        <p className="hint" style={{ textAlign: "center" }}>
+        <p className="hint empty">
           {inv.items.length ? "No hay objetos en esta categoría." : "Aún no tienes objetos. Agrega el equipo inicial de tu clase y trasfondo, búscalos en el compendio o crea uno propio."}
         </p>
       )}
-      {inv.items.length === 0 && <button className="btn" style={{ alignSelf: "center" }} onClick={() => setSheet("start")}>Equipo inicial</button>}
+      {inv.items.length === 0 && <button className="btn center" onClick={() => setSheet("start")}>Equipo inicial</button>}
       {wide ? (
         <WideItems items={items} openId={open} onPick={setOpen} patch={patch} onEdit={setEditing} />
       ) : (
@@ -136,10 +134,7 @@ function WideItems({ items, openId, onPick, patch, onEdit }: { items: Item[]; op
         {items.map((it) => <ItemRow key={it.id} it={it} onOpen={() => onPick(it.id)} patch={patch} current={it.id === shown.id} />)}
       </div>
       <Tile className="split-pane" aria-live="polite">
-        <header className="screen-header pane-header">
-          <Glyph name={shown.icon} active />
-          <h2>{shown.name}</h2>
-        </header>
+        <SectionHeader level={2} icon={<Glyph name={shown.icon} active />} title={shown.name} />
         <ItemDetailBody id={shown.id} onEdit={onEdit} />
       </Tile>
     </div>

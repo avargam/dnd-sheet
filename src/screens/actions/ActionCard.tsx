@@ -3,6 +3,7 @@ import { Inline, RichText, plain } from "../../components/RichText";
 import { KIND_LABEL, TURN_NAME, type CombatAction } from "../../data/actions";
 import { applyUse, canUse, costsOf } from "../../lib/actions";
 import { useStore } from "../../state/store";
+import { Icon } from "../../components/ui/Icon";
 
 /** Letra del círculo de la cabecera: Acción, Adicional, Reacción o sin acción. */
 const BADGE: Record<CombatAction["kind"], string> = { action: "A", bonus: "AA", reaction: "R", other: "★" };
@@ -24,14 +25,14 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
   return (
     <article className={`spell-card action-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${plain(a.name)}, ${position}`}>
       <header className="spell-head">
-        <div style={{ minWidth: 0 }}>
+        <div className="grow">
           <h2 className="spell-name"><Inline text={a.name} /></h2>
-          <div className="spell-sub">{a.source} · {KIND_LABEL[a.kind]}</div>
+          <div className="spell-sub">{a.source}, {KIND_LABEL[a.kind].toLowerCase()}</div>
         </div>
         <span className="spell-level num" aria-hidden>{BADGE[a.kind]}</span>
       </header>
       {a.tags.length > 0 && (
-        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+        <div className="row wrap gap-3">
           {a.tags.map((t) => <span key={t} className="chip"><Inline text={t} /></span>)}
         </div>
       )}
@@ -46,15 +47,16 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
         <RichText text={expanded ? a.text : first} />
         {long && (
           <button className="link-btn" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
-            {expanded ? "Ocultar texto ▴" : "Leer texto completo ▾"}
+            {expanded ? "Ocultar texto" : "Leer texto completo"} <Icon name={expanded ? "up" : "down"} size={12} />
           </button>
         )}
       </div>
       {a.uses.map((u, i) => {
         const why = !canUse(c, u) ? blocked(u) : undefined;
         return (
-          <button key={u.label} className={`btn ${i === a.uses.length - 1 ? "primary" : ""}`} disabled={!!why} onClick={() => update((x) => applyUse(x, u))}>
-            <Inline text={why ? `${u.label.split(" · ")[0]} · ${why.toLowerCase()}` : u.label} />
+          <button key={`${u.label}|${u.note}`} className={`btn stacked ${i === a.uses.length - 1 ? "primary" : ""}`} disabled={!!why} onClick={() => update((x) => applyUse(x, u))}>
+            <Inline text={u.label} />
+            {(why || u.note) && <small><Inline text={why ? why.toLowerCase() : u.note!} /></small>}
           </button>
         );
       })}

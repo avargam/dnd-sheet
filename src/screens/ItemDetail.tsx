@@ -48,7 +48,7 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
 
   return (
     <>
-      {it.tags && <div className="row" style={{ flexWrap: "wrap", gap: 5 }}>{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
+      {it.tags && <div className="row wrap gap-3">{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
       {stats.length > 0 && (
         <div className="item-stats">
           {stats.map(([k, v]) => <div key={k}><span className="label">{k}</span><b>{v}</b></div>)}
@@ -74,15 +74,16 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
       )}
       {it.attunement && (
         <div className="row between">
-          <span className="label">Sintonía · {attunedCount(c.inventory)} / {MAX_ATTUNED}</span>
+          <span className="label">Sintonía <span className="label-value">{attunedCount(c.inventory)} de {MAX_ATTUNED}</span></span>
           <Switch on={!!it.attuned} label={`Sintonizar ${it.name}`} disabled={!canAttune(c.inventory, it)} onChange={(on) => patch((x) => ({ ...x, attuned: on }))} />
         </div>
       )}
       {it.attunement && !canAttune(c.inventory, it) && <span className="hint">Ya tienes {MAX_ATTUNED} objetos sintonizados: desintoniza uno primero.</span>}
 
       {it.use && (
-        <button className="btn primary" disabled={empty || c.turn[it.use]} onClick={() => update((x) => applyItemUse(x, id))}>
-          {c.turn[it.use] ? `Ya usaste tu ${USE_LABEL[it.use]}` : `Usar · ${it.control === "charges" ? "gasta una carga" : "gasta una"} y marca ${USE_LABEL[it.use]}`}
+        <button className="btn primary stacked" disabled={empty || c.turn[it.use]} onClick={() => update((x) => applyItemUse(x, id))}>
+          Usar
+          <small>{c.turn[it.use] ? `ya usaste tu ${USE_LABEL[it.use]}` : `${it.control === "charges" ? "gasta una carga" : "gasta una"} y marca ${USE_LABEL[it.use]}`}</small>
         </button>
       )}
       <button className="btn" onClick={() => onEdit(it)}>Editar o quitar</button>

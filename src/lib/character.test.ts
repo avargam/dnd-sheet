@@ -63,6 +63,11 @@ describe("exportar e importar", () => {
     expect({ ...copy, id: c.id }).toEqual(c);
   });
 
+  it("el color de acento viaja con el personaje", () => {
+    const c = { ...sample("bardo"), accent: "verdigris" as const };
+    expect(importCharacters(exportCharacters([c]))[0].accent).toBe("verdigris");
+  });
+
   it("completa lo que falta de un personaje mínimo", () => {
     const [c] = importCharacters(JSON.stringify({ name: "Lía", classId: "clerigo", abilities: { STR: 10, DEX: 10, CON: 12, INT: 10, WIS: 16, CHA: 10 } }));
     expect(c.level).toBe(1);

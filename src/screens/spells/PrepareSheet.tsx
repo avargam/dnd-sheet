@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { BottomSheet } from "../../components/ui/BottomSheet";
+import { Bar } from "../../components/ui/Primitives";
 import { InfoButton } from "../../components/ui/Pickers";
 import { useInfoSheet } from "../InfoSheets";
 import { Switch } from "../../components/ui/Controls";
@@ -57,18 +58,18 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
     <BottomSheet title="Preparar conjuros" onClose={onClose} variant="sheet" wide>
       <div className="tile prep-summary">
         <div className="row between">
-          <span className="label">Preparados</span>
+          <span className="heading">Preparados</span>
           <span className={`num prep-count ${full ? "full" : ""}`}>{count} / {max}</span>
         </div>
-        <div className="prep-bar" aria-hidden><div style={{ width: `${Math.min(100, (100 * count) / Math.max(1, max))}%` }} /></div>
+        <Bar value={count} max={max} />
         <span className="hint" role="status">{status} {PREP_RULE[c.classId]}</span>
         {cantripsMax(c) > 0 && <span className="hint">Trucos: {cantrips} de {cantripsMax(c)}, se eligen en el editor y siempre están listos.</span>}
       </div>
 
       {landCircle && (
         <div className="tile prep-summary">
-          <span className="label">Tierra del Círculo</span>
-          <div className="row" role="group" aria-label="Tierra del Círculo" style={{ gap: 6, flexWrap: "wrap" }}>
+          <span className="heading">Tierra del Círculo</span>
+          <div className="row wrap gap-3" role="group" aria-label="Tierra del Círculo">
             {LANDS.map((l) => (
               <button key={l} className="chip-filter" aria-pressed={c.spells.land === l}
                 onClick={() => update((x) => ({ ...x, spells: { ...x.spells, land: l } }))}>{LAND_LABEL[l]}</button>
@@ -78,22 +79,22 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+      <div className="row wrap gap-3">
         <input className="field prep-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar conjuros" />
-        <div className="row" role="group" aria-label="Filtrar" style={{ gap: 6 }}>
+        <div className="row gap-3" role="group" aria-label="Filtrar">
           {FILTERS.map((f) => (
             <button key={f.id} className="chip-filter" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>
           ))}
         </div>
       </div>
 
-      {groups.length === 0 && <p className="hint" style={{ textAlign: "center" }}>{all.length ? "Ningún conjuro con este filtro." : c.classId === "mago" ? "Tu libro está vacío: añade conjuros desde el editor o el compendio." : "Aún no tienes slots de conjuro."}</p>}
+      {groups.length === 0 && <p className="hint empty">{all.length ? "Ningún conjuro con este filtro." : c.classId === "mago" ? "Tu libro está vacío: añade conjuros desde el editor o el compendio." : "Aún no tienes slots de conjuro."}</p>}
 
       <div className="prep-groups">
         {groups.map((g) => (
           <section key={g.level} className="tile prep-group" aria-label={`Nivel ${g.level}`}>
             <div className="row between">
-              <span className="label">Nivel {g.level}</span>
+              <span className="heading">Nivel {g.level}</span>
               <span className="label">{g.spells.filter((s) => isPrepared(c, s)).length} listos</span>
             </div>
             {g.spells.map((s) => (
@@ -119,13 +120,13 @@ export function PrepareSheet({ onClose }: { onClose: () => void }) {
 function PrepRow({ spell: s, on, locked, disabled, onToggle, onLock, onInfo }: {
   spell: Spell; on: boolean; locked?: string; disabled: boolean; onToggle: () => void; onLock: () => void; onInfo: () => void;
 }) {
-  const meta = [s.school, s.concentration && "Concentración", s.ritual && "Ritual"].filter(Boolean).join(" · ");
+  const meta = [s.school, s.concentration && "concentración", s.ritual && "ritual"].filter(Boolean).join(", ");
   const fromClass = locked && locked !== "Marcado por ti";
   return (
     <div className={`prep-row ${on ? "on" : ""}`}>
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="grow">
         <div className="prep-name">{s.name}</div>
-        <div className="prep-meta">{meta}{locked && <span className="prep-badge">Siempre · {locked}</span>}</div>
+        <div className="prep-meta">{meta}{locked && <span className="prep-badge">Siempre ({locked})</span>}</div>
       </div>
       <InfoButton label={`Ver ${s.name}`} onClick={onInfo} />
       {!fromClass && (

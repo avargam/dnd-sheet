@@ -30,8 +30,8 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
   const [confirmUndo, setConfirmUndo] = useState(false);
 
   const undo = before.levelUndo && (
-    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-      <span className="hint" style={{ flex: 1 }}>¿Te equivocaste? Puedes volver a nivel {before.levelUndo.level} con lo que tenías.</span>
+    <div className="row wrap">
+      <span className="hint grow">¿Te equivocaste? Puedes volver a nivel {before.levelUndo.level} con lo que tenías.</span>
       <button className={`btn ${confirmUndo ? "primary" : ""}`} onClick={() => {
         if (!confirmUndo) return setConfirmUndo(true);
         update(undoLevelUp);
@@ -43,7 +43,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
   if (before.level >= 20) {
     return (
       <BottomSheet title="Subir de nivel" onClose={onClose} wide>
-        <p className="hint" style={{ margin: 0 }}>{before.name} ya está en el nivel máximo.</p>
+        <p className="hint flush">{before.name} ya está en el nivel máximo.</p>
         {undo}
       </BottomSheet>
     );
@@ -60,7 +60,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
     <div className="tile levelup-changes">
       {changes.map((c, i) => (
         <div key={`${c.label}-${i}`} className={`levelup-change ${c.feature ? "feature" : ""}`}>
-          <div className="row between" style={{ alignItems: "baseline" }}>
+          <div className="row between baseline">
             <b><Inline text={c.label} /></b>
             <span className="num levelup-value">{c.from ? `${c.from} → ${c.to}` : c.to}</span>
           </div>
@@ -77,12 +77,12 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
           <section className="levelup-col" aria-label="Se aplica solo">
             {wide ? (
               <>
-                <div className="row between"><span className="label">Se aplica solo</span><span className="hint">{changes.length} cambios</span></div>
+                <div className="row between"><span className="heading">Se aplica solo</span><span className="hint">{changes.length} cambios</span></div>
                 {auto}
               </>
             ) : (
               <details className="levelup-details">
-                <summary className="label">Se aplica solo · {changes.length} cambios</summary>
+                <summary className="label">Se aplica solo ({changes.length} cambios)</summary>
                 {auto}
               </details>
             )}
@@ -91,7 +91,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
 
           <section className="levelup-col" aria-label="Tus decisiones">
             <div className="row between">
-              <span className="label">Tus decisiones</span>
+              <span className="heading">Tus decisiones</span>
               <span className="hint">{list.filter((d) => d.required && d.done).length} de {list.filter((d) => d.required).length} obligatorias</span>
             </div>
             {list.map((d) => (
@@ -152,7 +152,7 @@ function PickChips({ label, options, picked, locked = [], max, onToggle, spells 
       {options.map((o) => {
         const lock = locked.includes(o.id);
         const on = lock || picked.includes(o.id);
-        const text = <>{o.name}{lock ? " · ya lo tienes" : ""}</>;
+        const text = <>{o.name}{lock ? " (ya lo tienes)" : ""}</>;
         return spells
           ? <ChipWithInfo key={o.id} name={o.name} pressed={on} disabled={lock || (!on && fresh.length >= max)} onToggle={() => onToggle(o.id)} onInfo={() => info.showSpell(o.id)}>{text}</ChipWithInfo>
           : (
@@ -181,10 +181,10 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
         <>
           <div className="spell-pick" role="radiogroup" aria-label="Cómo subir los HP">
             <button role="radio" className="chip-filter" aria-checked={s.hp?.mode === "avg"} aria-pressed={s.hp?.mode === "avg"} onClick={() => setS((x) => ({ ...x, hp: { mode: "avg" } }))}>
-              Promedio · {fmt(Math.max(1, hpAverage(after) + bonus))}
+              Promedio ({fmt(Math.max(1, hpAverage(after) + bonus))})
             </button>
             <button role="radio" className="chip-filter" aria-checked={s.hp?.mode === "roll"} aria-pressed={s.hp?.mode === "roll"} onClick={() => setS((x) => ({ ...x, hp: { mode: "roll", roll } }))}>
-              Mi tirada · 1d{die} {fmt(bonus)}
+              Mi tirada (1d{die} {fmt(bonus)})
             </button>
           </div>
           {s.hp?.mode === "roll" && (
@@ -192,7 +192,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
               <span>Resultado del d{die}</span>
               <input className="field" type="number" inputMode="numeric" min={1} max={die} value={roll ?? ""} aria-invalid={badRoll}
                 onChange={(e) => setS((x) => ({ ...x, hp: { mode: "roll", roll: e.target.value === "" ? null : Number(e.target.value) } }))} />
-              <span className="hint" style={{ fontStyle: "normal" }}>{fmt(bonus)} =</span>
+              <span className="hint upright">{fmt(bonus)} =</span>
               <b className="num levelup-value">{gain == null ? "—" : fmt(gain)}</b>
             </label>
           )}
@@ -230,7 +230,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
           <span className="hint">De mago, de nivel 1 a {Math.max(...levels)}. Puedes copiar más pagando su coste en la mesa.</span>
           {levels.map((l) => (
             <div key={l} className="spell-pick-group">
-              <span className="label">{ord(l)} nivel</span>
+              <span className="heading">{ord(l)} nivel</span>
               <PickChips spells label={`Conjuros de nivel ${l}`} options={opts.filter((x) => x.level === l)} picked={newBookSpells(before, after)} max={2}
                 onToggle={toggleKnown} />
             </div>
@@ -310,7 +310,7 @@ function ImprovementPicker({ before, s, setS }: { before: Character; s: LevelUpS
             return (
               <button key={a} className="chip-filter" aria-pressed={on} disabled={base >= 20 || (!on && imp.abilities.length >= max && max > 1)} onClick={() => toggleAbility(a)}
                 aria-label={`${a} ${base}${on ? ` → ${Math.min(20, base + step)}` : ""}`}>
-                <span className="label" style={{ color: "inherit" }}>{a}</span>
+                <span className="label inherit">{a}</span>
                 <span className="num">{on ? Math.min(20, base + step) : base}</span>
               </button>
             );

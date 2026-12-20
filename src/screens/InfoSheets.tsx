@@ -45,22 +45,22 @@ export function SpellBody({ spell: s, en }: { spell: Spell; en?: SpellEn }) {
   const classes = (SPELL_CLASSES[s.id] ?? []).map((k) => CLASSES[k].name).join(", ");
   const sub = en
     ? (s.level === 0 ? `${en.school} Cantrip` : `Level ${s.level} ${en.school}`) // el ritual va en Casting Time, como en el SRD
-    : `${s.level === 0 ? "Truco" : `Nivel ${s.level}`} · ${s.school}${s.ritual ? " · Ritual" : ""}`;
+    : `${s.level === 0 ? "Truco" : `Nivel ${s.level}`}, ${s.school.toLowerCase()}${s.ritual ? ", ritual" : ""}`;
   return (
     <>
-      <div className="spell-sub">{sub}{classes ? ` · ${classes}` : " · Propio"}</div>
-      <dl className="prof-list">{detailRows(s, en).map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div className="spell-sub">{sub}. {classes ? classes : "Propio"}.</div>
+      <dl className="prof-list">{detailRows(s, en).map(([k, v]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
       {s.area && <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} lang={en ? "en" : "es"} />}
       {en ? (
-        <div className="spell-detail" lang="en">
+        <div className="spell-detail illuminated" lang="en">
           <RichText text={en.text} className="rule-summary" />
           {en.higher && <RichText text={en.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Cantrip Upgrade." : "Using a Higher-Level Spell Slot."}</b>} />}
         </div>
       ) : (
-        <>
+        <div className="illuminated">
           <RichText text={s.text} className="rule-summary" />
           {s.higher && <RichText text={s.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b>} />}
-        </>
+        </div>
       )}
     </>
   );
@@ -95,7 +95,7 @@ export function FeatInfoSheet({ name, onClose }: { name: string; onClose: () => 
     <BottomSheet title={orig?.name ?? name} onClose={onClose} variant="card">
       <div className="spell-detail info-sheet" lang={orig ? "en" : undefined}>
         {f && <LangToggle lang={lang} setLang={setLang} label="Idioma de la dote" />}
-        {meta.filter(Boolean).length > 0 && <div className="spell-sub">{orig ? <i>{orig.category}</i> : meta.filter(Boolean).join(" · ")}</div>}
+        {meta.filter(Boolean).length > 0 && <div className="spell-sub">{orig ? <i>{orig.category}</i> : meta.filter(Boolean).join(", ")}</div>}
         {f
           ? <RichText text={orig?.text ?? f.text} className="rule-summary" />
           : <p className="hint">Dote de otro libro: no tenemos su texto.</p>}

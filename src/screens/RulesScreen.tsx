@@ -13,6 +13,8 @@ import { SpellCompendium } from "./compendium/SpellCompendium";
 import { OriginCompendium } from "./compendium/OriginCompendium";
 import { ItemCompendium } from "./compendium/ItemCompendium";
 import { ClassCompendium } from "./ClassFeatures";
+import { SectionHeader } from "../components/ui/SectionHeader";
+import { Icon } from "../components/ui/Icon";
 
 type Section = "reglas" | "conjuros" | "objetos" | "clases" | "origenes";
 const SECTIONS: { id: Section; label: string }[] = [
@@ -31,9 +33,11 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  */
 export function RulesScreen() {
   const [section, setSection] = useState<Section>("reglas");
+  const { lang, setLang } = useLangPref();
   return (
     <div className="screen">
-      <header className="screen-header"><h1>Reglas</h1></header>
+      {/* Un solo selector de idioma para los cinco compendios, siempre en el mismo sitio. */}
+      <SectionHeader title="Reglas" actions={<LangToggle lang={lang} setLang={setLang} label="Idioma de los compendios" />} />
       <div className="seg-tabs five" role="tablist" aria-label="Compendios">
         {SECTIONS.map((x) => <button key={x.id} role="tab" aria-selected={section === x.id} onClick={() => setSection(x.id)}>{x.label}</button>)}
       </div>
@@ -59,7 +63,7 @@ function RulesList() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [fullText, setFullText] = useState<Rule | null>(null);
   const wide = useMediaQuery(WIDE);
-  const { lang, setLang } = useLangPref();
+  const { lang } = useLangPref();
   const en = useRulesEn(lang);
 
   const query = norm(q.trim());
@@ -78,17 +82,14 @@ function RulesList() {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar regla o condición" aria-label="Buscar regla o condición" />
       </label>
 
-      <div className="row" style={{ gap: 6 }}>
-        <div className="chips-scroll" role="group" aria-label="Categorías" style={{ flex: 1, minWidth: 0 }}>
-          {[{ id: "todo" as const, label: "Todo" }, ...CATEGORIES].map((c) => (
-            <button key={c.id} className="chip-filter" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>
-          ))}
-        </div>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de las reglas" />
+      <div className="chips-scroll" role="group" aria-label="Categorías">
+        {[{ id: "todo" as const, label: "Todo" }, ...CATEGORIES].map((c) => (
+          <button key={c.id} className="chip-filter" aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.label}</button>
+        ))}
       </div>
       {lang === "en" && !en && <span className="hint">Cargando el texto en inglés…</span>}
 
-      {list.length === 0 && <p className="hint" style={{ textAlign: "center" }}>Ninguna regla coincide con «{q}».</p>}
+      {list.length === 0 && <p className="hint empty">Ninguna regla coincide con «{q}».</p>}
       {wide ? (
         <WideRules list={list} openId={openId} onPick={setOpenId} />
       ) : (
@@ -99,7 +100,7 @@ function RulesList() {
 
       {fullText && (
         <BottomSheet title={plain(fullText.title)} onClose={() => setFullText(null)}>
-          <RichText text={fullText.text ?? fullText.summary} className="rule-summary rule-text" />
+          <div className="illuminated"><RichText text={fullText.text ?? fullText.summary} className="rule-summary rule-text" /></div>
         </BottomSheet>
       )}
     </>
@@ -128,10 +129,7 @@ function WideRules({ list, openId, onPick }: { list: Shown[]; openId: string | n
         })}
       </div>
       <Tile className="split-pane" aria-live="polite">
-        <header className="screen-header pane-header">
-          <Glyph name={shown.icon} active />
-          <h2 lang={shown.en ? "en" : undefined}><Inline text={shown.title} /></h2>
-        </header>
+        <SectionHeader level={2} icon={<Glyph name={shown.icon} active />} lang={shown.en ? "en" : undefined} title={<Inline text={shown.title} />} />
         <RuleBody rule={shown} />
         {shown.text && <RichText text={shown.text} className="rule-summary rule-text" />}
       </Tile>
@@ -150,7 +148,7 @@ function RuleRow({ rule: r, open, onToggle, onFullText }: { rule: Shown; open: b
         <Glyph name={r.icon} active={open} />
         <span className="rule-title" lang={r.en ? "en" : undefined}><Inline text={r.title} /></span>
         {badge && <span className="rule-badge">{badge}</span>}
-        <svg className="chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
+        <Icon name="down" size={18} className="chevron" />
       </button>
       {open && <div id={bodyId} className="rule-body"><RuleBody rule={r} onFullText={onFullText} /></div>}
     </Tile>
@@ -177,7 +175,7 @@ function RuleBody({ rule: r, onFullText }: { rule: Shown; onFullText?: () => voi
       )}
       <div lang={r.en ? "en" : undefined}><RichText text={r.summary} className="rule-summary" /></div>
       {(showFull || r.turn) && (
-        <div style={{ display: "grid", gridTemplateColumns: showFull && r.turn ? "1fr 1fr" : "1fr", gap: 8 }}>
+        <div className={`btn-grid ${showFull && r.turn ? "two" : ""}`}>
           {showFull && <button className="btn" onClick={onFullText}>Ver texto completo</button>}
           {r.turn && (
             <button className="btn primary" disabled={used} onClick={() => update((x) => ({ ...x, turn: { ...x.turn, [r.turn!]: true } }))}>

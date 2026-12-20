@@ -51,4 +51,12 @@ describe("claves de atributo en inglés", () => {
     expect(m.customSpells![0].save).toBe("DEX");
     expect(migrateCharacter(m)).toEqual(m);
   });
+
+  it("conserva el color de acento conocido y descarta uno desconocido", () => {
+    const base = SAMPLE_CHARACTERS[0];
+    expect(migrateCharacter({ ...base, accent: "siena" }).accent).toBe("siena");
+    const unknown = migrateCharacter({ ...base, accent: "azul" as never });
+    expect("accent" in unknown).toBe(false);
+    expect(migrateCharacter(unknown)).toEqual(unknown);
+  });
 });

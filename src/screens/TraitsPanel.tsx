@@ -21,19 +21,19 @@ export function TraitsPanel({ c }: { c: Character }) {
         <Label>Origen</Label>
         <div className="traits-pair">
           <div><span className="label">Trasfondo</span><b>{c.background || "—"}</b></div>
-          <div><span className="label">Tamaño · Speed</span><b>{species ? `${species.size} · ${c.speed} ft` : `${c.speed} ft`}</b></div>
+          <div><span className="label">Tamaño y speed</span><b>{species ? `${species.size}, ${c.speed} ft` : `${c.speed} ft`}</b></div>
         </div>
         {bg && (
           <div className="trait">
             <b>Del trasfondo</b>
-            <span>Atributos {bg.abilities.join(", ")} (+2/+1 o +1/+1/+1) · {bg.skills.join(", ")} · {bg.tool}</span>
+            <span>Atributos {bg.abilities.join(", ")} (+2/+1 o +1/+1/+1). Habilidades: {bg.skills.join(", ")}. Herramienta: {bg.tool}.</span>
           </div>
         )}
         {!c.background && <span className="hint">Elige el trasfondo en el editor de personaje.</span>}
       </Tile>
 
       <Tile className="traits-tile">
-        <Label>{c.species ? `Rasgos de especie · ${c.species}` : "Rasgos de especie"}</Label>
+        <Label>Rasgos de especie{c.species && <span className="label-value">{c.species}</span>}</Label>
         {species
           ? species.traits.map((t) => (
               <div key={t.name} className="trait">
@@ -48,12 +48,12 @@ export function TraitsPanel({ c }: { c: Character }) {
         {species?.options && (() => {
           const opt = speciesOptionOf(c.species, c.speciesOption);
           return opt
-            ? <div className="trait"><b>{species.options.label} · {opt.name}{c.originAbility ? ` (${c.originAbility})` : ""}</b><RichText text={opt.text} className="feature-text" /></div>
+            ? <div className="trait"><b>{species.options.label}: {opt.name}{c.originAbility ? ` (${c.originAbility})` : ""}</b><RichText text={opt.text} className="feature-text" /></div>
             : <span className="hint">Elige tu {species.options.label.toLowerCase()} en el editor de personaje.</span>;
         })()}
         {(() => {
           const co = classOptionOf(c.classId, c.classOption);
-          return co && <div className="trait"><b>{CLASS_OPTIONS[c.classId]!.label} · {co.name}</b><span>{co.text}</span></div>;
+          return co && <div className="trait"><b>{CLASS_OPTIONS[c.classId]!.label}: {co.name}</b><span>{co.text}</span></div>;
         })()}
       </Tile>
 

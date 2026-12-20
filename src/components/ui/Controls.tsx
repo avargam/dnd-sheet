@@ -1,14 +1,15 @@
 import { useHoldRepeat } from "../../lib/useHoldRepeat";
+import { Icon } from "./Icon";
 
 /** Contador −/+ con «mantener pulsado» (monedas, consumibles). `onStep` recibe ±1. */
 export function Stepper({ value, onStep, label, min = 0, max = Infinity }: { value: number; onStep: (delta: number) => void; label: string; min?: number; max?: number }) {
   const down = useHoldRepeat(() => onStep(-1));
   const up = useHoldRepeat(() => onStep(1));
   return (
-    <span className="row stepper" style={{ gap: 6 }}>
-      <button className="btn icon" {...down} disabled={value <= min} aria-label={`Quitar 1 a ${label}`}>−</button>
+    <span className="row gap-3 stepper">
+      <button className="btn icon" {...down} disabled={value <= min} aria-label={`Quitar 1 a ${label}`}><Icon name="minus" size={18} /></button>
       <span className="num stepper-value" aria-live="polite">{value}</span>
-      <button className="btn icon" {...up} disabled={value >= max} aria-label={`Sumar 1 a ${label}`}>+</button>
+      <button className="btn icon" {...up} disabled={value >= max} aria-label={`Sumar 1 a ${label}`}><Icon name="plus" size={18} /></button>
     </span>
   );
 }

@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 import { CLASSES } from "../../data/classes";
 import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, backgroundOf, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
@@ -15,6 +16,8 @@ import { acFormula, computeArmorClass } from "../../lib/ac";
 import { CLASS_SAVES, applyEdit, standardAbilities, canCast, editError, exportCharacters, maxSpellLevel, suggestedMaxHp } from "../../lib/character";
 import { ABILITIES, type AbilityKey, type Character, type ClassId } from "../../types/character";
 import { fileName } from "./CharactersSheet";
+import { ACCENTS, ACCENT_IDS, DEFAULT_ACCENT, accentVars, type AccentId } from "../../data/accents";
+import { useAccent } from "../../lib/useAccent";
 import { saveJson } from "../../lib/native";
 import { OriginEditor } from "./OriginEditor";
 import { CLASS_PROFICIENCIES } from "../../data/origins";
@@ -39,7 +42,7 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 
 /** Opciones como botones del estilo de la página (en lugar de los menús nativos). Tocar la elegida no la quita. */
 function Choices({ label, options, value, onChange, columns, wideColumns }: {
-  label: string; options: { value: string; label: string }[]; value: string; onChange: (v: string) => void;
+  label: string; options: { value: string; label: ReactNode }[]; value: string; onChange: (v: string) => void;
   /** Columnas en teléfono y en tablet vertical (ver .choice-grid en global.css). */
   columns: number; wideColumns: number;
 }) {
@@ -71,6 +74,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
   onClassChange: (id: ClassId) => void;
 }) {
   const [d, setD] = useState(initial);
+  useAccent(d.accent);
   // En un personaje nuevo, los atributos (matriz estándar) y los HP siguen a la clase hasta que se tocan a mano.
   const [auto, setAuto] = useState({ abilities: isNew, hp: isNew });
   // Cómo se generan las puntuaciones base: al crear, la matriz estándar; al editar, a mano.
@@ -176,10 +180,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
   return (
     <div className="screen editor">
-      <header className="screen-header">
-        <h1>{isNew ? "Nuevo personaje" : "Editar personaje"}</h1>
-        <button className="text-btn" style={{ marginBottom: -6 }} onClick={onCancel}>Cancelar</button>
-      </header>
+      <SectionHeader title={isNew ? "Nuevo personaje" : "Editar personaje"} actions={<button className="text-btn" onClick={onCancel}>Cancelar</button>} />
 
       <Tile>
         <Field label="Nombre">{(id) => (
@@ -187,6 +188,8 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
             ref={nameInput} aria-invalid={tried && !!nameError} />
         )}</Field>
         {tried && nameError && <span className="form-error">{nameError}</span>}
+        <Choices label="Color" columns={2} wideColumns={3} value={d.accent ?? DEFAULT_ACCENT} onChange={(v) => set({ accent: v as AccentId })}
+          options={ACCENT_IDS.map((k) => ({ value: k, label: <><span className="swatch" style={accentVars(k)} aria-hidden="true" />{ACCENTS[k].name}</> }))} />
         <Choices label="Clase" columns={3} wideColumns={6} options={CLASS_IDS.map((k) => ({ value: k, label: CLASSES[k].name }))} value={d.classId} onChange={(v) => setClass(v as ClassId)} />
         <div className="edit-row">
           <span className="label">Nivel</span>
@@ -285,14 +288,14 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
           </span>
           {spellGroups.filter((g) => book || g.level === 0).map((g) => (
             <div key={g.level} className="spell-pick-group">
-              <span className="label">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
+              <span className="heading">{g.level === 0 ? "Trucos" : `Nivel ${g.level}`}</span>
               <div className="spell-pick">
                 {g.spells.map((s) => {
                   const on = d.spells.known.includes(s.id);
                   const origin = on ? undefined : fromOrigin.get(s.id);
                   return (
                     <ChipWithInfo key={s.id} name={s.name} pressed={on} disabled={!!origin} onToggle={() => toggleSpell(s.id)} onInfo={() => info.showSpell(s.id)}>
-                      {s.name}{origin ? ` · ya lo tienes (${origin})` : ""}
+                      {s.name}{origin ? ` (ya lo tienes por ${origin})` : ""}
                     </ChipWithInfo>
                   );
                 })}

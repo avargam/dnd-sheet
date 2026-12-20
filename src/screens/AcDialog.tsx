@@ -25,13 +25,13 @@ export function AcDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <BottomSheet title="Clase de armadura" onClose={onClose}>
-      <p className="hint" style={{ margin: 0, fontStyle: "normal" }}>
+      <p className="intro">
         Para efectos que duran poco. Se quita al tocar «Quitar» o al terminar un descanso largo; la AC base se cambia en el editor.
       </p>
       <Tile>
         <div className="row between">
-          <Label>AC</Label>
-          <span><span style={{ color: "var(--muted)" }}>{baseArmorClass(c)} base {bonus ? `${fmt(bonus)} ` : ""}= </span><b className="num" style={{ fontSize: 22 }}>{effectiveAc(c)}</b></span>
+          <span className="label">AC</span>
+          <span><span className="muted">{baseArmorClass(c)} base {bonus ? `${fmt(bonus)} ` : ""}= </span><b className="num fig">{effectiveAc(c)}</b></span>
         </div>
         <span className="hint">
           {c.acAuto ? `Base: ${acFormula(computeArmorClass(c))}. Cambia sola al equipar armadura o escudo en Objetos.` : "Base fijada a mano en el editor."}
@@ -46,7 +46,7 @@ export function AcDialog({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </Tile>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 8 }}>
+      <div className="dialog-actions">
         <button className="btn" disabled={!bonus} onClick={() => setBonus(0)}>Quitar</button>
         <button className="btn primary" onClick={onClose}>Listo</button>
       </div>

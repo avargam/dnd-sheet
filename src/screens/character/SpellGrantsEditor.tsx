@@ -42,7 +42,7 @@ export function SpellGrantsEditor({ d, set, embedded }: {
         <div key={g.source} className="spell-pick-group">
           <span className="label">
             {g.source}
-            {g.free && <span className="hint"> · los de nivel 1+, {g.free === "pb" ? "tantas veces como tu PB" : "una vez"} por descanso largo sin <i>slot</i></span>}
+            {g.free && <span className="hint">. Los de nivel 1+, {g.free === "pb" ? "tantas veces como tu PB" : "una vez"} por descanso largo sin <i>slot</i></span>}
           </span>
           {g.fixed.length > 0 && (
             <div className="spell-pick">
@@ -62,7 +62,7 @@ export function SpellGrantsEditor({ d, set, embedded }: {
                     const other = on ? undefined : elsewhere(p.key, s.id);
                     return (
                       <ChipWithInfo key={s.id} name={s.name} pressed={on} disabled={!!other || (!on && cur.length >= p.count && p.count > 1)}
-                        onToggle={() => toggle(p, s.id)} onInfo={() => info.showSpell(s.id)}>{s.name}{other ? ` · ya lo tienes (${other})` : ""}</ChipWithInfo>
+                        onToggle={() => toggle(p, s.id)} onInfo={() => info.showSpell(s.id)}>{s.name}{other ? ` (ya lo tienes por ${other})` : ""}</ChipWithInfo>
                     );
                   })}
                 </div>

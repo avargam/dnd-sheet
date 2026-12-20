@@ -19,8 +19,8 @@ function Feature({ f, en, showSub }: { f: ClassFeature; en?: Record<string, Clas
     <div className="trait class-feature" lang={orig ? "en" : undefined}>
       <b>
         {orig?.name ?? f.name}
-        {f.levels.length > 1 && <span className="feature-meta"> · {levelsLabel(f.levels, orig ? "en" : "es")}</span>}
-        {showSub && f.subclass && <span className="feature-meta"> · {orig ? SUBCLASS_NAMES_EN[f.subclass] ?? f.subclass : f.subclass}</span>}
+        {f.levels.length > 1 && <span className="feature-meta">{levelsLabel(f.levels, orig ? "en" : "es")}</span>}
+        {showSub && f.subclass && <span className="feature-meta">{orig ? SUBCLASS_NAMES_EN[f.subclass] ?? f.subclass : f.subclass}</span>}
       </b>
       <RichText text={orig?.text ?? f.text} className="feature-text" />
     </div>
@@ -32,7 +32,7 @@ function Levels({ list, en, showSub }: { list: ClassFeature[]; en?: Record<strin
     <>
       {byLevel(list).map(([level, fs]) => (
         <div key={level} className="feature-level">
-          <span className="label">Nivel {level}</span>
+          <span className="heading">Nivel {level}</span>
           {fs.map((f) => <Feature key={f.key} f={f} en={en} showSub={showSub} />)}
         </div>
       ))}
@@ -52,7 +52,7 @@ export function ClassFeaturesPanel({ c }: { c: Character }) {
   return (
     <Tile className="traits-tile class-features">
       <div className="row between">
-        <Label>Rasgos de {CLASSES[c.classId].name.toLowerCase()} · nivel {c.level}</Label>
+        <Label>Rasgos de {CLASSES[c.classId].name.toLowerCase()} hasta nivel {c.level}</Label>
         <LangToggle lang={lang} setLang={setLang} label="Idioma de los rasgos" />
       </div>
       {missingSubclass && (
@@ -79,16 +79,13 @@ export function ClassCompendium() {
   const active = useStore().active;
   const [classId, setClassId] = useState<ClassId>(active.classId);
   const [picked, setPicked] = useState<Partial<Record<ClassId, string>>>(active.subclass ? { [active.classId]: active.subclass } : {});
-  const { features, lang, setLang, en } = useClassFeatures();
+  const { features, lang, en } = useClassFeatures();
   const sub = picked[classId] ?? SRD_SUBCLASS[classId];
   const srd = sub === SRD_SUBCLASS[classId];
   return (
     <>
-      <div className="row" style={{ gap: 6 }}>
-        <div className="chips-scroll" role="group" aria-label="Clases" style={{ flex: 1, minWidth: 0 }}>
-          {CLASS_IDS.map((id) => <button key={id} className="chip-filter" aria-pressed={classId === id} onClick={() => setClassId(id)}>{CLASSES[id].name}</button>)}
-        </div>
-        <LangToggle lang={lang} setLang={setLang} label="Idioma de los rasgos" />
+      <div className="chips-scroll" role="group" aria-label="Clases">
+        {CLASS_IDS.map((id) => <button key={id} className="chip-filter" aria-pressed={classId === id} onClick={() => setClassId(id)}>{CLASSES[id].name}</button>)}
       </div>
       {!features ? <span className="hint">Cargando rasgos…</span> : (
         <>
