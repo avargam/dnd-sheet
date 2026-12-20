@@ -52,15 +52,15 @@ export function SpellBody({ spell: s, en }: { spell: Spell; en?: SpellEn }) {
       <dl className="prof-list">{detailRows(s, en).map(([k, v]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
       {s.area && <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} lang={en ? "en" : "es"} />}
       {en ? (
-        <div className="spell-detail" lang="en">
+        <div className="spell-detail illuminated" lang="en">
           <RichText text={en.text} className="rule-summary" />
           {en.higher && <RichText text={en.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Cantrip Upgrade." : "Using a Higher-Level Spell Slot."}</b>} />}
         </div>
       ) : (
-        <>
+        <div className="illuminated">
           <RichText text={s.text} className="rule-summary" />
           {s.higher && <RichText text={s.higher} className="rule-summary" lead={<b>{s.level === 0 ? "Mejora de truco." : "A niveles superiores."}</b>} />}
-        </>
+        </div>
       )}
     </>
   );

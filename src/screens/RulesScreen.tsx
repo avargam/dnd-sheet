@@ -101,7 +101,7 @@ function RulesList() {
 
       {fullText && (
         <BottomSheet title={plain(fullText.title)} onClose={() => setFullText(null)}>
-          <RichText text={fullText.text ?? fullText.summary} className="rule-summary rule-text" />
+          <div className="illuminated"><RichText text={fullText.text ?? fullText.summary} className="rule-summary rule-text" /></div>
         </BottomSheet>
       )}
     </>
