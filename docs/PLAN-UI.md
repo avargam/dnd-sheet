@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fases 0 a 5 hechas**. Siguiente: fase 6.
+Estado: **todas las fases hechas** (0 a 6).
 
 ## Objetivos
 
@@ -291,7 +291,7 @@ Criterio: revisión a ojo con la lista de rasgos del diagnóstico; ninguno sigue
 - La prueba que recorre todas las combinaciones de acciones (~4 s) tiene límite propio de 20 s: en la suite en paralelo pasaba de los 5 s.
 - Pendiente de probar en el equipo: legibilidad de Source Sans 3 a 12 px en Android y la máscara del borde de papel en el WebView.
 
-## Fase 6 · Idioma y cierre
+## Fase 6 · Idioma y cierre ✅
 
 - **ES/EN** como segmentado fijo en la cabecera de Reglas (y en Hoja › Clase), siempre en el mismo sitio. Fuera de la fila de filtros.
 - **Pestañas de Reglas**: desplazables con el mismo tamaño de letra que el resto, o con icono y texto corto. No bajar a 11.5 px.
@@ -299,6 +299,15 @@ Criterio: revisión a ojo con la lista de rasgos del diagnóstico; ninguno sigue
 - Corregir el error de `RichText` con las citas en Markdown (ver diagnóstico), si no se arregló antes.
 - Capturas finales en ES y EN de todo, y `--compare antes final`.
 - Actualizar `docs/DESIGN.md`: tokens, acento por personaje, florituras en tres piezas, dados, tipografía.
+
+### Resultado
+- **ES/EN**: el idioma pasa a un estado compartido (`useSyncExternalStore`), así que basta un selector: en la cabecera de Reglas para los cinco compendios, en la de Conjuros de Acciones junto a Preparar y en Hoja › Clase. Es un segmentado compacto. Las filas de filtros quedan solo con filtros.
+- **Pestañas de Reglas** a 14 px: con Source Sans 3 caben a 360 px sin desplazar (medido: ninguna desborda).
+- `hyphens: auto` en párrafos, listas y definiciones dentro de un bloque con `lang` (no en `<html>`); `text-wrap: balance` en los títulos.
+- **Citas del Manual**: `RichText` lee los bloques «>» como cita (filete dorado, sin caja) con las mismas reglas por dentro, y «### Título» como encabezado. Test nuevo.
+- Capturas finales en `shots/final` (ES y EN, 92) y `--compare antes final` en `shots/comparar.html`.
+- `docs/DESIGN.md` se fue actualizando en cada fase; en esta, la parte de idioma.
+- Pendiente fuera del plan: probar en el Tab S6 Lite y en un teléfono (fuentes a 12 px, `dvh` y zonas seguras de la bandeja de dados, máscara del borde de papel, guionado en el WebView) y, si se quiere que la barra de estado de Android siga el acento, `@capacitor/status-bar`.
 
 ## Orden y riesgos
 
