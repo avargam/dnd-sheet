@@ -41,6 +41,8 @@ const CASES = [
   { name: "compendio-objetos", steps: seq(nav("Reglas"), tab("Objetos")), langs: true },
   { name: "compendio-clases", steps: seq(nav("Reglas"), tab("Clases")), langs: true },
   { name: "compendio-origenes", steps: seq(nav("Reglas"), tab("Orígenes")), langs: true },
+  { name: "ficha-conjuro", steps: seq(nav("Reglas"), tab("Conjuros"), (p) => p.getByRole("button", { name: /^Bola de fuego/ }).first().click()) },
+  { name: "regla-completa", steps: seq(nav("Reglas"), (p) => p.locator(".rule-head").first().click(), (p) => p.getByRole("button", { name: "Ver texto completo" }).first().click()), phoneOnly: true },
   { name: "dados", steps: nav("Dados") },
   { name: "personajes", steps: (p) => p.locator(".char-switch").click() },
   { name: "editor", steps: seq((p) => p.locator(".char-switch").click(), (p) => p.locator(".char-row .text-btn").first().click()), tall: true },
