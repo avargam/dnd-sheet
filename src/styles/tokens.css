@@ -99,8 +99,6 @@
      en tablet vertical ocupa todo el ancho y las florituras se quedan a escala de teléfono grande. */
   --app-max: 480px;
   --flourish-w: 480px;
-  /* Nombres anteriores, mientras los componentes los usen en estilos inline (se quitan en el commit siguiente). */
-  --lapis: var(--accent); --lapis-text: var(--accent-text); --on-lapis: var(--on-accent); --track: var(--accent-soft);
 }
 @media (min-width: 600px) {
   :root { --app-max: none; --flourish-w: 560px; --pad-x: var(--s7); --fs-fig: 30px; --fs-fig-xl: 48px; }

@@ -5,7 +5,7 @@ export function Stepper({ value, onStep, label, min = 0, max = Infinity }: { val
   const down = useHoldRepeat(() => onStep(-1));
   const up = useHoldRepeat(() => onStep(1));
   return (
-    <span className="row stepper" style={{ gap: 6 }}>
+    <span className="row gap-3 stepper">
       <button className="btn icon" {...down} disabled={value <= min} aria-label={`Quitar 1 a ${label}`}>−</button>
       <span className="num stepper-value" aria-live="polite">{value}</span>
       <button className="btn icon" {...up} disabled={value >= max} aria-label={`Sumar 1 a ${label}`}>+</button>

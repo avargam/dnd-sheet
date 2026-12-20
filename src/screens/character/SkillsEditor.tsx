@@ -99,7 +99,7 @@ export function SkillsEditor({ d, set }: { d: Character; set: (patch: Partial<Ch
           return (
             <div key={n} className="edit-row skill-edit" role="radiogroup" aria-label={n}>
               <span>{n} <small className="hint">{SKILLS[n]}{from ? ` · ${from.join(", ")}` : t !== "none" ? " · a mano" : ""}</small></span>
-              <span className="row" style={{ gap: 0 }}>
+              <span className="row gap-0">
                 {TRAINING.map((x) => (
                   <button key={x.id} role="radio" className="train-btn" aria-checked={t === x.id} aria-label={`${n}: ${x.label}`} onClick={() => setTraining(n, x.id)}>{x.glyph}</button>
                 ))}

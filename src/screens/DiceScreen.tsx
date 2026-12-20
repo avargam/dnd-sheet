@@ -1,6 +1,7 @@
 import { DICE_TYPES, type DieType } from "../lib/dice/diceEngine";
 import { cssToObject, useDiceTray, MAX_DICE, type AdvMode } from "../lib/dice/useDiceTray";
 import { useHoldRepeat } from "../lib/useHoldRepeat";
+import { SectionHeader } from "../components/ui/SectionHeader";
 
 const ICONS: Record<DieType, string> = {
   d4: '<path d="M12 4l9 15H3z"/>',
@@ -27,10 +28,7 @@ export function DiceScreen() {
 
   return (
     <div className="screen dice-screen">
-      <header className="screen-header">
-        <h1>Dados</h1>
-        <button className="btn" onClick={t.clear} disabled={t.rolling || t.count === 0}>Limpiar</button>
-      </header>
+      <SectionHeader title="Dados" actions={<button className="btn" onClick={t.clear} disabled={t.rolling || t.count === 0}>Limpiar</button>} />
 
       <div className="tray" aria-hidden>
         <div className="tray-plane">
@@ -62,7 +60,7 @@ export function DiceScreen() {
         </div>
         <div className="dice-mod">
           <span className="label">Modificador</span>
-          <div className="row" style={{ gap: 2 }}>
+          <div className="row gap-1">
             <button className="btn icon" {...modDown} disabled={t.mod <= -20} aria-label="Bajar modificador">−</button>
             <span className="dice-mod-num">{signed(t.mod)}</span>
             <button className="btn icon" {...modUp} disabled={t.mod >= 20} aria-label="Subir modificador">+</button>

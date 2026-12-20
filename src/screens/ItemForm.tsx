@@ -125,7 +125,7 @@ export function ItemForm({ initial, onClose }: { initial?: Item; onClose: () => 
           <div className="edit-row"><span className="label">{it.armor.kind === "shield" ? "Bono a la AC" : "AC base"}</span><Stepper value={it.armor.ac} min={0} max={30} label="AC" onStep={(d) => set({ armor: { ...it.armor!, ac: Math.max(0, it.armor!.ac + d) } })} /></div>
           <div className="edit-row"><span className="label">Bono mágico</span><Stepper value={it.bonus ?? 0} min={0} max={3} label="bono mágico" onStep={(d) => set({ bonus: Math.max(0, (it.bonus ?? 0) + d) || undefined })} /></div>
           {it.armor.kind !== "shield" && (
-            <label className="row edit-row" style={{ gap: 8 }}><span className="label">Desventaja en Sigilo</span><Switch on={!!it.armor.stealthDisadvantage} label="Desventaja en Sigilo" onChange={(on) => set({ armor: { ...it.armor!, stealthDisadvantage: on || undefined } })} /></label>
+            <label className="row edit-row"><span className="label">Desventaja en Sigilo</span><Switch on={!!it.armor.stealthDisadvantage} label="Desventaja en Sigilo" onChange={(on) => set({ armor: { ...it.armor!, stealthDisadvantage: on || undefined } })} /></label>
           )}
         </>
       )}
@@ -150,7 +150,7 @@ export function ItemForm({ initial, onClose }: { initial?: Item; onClose: () => 
       <Chips label="Usarlo gasta" options={USES} value={it.use} onPick={(use) => set({ use })} />
       <div className="custom-pair">
         <Field label="Peso por unidad (lb)">{(id) => <input id={id} className="field" inputMode="decimal" value={weightText} onChange={(e) => setWeightText(e.target.value)} />}</Field>
-        <label className="row" style={{ gap: 8, alignSelf: "end", minHeight: "var(--touch)" }}><Switch on={!!it.attunement} label="Requiere sintonía" onChange={(on) => set({ attunement: on || undefined, attuned: on ? it.attuned : undefined })} /> Sintonía</label>
+        <label className="row end touch-row"><Switch on={!!it.attunement} label="Requiere sintonía" onChange={(on) => set({ attunement: on || undefined, attuned: on ? it.attuned : undefined })} /> Sintonía</label>
       </div>
       <Field label="Descripción">{(id) => <textarea id={id} className="field textarea" rows={4} value={it.text} lang={it.textLang} onChange={(e) => set({ text: e.target.value })} />}</Field>
       <button className="btn primary" disabled={!ok} onClick={save}>{initial ? "Guardar cambios" : "Agregar al inventario"}</button>
@@ -186,10 +186,10 @@ function WeaponFields({ w, bonus, onChange, onBonus }: { w: WeaponStats; bonus?:
         <div className="tag-pick">{DAMAGE.map((d) => <button key={d} className="chip-filter" aria-pressed={w.damageType === d} onClick={() => onChange({ damageType: d })}>{d}</button>)}</div>
       </div>
       <div className="custom-switches">
-        <label className="row" style={{ gap: 8 }}><Switch on={w.martial} onChange={(on) => onChange({ martial: on })} label="Marcial" /> Marcial</label>
-        <label className="row" style={{ gap: 8 }}><Switch on={w.ranged} onChange={(on) => onChange({ ranged: on })} label="A distancia" /> A distancia</label>
-        <label className="row" style={{ gap: 8 }}><Switch on={!!w.finesse} onChange={(on) => onChange({ finesse: on || undefined })} label="Sutil" /> Sutil</label>
-        <label className="row" style={{ gap: 8 }}><Switch on={!!w.light} onChange={(on) => onChange({ light: on || undefined })} label="Ligera" /> Ligera</label>
+        <label className="row"><Switch on={w.martial} onChange={(on) => onChange({ martial: on })} label="Marcial" /> Marcial</label>
+        <label className="row"><Switch on={w.ranged} onChange={(on) => onChange({ ranged: on })} label="A distancia" /> A distancia</label>
+        <label className="row"><Switch on={!!w.finesse} onChange={(on) => onChange({ finesse: on || undefined })} label="Sutil" /> Sutil</label>
+        <label className="row"><Switch on={!!w.light} onChange={(on) => onChange({ light: on || undefined })} label="Ligera" /> Ligera</label>
       </div>
       <div className="custom-pair">
         <Field label="Alcance (ft)">{(id) => <input id={id} className="field" value={w.range ?? ""} onChange={(e) => onChange({ range: e.target.value.trim() || undefined })} placeholder="80/320" />}</Field>

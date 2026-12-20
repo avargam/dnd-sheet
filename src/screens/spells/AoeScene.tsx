@@ -8,6 +8,8 @@ const COLORS = {
   area: 0xd9692a, areaEdge: 0x9a3b12,
   caster: 0x27407a, label: "#23201A",
 };
+/** La ficha del lanzador va en el color de acento de la app (--accent), si se puede leer. */
+const accentOf = (el: Element) => getComputedStyle(el).getPropertyValue("--accent").trim() || COLORS.caster;
 /** Alto con que se dibujan las áreas planas (cuadrado, círculo), en pies. */
 const FLAT = 0.6;
 /**
@@ -69,7 +71,7 @@ export function AoeScene({ shape, from, label }: { shape: AoeShape; from?: "self
     scene.add(new THREE.LineSegments(gridGeo, track(new THREE.LineBasicMaterial({ color: COLORS.grid, transparent: true, opacity: 0.6 }))));
 
     // Tu ficha
-    const token = new THREE.Mesh(track(new THREE.CylinderGeometry(2, 2, 5, 24)), track(new THREE.MeshLambertMaterial({ color: COLORS.caster })));
+    const token = new THREE.Mesh(track(new THREE.CylinderGeometry(2, 2, 5, 24)), track(new THREE.MeshLambertMaterial({ color: new THREE.Color(accentOf(el)) })));
     token.position.set(caster[0], 2.5, caster[1]);
     scene.add(token);
 

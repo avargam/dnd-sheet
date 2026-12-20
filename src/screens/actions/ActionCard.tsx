@@ -24,14 +24,14 @@ export function ActionCard({ action: a, active, position }: { action: CombatActi
   return (
     <article className={`spell-card action-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${plain(a.name)}, ${position}`}>
       <header className="spell-head">
-        <div style={{ minWidth: 0 }}>
+        <div className="grow">
           <h2 className="spell-name"><Inline text={a.name} /></h2>
           <div className="spell-sub">{a.source} · {KIND_LABEL[a.kind]}</div>
         </div>
         <span className="spell-level num" aria-hidden>{BADGE[a.kind]}</span>
       </header>
       {a.tags.length > 0 && (
-        <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+        <div className="row wrap gap-3">
           {a.tags.map((t) => <span key={t} className="chip"><Inline text={t} /></span>)}
         </div>
       )}

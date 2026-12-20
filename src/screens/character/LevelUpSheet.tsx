@@ -30,8 +30,8 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
   const [confirmUndo, setConfirmUndo] = useState(false);
 
   const undo = before.levelUndo && (
-    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-      <span className="hint" style={{ flex: 1 }}>¿Te equivocaste? Puedes volver a nivel {before.levelUndo.level} con lo que tenías.</span>
+    <div className="row wrap">
+      <span className="hint grow">¿Te equivocaste? Puedes volver a nivel {before.levelUndo.level} con lo que tenías.</span>
       <button className={`btn ${confirmUndo ? "primary" : ""}`} onClick={() => {
         if (!confirmUndo) return setConfirmUndo(true);
         update(undoLevelUp);
@@ -43,7 +43,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
   if (before.level >= 20) {
     return (
       <BottomSheet title="Subir de nivel" onClose={onClose} wide>
-        <p className="hint" style={{ margin: 0 }}>{before.name} ya está en el nivel máximo.</p>
+        <p className="hint flush">{before.name} ya está en el nivel máximo.</p>
         {undo}
       </BottomSheet>
     );
@@ -60,7 +60,7 @@ export function LevelUpSheet({ onClose }: { onClose: () => void }) {
     <div className="tile levelup-changes">
       {changes.map((c, i) => (
         <div key={`${c.label}-${i}`} className={`levelup-change ${c.feature ? "feature" : ""}`}>
-          <div className="row between" style={{ alignItems: "baseline" }}>
+          <div className="row between baseline">
             <b><Inline text={c.label} /></b>
             <span className="num levelup-value">{c.from ? `${c.from} → ${c.to}` : c.to}</span>
           </div>
@@ -192,7 +192,7 @@ function DecisionBody({ d, before, after, s, setS, setDraft }: {
               <span>Resultado del d{die}</span>
               <input className="field" type="number" inputMode="numeric" min={1} max={die} value={roll ?? ""} aria-invalid={badRoll}
                 onChange={(e) => setS((x) => ({ ...x, hp: { mode: "roll", roll: e.target.value === "" ? null : Number(e.target.value) } }))} />
-              <span className="hint" style={{ fontStyle: "normal" }}>{fmt(bonus)} =</span>
+              <span className="hint upright">{fmt(bonus)} =</span>
               <b className="num levelup-value">{gain == null ? "—" : fmt(gain)}</b>
             </label>
           )}
@@ -310,7 +310,7 @@ function ImprovementPicker({ before, s, setS }: { before: Character; s: LevelUpS
             return (
               <button key={a} className="chip-filter" aria-pressed={on} disabled={base >= 20 || (!on && imp.abilities.length >= max && max > 1)} onClick={() => toggleAbility(a)}
                 aria-label={`${a} ${base}${on ? ` → ${Math.min(20, base + step)}` : ""}`}>
-                <span className="label" style={{ color: "inherit" }}>{a}</span>
+                <span className="label inherit">{a}</span>
                 <span className="num">{on ? Math.min(20, base + step) : base}</span>
               </button>
             );

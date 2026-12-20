@@ -49,7 +49,7 @@ export function SpellBody({ spell: s, en }: { spell: Spell; en?: SpellEn }) {
   return (
     <>
       <div className="spell-sub">{sub}{classes ? ` · ${classes}` : " · Propio"}</div>
-      <dl className="prof-list">{detailRows(s, en).map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
+      <dl className="prof-list">{detailRows(s, en).map(([k, v]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>
       {s.area && <LazyAoeScene shape={s.area} alt={s.areaAlt} from={s.areaFrom} lang={en ? "en" : "es"} />}
       {en ? (
         <div className="spell-detail" lang="en">

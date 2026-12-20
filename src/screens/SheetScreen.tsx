@@ -2,7 +2,8 @@ import { CLASSES, subtitleOf } from "../data/classes";
 import { useState } from "react";
 import { abilityMod, fmt, saveBonus } from "../lib/calc";
 import { ABILITIES, type AbilityKey } from "../types/character";
-import { Label, Tile } from "../components/ui/Primitives";
+import { Bar, Label, Tile } from "../components/ui/Primitives";
+import { SectionHeader } from "../components/ui/SectionHeader";
 import { ClassPanel } from "./ClassPanel";
 import { SkillsPanel } from "./SkillsPanel";
 import { DeathSaves } from "./DeathSaves";
@@ -53,32 +54,31 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
 
   return (
     <div className="screen">
-      <header className="screen-header">
+      <SectionHeader actions={<>
+        <button
+          className="inspiration"
+          aria-pressed={c.heroicInspiration}
+          aria-label={`Inspiración heroica: ${c.heroicInspiration ? "la tienes" : "no la tienes"}`}
+          title="Inspiración heroica"
+          onClick={() => update((x) => ({ ...x, heroicInspiration: !x.heroicInspiration }))}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
+        </button>
+        {wide && c.level < 20 && <button className="btn level-up-btn" onClick={() => setLevelingUp(true)}>Subir a nivel {c.level + 1}</button>}
+        <button className="tile level-badge" onClick={() => setLevelingUp(true)}
+          aria-label={c.level < 20 ? `Nivel ${c.level}. Subir a nivel ${c.level + 1}` : `Nivel ${c.level}`}>
+          <span className="label">NV</span><span className="num">{c.level}</span>
+          {c.level < 20 && <span className="level-badge-plus" aria-hidden>+</span>}
+        </button>
+      </>}>
         <button className="char-switch" onClick={onCharacters} aria-label={`${c.name}, ${subtitleOf(c)}. Cambiar o editar personaje`}>
-          <span style={{ minWidth: 0 }}>
-            <h1>{c.name}</h1>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>{subtitleOf(c)}</div>
+          <span className="grow">
+            <h1 className="section-title">{c.name}</h1>
+            <span className="char-sub">{subtitleOf(c)}</span>
           </span>
           <svg className="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
         </button>
-        <div className="row" style={{ gap: 6, marginBottom: -4, flex: "none" }}>
-          <button
-            className="inspiration"
-            aria-pressed={c.heroicInspiration}
-            aria-label={`Inspiración heroica: ${c.heroicInspiration ? "la tienes" : "no la tienes"}`}
-            title="Inspiración heroica"
-            onClick={() => update((x) => ({ ...x, heroicInspiration: !x.heroicInspiration }))}
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden><path d="M12 2.5l2.6 6.3 6.8.5-5.2 4.4 1.6 6.6L12 16.8l-5.8 3.5 1.6-6.6-5.2-4.4 6.8-.5z" /></svg>
-          </button>
-          {wide && c.level < 20 && <button className="btn level-up-btn" onClick={() => setLevelingUp(true)}>Subir a nivel {c.level + 1}</button>}
-          <button className="tile level-badge" onClick={() => setLevelingUp(true)}
-            aria-label={c.level < 20 ? `Nivel ${c.level}. Subir a nivel ${c.level + 1}` : `Nivel ${c.level}`}>
-            <span className="label" style={{ color: "inherit", lineHeight: 1 }}>NV</span><span className="num" style={{ fontSize: 20 }}>{c.level}</span>
-            {c.level < 20 && <span className="level-badge-plus" aria-hidden>+</span>}
-          </button>
-        </div>
-      </header>
+      </SectionHeader>
 
       {!wide && (
         <div className="seg-tabs three" role="tablist" aria-label="Secciones de la hoja">
@@ -106,7 +106,7 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
               <button className="btn icon" {...hpUp} aria-label={`Sumar 1 HP${c.hp.current === c.hp.max ? " temporal" : ""} (mantén pulsado para seguir)`}>+</button>
             </span>
           </div>
-          <div style={{ height: 6, background: "var(--track)", borderRadius: 8 }}><div style={{ width: `${(100 * c.hp.current) / c.hp.max}%`, height: "100%", background: "var(--lapis)", borderRadius: 8 }} /></div>
+          <Bar value={c.hp.current} max={c.hp.max} />
           {c.concentration && (
             <span className="hint conc-hint">
               Concentrado en <b>{lookupSpell(c, c.concentration)?.name ?? "un conjuro"}</b>. Si recibes daño: salvación de CON, DC 10 o la mitad del daño (máx. 30). A 0 HP se pierde.
@@ -127,29 +127,29 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
               aria-label={`${a} ${fmt(abilityMod(c.abilities[a]))}: ver sus habilidades`}
               onClick={() => setSelected((x) => (x === a ? null : a))}
             >
-              <span className="label" style={{ color: "inherit" }}>{a}</span>
+              <span className="label">{a}</span>
               <span className="num ability-mod">{fmt(abilityMod(c.abilities[a]))}</span>
-              <span style={{ fontSize: 12, fontWeight: 600 }}>{c.abilities[a]}</span>
+              <span className="ability-score">{c.abilities[a]}</span>
             </button>
           ))}
         </div>
         <div className="sg-side">
-          <div className="row sg-stats" style={{ gap: 5 }}>
+          <div className="row sg-stats">
             {/* AC: al tocarla se ajusta un modificador temporal (Escudo, cobertura…). */}
-            <button className="tile ac-tile" style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}
+            <button className="tile stat-tile ac-tile"
               onClick={() => setEditingAc(true)} aria-label={`AC ${effectiveAc(c)}${c.acBonus ? `, con ${fmt(c.acBonus)} temporal` : ""}. Ajustar temporalmente`}>
               <Label>AC</Label>
               <span className={`num stat-value ${c.acBonus ? "ac-modified" : ""}`}>{effectiveAc(c)}</span>
               {!!c.acBonus && <span className="ac-temp">{fmt(c.acBonus)} temp</span>}
             </button>
             {/* Iniciativa: DEX y lo que sumen dotes y rasgos; al tocarla, el desglose. */}
-            <button className="tile ac-tile" style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}
+            <button className="tile stat-tile ac-tile"
               onClick={() => setShowingInit(true)} aria-label={`Iniciativa ${fmt(ini.bonus)}${iniAdv ? " con ventaja" : ""}. Ver desglose`}>
               <Label>INIC</Label>
               <span className="num stat-value">{fmt(ini.bonus)}</span>
               {iniAdv && <span className="ac-temp">VENT</span>}
             </button>
-            <Tile style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 6, gap: 1 }}><Label>SPEED</Label><span className="num stat-value">{c.speed}</span></Tile>
+            <Tile className="stat-tile"><Label>SPEED</Label><span className="num stat-value">{c.speed}</span></Tile>
           </div>
           <div className="sg-secondary"><ClassPanel spec={def.secondary} c={c} /></div>
           <Tile className="sg-saves">
@@ -164,18 +164,18 @@ export function SheetScreen({ onCharacters }: { onCharacters: () => void }) {
 
       <AttacksTile />
 
-      <div className="row between" style={{ marginTop: 4 }}>
+      <div className="row between turn-head">
         <Label>Turno</Label>
         <button className="text-btn" disabled={!anyUsed} onClick={newTurn}>Nuevo turno</button>
       </div>
-      <section aria-label="Turno" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6 }}>
+      <section aria-label="Turno" className="turn-grid">
         {([["ACCIÓN", "action"], ["ADICIONAL", "bonus"], ["REACCIÓN", "reaction"]] as const).map(([l, k]) => (
-          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} style={{ height: 56, padding: 0, fontSize: 11, letterSpacing: "0.02em" }} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
+          <button key={k} className={`btn turn-btn ${c.turn[k] ? "spent" : "primary"}`} aria-pressed={c.turn[k]} onClick={() => turn(k)}>{l}<br /><small>{c.turn[k] ? "USADA" : "LIBRE"}</small></button>
         ))}
-        <div className="tile turn-btn" style={{ alignItems: "center", justifyContent: "center", height: 56 }}><Label>Mover</Label><b>{c.speed} ft</b></div>
+        <div className="tile turn-btn turn-move"><Label>Mover</Label><b>{c.speed} ft</b></div>
       </section>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginTop: 4 }}>
+      <div className="pair">
         <button className="btn" onClick={() => setResting("short")}>Descanso corto</button>
         <button className="btn" onClick={() => setResting("long")}>Descanso largo</button>
       </div>

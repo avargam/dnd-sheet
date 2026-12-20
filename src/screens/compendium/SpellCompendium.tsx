@@ -14,6 +14,7 @@ import type { Character, ClassId } from "../../types/character";
 import type { Spell, SpellEn } from "../../types/spells";
 import { CustomSpellForm } from "./CustomSpellForm";
 import { SpellBody } from "../InfoSheets";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const CASTERS = (Object.keys(CLASSES) as ClassId[]).filter((k) => CLASSES[k].caster !== "none");
@@ -85,8 +86,8 @@ export function SpellCompendium() {
 
   return (
     <>
-      <div className="row" style={{ gap: 6 }}>
-        <label className="tile search" style={{ flex: 1, minWidth: 0 }}>
+      <div className="row gap-3">
+        <label className="tile search grow">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={lang === "en" ? "Buscar: «fire», «heal», «curar»…" : "Buscar: «fuego», «curar», «invisible»…"} aria-label="Buscar conjuros" />
         </label>
@@ -106,10 +107,10 @@ export function SpellCompendium() {
       </div>
       <div className="row between">
         <span className="label" role="status">{list.length} conjuros{cls !== "todas" ? ` · lista de ${CLASSES[cls].name.toLowerCase()}` : ""}</span>
-        <button className="text-btn" style={{ margin: 0 }} onClick={() => setEditing("new")}>+ Conjuro propio</button>
+        <button className="text-btn flush" onClick={() => setEditing("new")}>+ Conjuro propio</button>
       </div>
 
-      {list.length === 0 && <p className="hint" style={{ textAlign: "center" }}>Ningún conjuro con estos filtros.</p>}
+      {list.length === 0 && <p className="hint empty">Ningún conjuro con estos filtros.</p>}
       <div className={wide ? "split list-first" : undefined}>
         <div className="split-list compendium-list" role="list">
           {list.map((s) => {
@@ -133,7 +134,7 @@ export function SpellCompendium() {
         </div>
         {wide && shown && (
           <Tile className="split-pane" aria-live="polite">
-            <header className="screen-header pane-header"><h2>{nameOf(shown)}</h2></header>
+            <SectionHeader level={2} title={nameOf(shown)} />
             {detail}
           </Tile>
         )}

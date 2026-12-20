@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SectionHeader } from "./SectionHeader";
+import { CloseButton } from "./Primitives";
 
 /** Paneles abiertos, del de más abajo al de arriba. */
 const open: symbol[] = [];
@@ -40,11 +42,7 @@ export function BottomSheet({ title, onClose, children, variant = "sheet", icon,
   return createPortal(
     <div className="sheet-overlay" onClick={() => close.current()}>
       <div className={`sheet ${variant}${wide ? " wide" : ""}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={panel} onClick={(e) => e.stopPropagation()}>
-        <header className="screen-header" style={{ alignItems: "center", gap: 10 }}>
-          {icon}
-          <h1 style={{ fontSize: 17, flex: 1, paddingBottom: 6 }}>{title}</h1>
-          <button className="tile-close" onClick={() => close.current()} aria-label="Cerrar">×</button>
-        </header>
+        <SectionHeader title={title} icon={icon} actions={<CloseButton onClick={() => close.current()} label="Cerrar" />} />
         {children}
       </div>
     </div>,

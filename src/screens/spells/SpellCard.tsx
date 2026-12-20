@@ -74,14 +74,14 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   return (
     <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${name}, ${position}`} lang={en ? "en" : undefined}>
       <header className="spell-head">
-        <div style={{ minWidth: 0 }}>
+        <div className="grow">
           <h2 className="spell-name">{name}</h2>
           <div className="spell-sub">{subtitle}</div>
         </div>
         <span className="spell-level num" aria-label={s.level === 0 ? "Truco" : `Nivel ${s.level}`}>{s.level === 0 ? "T" : s.level}</span>
       </header>
 
-      <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+      <div className="row wrap gap-3">
         {COMPONENTS.filter((k) => s.components[k.key]).map((k) => (
           <span key={k.key} className="comp-chip"><span className="comp-letter num" aria-hidden>{k.letter}</span>{en ? k.en : k.name}</span>
         ))}
@@ -112,7 +112,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
 
       {s.level > 0 && !prepared ? (
         <>
-          <p className="hint" style={{ margin: 0 }}>
+          <p className="hint flush">
             {full ? `No está preparado y ya tienes ${preparedMax(c)} preparados: quita uno para prepararlo.` : "No está preparado: prepáralo para poder lanzarlo."}
           </p>
           {s.ritual && c.classId === "mago" && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin <i>slot</i></button>}
@@ -132,10 +132,10 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
               </div>
             </div>
           )}
-          {breaksConcentration && !turnUsed && !noSlot && <p className="hint" style={{ margin: 0 }}>Al lanzarlo dejas de concentrarte en {breaksConcentration}.</p>}
+          {breaksConcentration && !turnUsed && !noSlot && <p className="hint flush">Al lanzarlo dejas de concentrarte en {breaksConcentration}.</p>}
           <button className="btn primary" disabled={turnUsed || noSlot} onClick={() => cast()}>{castLabel}</button>
           {s.ritual && <button className="btn" onClick={() => cast(true)}>Lanzar como ritual · +10 min, sin <i>slot</i></button>}
-          {s.level > 0 && <button className="text-btn" style={{ margin: 0, alignSelf: "center" }} onClick={() => update((x) => togglePrepared(x, s.id))}>Quitar de preparados</button>}
+          {s.level > 0 && <button className="text-btn flush center" onClick={() => update((x) => togglePrepared(x, s.id))}>Quitar de preparados</button>}
         </>
       )}
     </article>

@@ -20,8 +20,8 @@ export function OriginCompendium() {
   const loading = lang === "en" && (!en || !origins);
   return (
     <>
-      <div className="row" style={{ gap: 6 }}>
-        <div className="chips-scroll" role="group" aria-label="Orígenes" style={{ flex: 1, minWidth: 0 }}>
+      <div className="row gap-3">
+        <div className="chips-scroll grow" role="group" aria-label="Orígenes">
           {KINDS.map((k) => <button key={k.id} className="chip-filter" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>{k.label}</button>)}
         </div>
         <LangToggle lang={lang} setLang={setLang} label="Idioma de los orígenes" />
@@ -81,7 +81,7 @@ function OriginEnBody({ o }: { o: OriginEn }) {
   return (
     <>
       <b className="origin-name">{o.name}</b>
-      <dl className="prof-list">{o.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd><Inline text={v} /></dd></div>)}</dl>
+      <dl className="prof-list">{o.rows.map(([k, v]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd><Inline text={v} /></dd></div>)}</dl>
       <RichText text={o.text} className="feature-text" />
     </>
   );
@@ -130,7 +130,7 @@ function FeatList({ en, loading }: { en?: Record<string, FeatEn>; loading: boole
         </>
       )}
       {loading && <span className="hint">Cargando el texto en inglés…</span>}
-      {list.length === 0 && <p className="hint" style={{ textAlign: "center" }}>Ninguna dote coincide con «{q}».</p>}
+      {list.length === 0 && <p className="hint empty">Ninguna dote coincide con «{q}».</p>}
       {list.map((f) => <FeatTile key={f.name} f={f} en={en} showCat={!!query} />)}
     </>
   );

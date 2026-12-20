@@ -11,6 +11,7 @@ import { useMediaQuery, WIDE } from "../../lib/useMediaQuery";
 import { useLangPref } from "../../lib/useSpellLang";
 import { useStore } from "../../state/store";
 import type { Item, SrdGear, SrdGearEn, SrdMagicItem, SrdMagicItemEn } from "../../types/items";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 type Section = "equipo" | "magicos";
@@ -100,8 +101,8 @@ export function ItemCompendium() {
           <button key={s} role="tab" aria-selected={section === s} onClick={() => { setSection(s); setPicked(null); }}>{s === "equipo" ? "Equipo" : "Objetos mágicos"}</button>
         ))}
       </div>
-      <div className="row" style={{ gap: 6 }}>
-        <label className="tile search" style={{ flex: 1, minWidth: 0 }}>
+      <div className="row gap-3">
+        <label className="tile search grow">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5L20 20" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={section === "equipo" ? "Buscar: «espada», «cuerda», «rope»…" : "Buscar: «capa», «invisible», «bag of holding»…"} aria-label="Buscar objetos" />
         </label>
@@ -117,7 +118,7 @@ export function ItemCompendium() {
         {added && ` · Agregado a tu inventario: ${added}`}
       </span>
 
-      {list.length === 0 && (section === "equipo" || magic) && <p className="hint" style={{ textAlign: "center" }}>Ningún objeto con estos filtros.</p>}
+      {list.length === 0 && (section === "equipo" || magic) && <p className="hint empty">Ningún objeto con estos filtros.</p>}
       <div className={wide ? "split list-first" : undefined}>
         <div className="split-list compendium-list" role="list">
           {list.map((x) => {
@@ -146,7 +147,7 @@ export function ItemCompendium() {
         </div>
         {wide && shown && (
           <Tile className="split-pane" aria-live="polite">
-            <header className="screen-header pane-header"><h2>{nameOf(shown)}</h2></header>
+            <SectionHeader level={2} title={nameOf(shown)} />
             {detail}
           </Tile>
         )}
@@ -177,7 +178,7 @@ function GearDetail({ g, en, loadingEn, onAdd, added }: { g: SrdGear; en?: SrdGe
   return (
     <div className="spell-detail" lang={en ? "en" : undefined}>
       <div className="spell-sub">{en ? <i>{en.meta}</i> : GEAR_KIND_LABEL[g.kind]}</div>
-      {rows.length > 0 && <dl className="prof-list">{rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>}
+      {rows.length > 0 && <dl className="prof-list">{rows.map(([k, v]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}</dl>}
       {loadingEn && <span className="hint">Cargando el texto en inglés…</span>}
       {en ? en.text && <RichText text={en.text} className="rule-summary" /> : <p className="rule-summary">{g.text}</p>}
       <button className="btn primary" lang="es" onClick={onAdd}>Agregar al inventario</button>
@@ -213,7 +214,7 @@ function MagicDetail({ m, en, loadingEn, onAdd, added }: {
             groups={[{ options: m.variants.map((x) => ({ value: x.key, label: variantLabel(x) })) }]} />
         </div>
       )}
-      {!en && <dl className="prof-list">{rows.map(([k, val]) => <div key={k} style={{ display: "contents" }}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>}
+      {!en && <dl className="prof-list">{rows.map(([k, val]) => <div className="contents" key={k}><dt className="label">{k}</dt><dd>{val}</dd></div>)}</dl>}
       {loadingEn && <span className="hint">Cargando el texto en inglés…</span>}
       <RichText text={en?.text ?? m.text} className="rule-summary" />
       <button className="btn primary" lang="es" onClick={() => onAdd(itemFromMagic(m, v))}>Agregar {v ? `«${magicItemName(m, v)}»` : "al inventario"}</button>

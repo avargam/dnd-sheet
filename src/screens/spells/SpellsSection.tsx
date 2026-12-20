@@ -8,6 +8,7 @@ import { useStore } from "../../state/store";
 import { LangToggle } from "../../components/ui/LangToggle";
 import { useSpellLang } from "../../lib/useSpellLang";
 import { SpellCard } from "./SpellCard";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 
 type Filter = "preparados" | "todos" | number;
 
@@ -41,19 +42,16 @@ export function SpellsSection() {
 
   return (
     <section className="actions-section" aria-labelledby="conjuros-title">
-      <header className="section-header">
-        <h2 id="conjuros-title">Conjuros</h2>
-        {max > 0 && (
-          <button className="btn prep-open" onClick={() => setPreparing(true)} aria-label={`Preparar conjuros: ${preparedCount(c)} de ${max}`}>
-            Preparar <span className="digits">{preparedCount(c)}/{max}</span>
-          </button>
-        )}
-      </header>
+      <SectionHeader level={2} id="conjuros-title" title="Conjuros" actions={max > 0 && (
+        <button className="btn prep-open" onClick={() => setPreparing(true)} aria-label={`Preparar conjuros: ${preparedCount(c)} de ${max}`}>
+          Preparar <span className="digits">{preparedCount(c)}/{max}</span>
+        </button>
+      )} />
 
       <Tile className="spell-summary">
         <div className="row between">
           <span className="label">{c.classId === "brujo" ? "Magia de pacto" : classCaster ? <i>Slots</i> : `De tu origen · ${ability}`}</span>
-          <span className="row" style={{ gap: 6 }}>
+          <span className="row gap-3">
             <span className="chip num">DC {spellSaveDC(c, ability)}</span>
             <span className="chip num">ATK {fmt(spellAttack(c, ability))}</span>
           </span>
@@ -61,7 +59,7 @@ export function SpellsSection() {
         <div className="slot-row">
           {slots.length === 0 && <span className="hint">{classCaster ? <>Sin <i>slots</i> a este nivel.</> : c.resources.enfoque ? <>Sin <i>slots</i>: los de nivel 1+ se lanzan con sus usos gratis o con enfoque.</> : <>Sin <i>slots</i>: los de nivel 1+ se lanzan con sus usos gratis.</>}</span>}
           {slots.map(([k, r]) => (
-            <span key={k} className="row" style={{ gap: 2 }} aria-label={`${k === "pacto" ? "Pacto" : ord(+k.slice(4))}: ${r.current} de ${r.max}`}>
+            <span key={k} className="row gap-1" aria-label={`${k === "pacto" ? "Pacto" : ord(+k.slice(4))}: ${r.current} de ${r.max}`}>
               <span className="slot-lvl">{k === "pacto" ? "Pacto" : ord(+k.slice(4))}</span>
               <Gems current={r.current} max={r.max} small />
             </span>
@@ -76,8 +74,8 @@ export function SpellsSection() {
         </div>
       )}
 
-      <div className="row" style={{ gap: 6 }}>
-        <div className="chips-scroll" role="group" aria-label="Filtrar conjuros" style={{ flex: 1, minWidth: 0 }}>
+      <div className="row gap-3">
+        <div className="chips-scroll grow" role="group" aria-label="Filtrar conjuros">
           {(["preparados", "todos", ...levels] as Filter[]).map((f) => (
             <button key={String(f)} className="chip-filter" aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {f === "preparados" ? "Preparados" : f === "todos" ? "Todos" : f === 0 ? "Trucos" : ord(f)}
@@ -88,7 +86,7 @@ export function SpellsSection() {
       </div>
 
       {list.length === 0 ? (
-        <p className="hint" style={{ textAlign: "center" }}>No hay conjuros con este filtro.</p>
+        <p className="hint empty">No hay conjuros con este filtro.</p>
       ) : (
         <Deck items={list} label="Baraja de conjuros" resetKey={`${c.id}:${filter}`}
           renderCard={(s, active, position) => <SpellCard spell={s} en={en?.[s.id]} active={active} position={position} />} />

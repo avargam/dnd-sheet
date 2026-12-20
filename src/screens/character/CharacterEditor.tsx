@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Label, Tile } from "../../components/ui/Primitives";
 import { Stepper } from "../../components/ui/Controls";
+import { SectionHeader } from "../../components/ui/SectionHeader";
 import { CLASSES } from "../../data/classes";
 import { CLASS_OPTIONS, SPECIES, SPECIES_INFO, SUBCLASSES, SUBCLASS_LEVEL, backgroundOf, speciesOptionOf } from "../../data/origins";
 import { SPELL_CLASSES, SPELLS_BY_ID, spellsForClass } from "../../data/spells";
@@ -176,10 +177,7 @@ export function CharacterEditor({ initial, isNew, canDelete, onSave, onCancel, o
 
   return (
     <div className="screen editor">
-      <header className="screen-header">
-        <h1>{isNew ? "Nuevo personaje" : "Editar personaje"}</h1>
-        <button className="text-btn" style={{ marginBottom: -6 }} onClick={onCancel}>Cancelar</button>
-      </header>
+      <SectionHeader title={isNew ? "Nuevo personaje" : "Editar personaje"} actions={<button className="text-btn" onClick={onCancel}>Cancelar</button>} />
 
       <Tile>
         <Field label="Nombre">{(id) => (

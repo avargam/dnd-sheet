@@ -48,7 +48,7 @@ export function ItemDetailBody({ id, onEdit }: { id: string; onEdit: (it: Item) 
 
   return (
     <>
-      {it.tags && <div className="row" style={{ flexWrap: "wrap", gap: 5 }}>{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
+      {it.tags && <div className="row wrap gap-3">{it.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
       {stats.length > 0 && (
         <div className="item-stats">
           {stats.map(([k, v]) => <div key={k}><span className="label">{k}</span><b>{v}</b></div>)}

@@ -18,7 +18,7 @@ export function DeathSaves({ c }: { c: Character }) {
   const status = failures >= 3 ? "dead" : successes >= 3 ? "stable" : "dying";
   const marks = (k: Kind, current: number, label: string) => (
     <div className="row between">
-      <span style={{ fontSize: 12, fontWeight: 600 }}>{label}</span>
+      <span className="meta-strong">{label}</span>
       <div className="death-marks" role="group" aria-label={label}>
         {[0, 1, 2].map((i) => (
           <button key={i} className={`death-mark ${k} ${i < current ? "on" : ""}`} aria-pressed={i < current} aria-label={`${label} ${i + 1}`} onClick={() => toggle(k, i)} />

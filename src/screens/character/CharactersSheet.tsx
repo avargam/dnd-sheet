@@ -39,7 +39,7 @@ export function CharactersSheet({ onClose, onEdit, onNew }: { onClose: () => voi
       <div className="char-io">
         <button className="btn" onClick={() => file.current?.click()}>Importar</button>
         <button className="btn" onClick={() => saveJson(fileName(null), exportCharacters(characters)).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar todos</button>
-        {backup && <button className="btn" style={{ gridColumn: "1 / -1" }} onClick={() => saveJson("personajes-respaldo.json", backup).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar copia de respaldo</button>}
+        {backup && <button className="btn span-all" onClick={() => saveJson("personajes-respaldo.json", backup).catch(() => setMsg({ ok: false, text: "No se pudo exportar" }))}>Exportar copia de respaldo</button>}
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>
       {msg && <p className={msg.ok ? "hint" : "form-error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}

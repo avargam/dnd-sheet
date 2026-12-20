@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-/** Recuadro. `lang` marca su contenido en otro idioma (el original en inglés de los compendios). */
-export const Tile = ({ children, className = "", style, lang }: { children: ReactNode; className?: string; style?: React.CSSProperties; lang?: string }) => (
-  <div className={`tile ${className}`} style={style} lang={lang}>{children}</div>
+/** Recuadro. `lang` marca su contenido en otro idioma (el original en inglés de los compendios). Sin `style`: el aspecto va en clases. */
+export const Tile = ({ children, className = "", ...rest }: { children: ReactNode; className?: string; lang?: string; "aria-live"?: "polite" | "off"; role?: string }) => (
+  <div className={`tile ${className}`} {...rest}>{children}</div>
 );
 export const Label = ({ children }: { children: ReactNode }) => <span className="label">{children}</span>;
 
@@ -15,5 +15,19 @@ export const Pips = ({ current, max, onToggle }: { current: number; max: number;
 );
 
 export const Gems = ({ current, max, small }: { current: number; max: number; small?: boolean }) => (
-  <div className={`row ${small ? "gems-small" : ""}`} style={{ gap: 0 }}>{Array.from({ length: max }, (_, i) => <span key={i} className={`gem ${i < current ? "on" : ""}`} />)}</div>
+  <div className={`row gap-0 ${small ? "gems-small" : ""}`}>{Array.from({ length: max }, (_, i) => <span key={i} className={`gem ${i < current ? "on" : ""}`} />)}</div>
+);
+
+/** Barra de progreso (HP, recursos largos, conjuros preparados). El ancho es lo único que va inline: es un dato. */
+export const Bar = ({ value, max, thick }: { value: number; max: number; thick?: boolean }) => (
+  <div className={`bar ${thick ? "thick" : ""}`} aria-hidden>
+    <div style={{ width: `${Math.min(100, (100 * value) / Math.max(1, max))}%` }} />
+  </div>
+);
+
+/** Botón × de cerrar (hojas, paneles desplegados). */
+export const CloseButton = ({ onClick, label }: { onClick: () => void; label: string }) => (
+  <button className="tile-close" onClick={onClick} aria-label={label}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+  </button>
 );

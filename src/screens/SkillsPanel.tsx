@@ -1,4 +1,4 @@
-import { Label, Tile } from "../components/ui/Primitives";
+import { CloseButton, Label, Tile } from "../components/ui/Primitives";
 import { abilityCheckBonus, fmt, skillBonus, skillTraining, skillsFor, type SkillTraining } from "../lib/calc";
 import { SKILL_NAMES, SKILLS, type AbilityKey, type Character } from "../types/character";
 
@@ -10,7 +10,7 @@ const MARK: Record<SkillTraining, { glyph: string; label: string }> = {
 };
 
 const Row = ({ name, bonus, training, muted, picked }: { name: string; bonus: number; training?: SkillTraining; muted?: boolean; picked?: boolean }) => (
-  <div className={`row between skill-row ${picked ? "picked" : ""}`} style={{ color: muted ? "var(--muted)" : undefined }}>
+  <div className={`row between skill-row ${picked ? "picked" : ""} ${muted ? "muted" : ""}`}>
     <span>
       {training && <span className="skill-mark" title={MARK[training].label} aria-label={MARK[training].label}>{MARK[training].glyph}</span>}
       {name}
@@ -42,7 +42,7 @@ export function SkillsPanel({ c, ability, onClear, all }: { c: Character; abilit
     <Tile className="skills-open">
       <div className="row between">
         <Label>Habilidades · {ability}</Label>
-        <button className="tile-close" onClick={onClear} aria-label="Cerrar habilidades del atributo">×</button>
+        <CloseButton onClick={onClear} label="Cerrar habilidades del atributo" />
       </div>
       <Row name={`Prueba de ${ability}`} bonus={abilityCheckBonus(c, ability)} muted />
       {skills.map((n) => <Row key={n} name={n} bonus={skillBonus(c, n)} training={skillTraining(c, n)} />)}
@@ -61,7 +61,7 @@ function AllSkills({ c, ability, onClear }: { c: Character; ability: AbilityKey 
       <div className="row between">
         <Label>Habilidades{ability && ` · prueba de ${ability} ${fmt(abilityCheckBonus(c, ability))}`}</Label>
         {ability
-          ? <button className="tile-close" onClick={onClear} aria-label="Quitar el resaltado del atributo">×</button>
+          ? <CloseButton onClick={onClear} label="Quitar el resaltado del atributo" />
           : <span className="hint">Toca un atributo para resaltar sus habilidades</span>}
       </div>
       <div className="skills-columns">
