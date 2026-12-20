@@ -731,3 +731,9 @@ h1, h2 { font-family: var(--font-head); margin: 0; }
   font-family: var(--font-head); font-weight: 700; font-size: var(--fs-fig-xl); line-height: 0.85; color: var(--accent-text);
   border: 1px solid var(--gold-line); box-shadow: inset 0 0 0 2px var(--container-strong), inset 0 0 0 3px var(--rule-soft); background: var(--container-strong);
 }
+
+/* Esquinas ornamentadas (assets/ui/marco.svg, en nueve cortes) solo en los paneles principales de la hoja
+   (HP y panel de clase) y en las tarjetas de la baraja. El marco es cuadrado: sin radio. */
+.sg-hp-tile, .sg-primary > .tile, .spell-card { border: 1px solid transparent; border-image: url("../assets/ui/marco.svg") 16 / 16px stretch; border-radius: 0; }
+.sg-hp-tile, .sg-primary > .tile { padding: var(--s5) var(--s6); }
+.spell-card { box-shadow: 0 2px 6px var(--shade-warm); }
