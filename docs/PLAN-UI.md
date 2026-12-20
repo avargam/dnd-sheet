@@ -1,7 +1,7 @@
 # Plan: calidad de interfaz y estética
 
 Pasada de calidad visual sobre la app. Rama: `feat/calidad-ui`.
-Estado: **fases 0 a 4 hechas**. Siguiente: fase 5.
+Estado: **fases 0 a 4 hechas**. En curso: fase 5.
 
 ## Objetivos
 
@@ -270,6 +270,14 @@ Criterio: a 360×740 se eligen los dados, el modificador y el modo y se lanza si
 - **Inicial iluminada** (primera letra en Cinzel, color de acento, con filete) en la ficha de conjuros y reglas.
 - **Hoja inferior** (`.sheet`): borde superior de papel recortado y un asa dorada.
 - Chevrones, cerrar, más y menos dibujados en SVG con el mismo trazo (hoy mezcla «×», «▾», «−» de texto y SVG).
+
+### 5.5 Sin «·» como separador en el texto
+El punto medio separa casi todo (98 usos en 31 archivos) y es otro rasgo de texto generado. Se reemplaza según el caso:
+- **Metadatos** (escuela, nivel, tiempo; tipo, coste, peso; tamaño y velocidad): comas, como se escribiría a mano. «Evocación, nivel 3, 1 acción».
+- **Etiqueta con valor** («Trasfondo · Sabio», «Habilidades · DEX», «Sintonía · 2 / 3»): dos piezas, la etiqueta en versalitas y el valor en texto normal, o dos puntos donde es una sola línea.
+- **Botones con consecuencia** («Usar · gasta un punto», «Lanzar · marca acción adicional»): la acción arriba y la consecuencia debajo en pequeño (`.btn small`), con datos separados en vez de un texto partido por «·».
+- **Frases** (avisos, notas de clase): puntos y comas normales.
+- Los comentarios de código no cuentan. Un test impide que vuelva a aparecer «·» en los textos de `src/`.
 
 Criterio: revisión a ojo con la lista de rasgos del diagnóstico; ninguno sigue presente en la hoja, las acciones ni el compendio.
 
