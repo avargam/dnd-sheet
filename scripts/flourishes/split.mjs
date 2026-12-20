@@ -52,7 +52,10 @@ const parsePoly = (d) => d.slice(1).split("L").map((p) => p.trim().split(/\s+/).
 const fmt = (n) => String(Math.round(n * 10) / 10);
 const polyD = (runs) => runs.map((r) => "M" + r.map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join(" L")).join(" ");
 
-const simplify = (svg) => svg.replace(/ d="([^"]+)"/g, (m, d) => (POLY.test(d) ? ` d="${polyD([rdp(parsePoly(d), 0.15)])}"` : m));
+const simplify = (svg) => svg
+  .replace(/ d="([^"]+)"/g, (m, d) => (POLY.test(d) ? ` d="${polyD([rdp(parsePoly(d), 0.3)])}"` : m))
+  .replace(/ (opacity|fill-opacity)="1"/g, "") // valores por defecto
+  .replace(/ transform="translate\(0 0\)"/g, "");
 
 // ——— Elementos de primer nivel ———
 

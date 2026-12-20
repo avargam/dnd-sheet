@@ -15,38 +15,38 @@
     },
     "bardo": {
       "left": {
-        "top": 463.5,
+        "top": 469,
         "mid": 170.5,
-        "bottom": 178
+        "bottom": 172.5
       },
       "right": {
-        "top": 222.5,
-        "mid": 151.5,
-        "bottom": 438
+        "top": 221,
+        "mid": 151,
+        "bottom": 440
       }
     },
     "brujo": {
       "left": {
-        "top": 461,
+        "top": 459,
         "mid": 149,
-        "bottom": 202
+        "bottom": 204
       },
       "right": {
-        "top": 194,
-        "mid": 235.5,
-        "bottom": 382.5
+        "top": 193,
+        "mid": 236,
+        "bottom": 383
       }
     },
     "clerigo": {
       "left": {
-        "top": 472,
-        "mid": 159,
-        "bottom": 181
+        "top": 471.5,
+        "mid": 161.5,
+        "bottom": 179
       },
       "right": {
-        "top": 126.5,
-        "mid": 263,
-        "bottom": 422.5
+        "top": 128.5,
+        "mid": 260,
+        "bottom": 423.5
       }
     },
     "druida": {
@@ -56,16 +56,16 @@
         "bottom": 171
       },
       "right": {
-        "top": 204,
-        "mid": 220.5,
-        "bottom": 387.5
+        "top": 202,
+        "mid": 221,
+        "bottom": 389
       }
     },
     "explorador": {
       "left": {
-        "top": 513,
-        "mid": 147.5,
-        "bottom": 151.5
+        "top": 505.5,
+        "mid": 149,
+        "bottom": 157.5
       },
       "right": {
         "top": 188.5,
@@ -75,21 +75,21 @@
     },
     "guerrero": {
       "left": {
-        "top": 526.5,
-        "mid": 222.5,
+        "top": 527.5,
+        "mid": 221.5,
         "bottom": 63
       },
       "right": {
-        "top": 243.5,
-        "mid": 152,
-        "bottom": 416.5
+        "top": 131.5,
+        "mid": 262,
+        "bottom": 418.5
       }
     },
     "hechicero": {
       "left": {
-        "top": 464.5,
+        "top": 462.5,
         "mid": 170.5,
-        "bottom": 177
+        "bottom": 179
       },
       "right": {
         "top": 197.5,
@@ -99,21 +99,21 @@
     },
     "mago": {
       "left": {
-        "top": 474.5,
+        "top": 466,
         "mid": 149,
-        "bottom": 188.5
+        "bottom": 197
       },
       "right": {
-        "top": 183,
-        "mid": 235.5,
-        "bottom": 393.5
+        "top": 182.5,
+        "mid": 235,
+        "bottom": 394.5
       }
     },
     "monje": {
       "left": {
-        "top": 479,
-        "mid": 179,
-        "bottom": 154
+        "top": 482,
+        "mid": 179.5,
+        "bottom": 150.5
       },
       "right": {
         "top": 177.5,
@@ -128,21 +128,21 @@
         "bottom": 201.5
       },
       "right": {
-        "top": 126.5,
-        "mid": 277.5,
-        "bottom": 408
+        "top": 216,
+        "mid": 166,
+        "bottom": 430
       }
     },
     "picaro": {
       "left": {
-        "top": 467,
-        "mid": 186.5,
-        "bottom": 158.5
+        "top": 464.5,
+        "mid": 187,
+        "bottom": 160.5
       },
       "right": {
-        "top": 200,
-        "mid": 176,
-        "bottom": 436
+        "top": 198,
+        "mid": 177,
+        "bottom": 437
       }
     }
   }
