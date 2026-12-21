@@ -30,13 +30,33 @@ const OUT = join(ROOT, "src/assets/flourishes");
 const W = 390, H = 784, HALF = W / 2;
 /** Solape (en unidades del SVG) entre una tapa y el tramo: lo que un motivo de la tapa puede asomar. */
 const M = 14;
-const BLUE = "#27407A", CREAM = "#FFF8E6";
+const BLUE = "#27407A", CREAM = "#FFF8E6", GOLD = "#A97A1F";
 
 /** Dónde puede ir el tramo en cada lado: dentro del tallo y lejos de las esquinas. */
 const TILE_RANGE = { left: [440, 735], right: [70, 420] };
 const TILE_H = [140, 300];
 /** Hueco vertical (en unidades) que separa la esquina del resto del lado. */
 const GAP = 25;
+
+/**
+ * Clases cuyo original no lleva nada en lapislázuli (solo los puntos de las esquinas, que se quitan): sin esto, su
+ * floritura no tendría acento y no tomaría el color del personaje. Cada una pasa al acento un motivo propio, que se
+ * reconoce por un trozo de su marcado (las hojas <path>/<circle>/<ellipse> que lo contienen se pintan en azul).
+ */
+const ACCENT_MOTIFS = {
+  barbaro: ['d="M0 0C2-2 5-5 9-7C7-3 4-1 0 0Z"', 'd="M0-7V7M0-3L5-7M0 1L5-3"'], // espinas y runas
+  clerigo: ['d="M0-6C1-1.5 1.5-1 6 0C1.5 1 1 1.5 0 6C-1 1.5-1.5 1-6 0C-1.5-1-1-1.5 0-6Z"'], // estrellas
+  explorador: ['<ellipse cx="6" cy="0" rx="5" ry="3.6"'], // bayas
+  monje: ['d="M0 0C0-7 9-7 9 0C9 6 2 6 2 1"'], // espirales
+  paladin: ['d="M0-6C1-1.5 1.5-1 6 0C1.5 1 1 1.5 0 6C-1 1.5-1.5 1-6 0C-1.5-1-1-1.5 0-6Z"'], // estrellas
+  picaro: ['<circle cx="3" cy="0" r="3.2"', 'd="M6.2 0H20M16 0V4M19 0V3"'], // llaves
+};
+
+/** Pinta en lapislázuli las hojas de los motivos de ACCENT_MOTIFS[id]. */
+const accentMotifs = (id, svg) => (ACCENT_MOTIFS[id] ?? []).reduce(
+  (s, mark) => s.replace(/<(path|circle|ellipse)\b[^>]*?\/>/g, (leaf) => (leaf.includes(mark) ? leaf.replaceAll(GOLD, BLUE) : leaf)),
+  svg,
+);
 
 // ——— Limpieza ———
 
@@ -238,7 +258,7 @@ const manifest = { overlap: M, classes: {} };
 try {
   for (const file of readdirSync(SRC).filter((f) => f.endsWith(".svg")).sort()) {
     const id = file.replace(/\.svg$/, "");
-    const raw = readFileSync(join(SRC, file), "utf8");
+    const raw = accentMotifs(id, readFileSync(join(SRC, file), "utf8"));
     const body = simplify(raw.slice(raw.indexOf(">") + 1, raw.lastIndexOf("</svg>")).replace(CORNER_DOT, ""));
     const els = topLevel(body);
     const bb = await boxes(page, els.join(""));

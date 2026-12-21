@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import pieces from "../assets/flourishes/pieces.json";
@@ -16,6 +16,14 @@ describe("piezas de las florituras (scripts/flourishes/split.mjs)", () => {
       expect(Math.min(sizes.top, sizes.bottom)).toBeGreaterThan(pieces.overlap);
       for (const part of ["top", "mid", "bottom"]) for (const suffix of ["", "-accent"])
         expect(existsSync(join(DIR, id, `${part}-${side}${suffix}.svg`)), `${id}/${part}-${side}${suffix}`).toBe(true);
+    }
+  });
+
+  // El acento es lo que toma el color del personaje: si una clase no tiene nada en él, su floritura queda toda en oro.
+  it.each(Object.values(CLASSES).map((c) => c.flourish))("%s: el tramo de cada lado tiene detalle en el color de acento", (id) => {
+    for (const side of ["left", "right"] as const) {
+      const svg = readFileSync(join(DIR, id, `mid-${side}-accent.svg`), "utf8");
+      expect(svg, `${id}/mid-${side}-accent`).toMatch(/<(path|circle|ellipse)\b/);
     }
   });
 });
