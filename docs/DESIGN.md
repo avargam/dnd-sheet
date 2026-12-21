@@ -44,6 +44,7 @@
 - La subclase (desde nivel 3) y la especie se eligen de las listas del Manual 2024 y se guardan aparte; el subtítulo se compone con la clase. Las opciones del editor son botones del estilo de la página, no menús nativos.
 - Al crear, **Equipo inicial**: una opción de la clase (A, B… o solo oro) y el equipo del trasfondo o sus 50 po (Manual 2024). Las armas, la armadura y el escudo quedan equipados, y la AC automática ya cuenta esa armadura. Lo que el Manual deja elegir (instrumento, juego, herramientas de artesano) entra como «(a elegir)» para editarlo. Datos: `src/data/startingEquipment.ts`.
 - Se guardan en localStorage (`src/state/persist.ts`). Un personaje guardado que no se pueda leer se deja fuera sin perder a los demás, y lo guardado se copia antes en `dnd-sheet:v1:respaldo` (la lista de personajes ofrece exportarlo). Si guardar falla (sin espacio), un aviso pide exportar.
+- En Android no se respaldan (`allowBackup="false"` y `data_extraction_rules.xml`): si no, una instalación nueva recuperaría lo guardado por una versión anterior. Entre dispositivos se pasan con Exportar / Importar.
 - Lógica: `src/lib/character.ts`; pantallas: `src/screens/character/`.
 
 ## Tablet (vertical)
