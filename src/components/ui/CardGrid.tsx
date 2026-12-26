@@ -18,15 +18,17 @@ export function CardGrid<T extends { id: string }>({ items, label, renderTile }:
 }
 
 /**
- * Una ficha: título y círculo como la tarjeta, una línea de subtítulo, el dato principal y una línea de detalle con
- * una etiqueta opcional («Conc.», «Usada»…). `muted`: ahora no se puede usar (parte del turno gastada, sin recursos).
+ * Una ficha: título y círculo como la tarjeta, una línea de subtítulo, una nota opcional de dos líneas (lo que hace,
+ * si no hay datos), el dato principal y una línea de detalle con una etiqueta opcional («Conc.», «Usada»…).
+ * `muted`: ahora no se puede usar (parte del turno gastada, sin recursos).
  */
-export function MiniCard({ title, label, badge, sub, main, accent, meta, tag, muted, lang, onOpen }: {
+export function MiniCard({ title, label, badge, sub, note, main, accent, meta, tag, muted, lang, onOpen }: {
   title: ReactNode;
   /** Nombre para el lector de pantalla (sin marcas de formato). */
   label: string;
   badge: ReactNode;
   sub: ReactNode;
+  note?: ReactNode;
   main?: ReactNode;
   /** El dato principal es una tirada del personaje: va en el color de acento. */
   accent?: boolean;
@@ -44,6 +46,7 @@ export function MiniCard({ title, label, badge, sub, main, accent, meta, tag, mu
         {badge}
       </span>
       <span className="mini-sub">{sub}</span>
+      {note && <span className="mini-note">{note}</span>}
       {main && <b className={`mini-main ${accent ? "accent" : ""}`}>{main}</b>}
       {(meta || tag) && (
         <span className="mini-meta">

@@ -31,20 +31,24 @@ export function ActionGrid({ actions }: { actions: CombatAction[] }) {
   );
 }
 
-/** Ficha de una acción: de dónde sale, sus dos primeros datos, el disparador y si ya no se puede usar. */
+/**
+ * Ficha de una acción: de dónde sale, su dato principal con su rótulo (el primero que es una tirada del personaje, o
+ * el primero), el disparador y si ya no se puede usar. Sin datos, la primera frase de lo que hace.
+ */
 function ActionTile({ action: a, onOpen }: { action: CombatAction; onOpen: () => void }) {
   const { active: c } = useStore();
   // Sin botones es un recordatorio: nunca se apaga. Con botones, se apaga si ninguno se puede usar.
   const blocked = a.uses.length > 0 && a.uses.every((u) => !canUse(c, u));
   const why = blocked ? blockedReason(c, a.uses[0]) : undefined;
-  const [first, second] = a.stats;
+  const stat = a.stats.find((s) => s[2]) ?? a.stats[0];
+  const gist = stat ? undefined : plain(a.text.split(/\n/)[0]).split(/(?<=[.;:])\s/)[0];
 
   return (
     <MiniCard
       title={<Inline text={a.name} />} label={plain(a.name)} badge={<span className="spell-level num small" aria-hidden>{ACTION_BADGE[a.kind]}</span>}
       sub={a.source}
-      main={first && [first[1], second?.[1]].filter(Boolean).join(", ")} accent={!!first?.[2]}
-      meta={a.tags.map(plain).join(", ")}
+      note={gist} main={stat?.[1]} accent={!!stat?.[2]}
+      meta={[stat?.[0], ...a.tags.map(plain)].filter(Boolean).join(", ")}
       tag={blocked ? (why?.startsWith("Ya usaste") ? "Usada" : "Agotada") : undefined} muted={blocked} onOpen={onOpen} />
   );
 }
