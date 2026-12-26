@@ -9,6 +9,7 @@ import { isPrepared, knownSpells } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import { SpellsSection } from "../spells/SpellsSection";
 import { ActionCard } from "./ActionCard";
+import { ActionGrid } from "./ActionGrid";
 import { ViewToggle } from "../../components/ui/ViewToggle";
 import { useCardView } from "../../lib/useCardView";
 
@@ -16,8 +17,9 @@ const KINDS: ActionKind[] = ["action", "bonus", "reaction", "other"];
 const FILTER_LABEL: Record<ActionKind, string> = { action: "Acción", bonus: "Adicional", reaction: "Reacción", other: "Sin acción" };
 
 /**
- * Acciones — lo que el personaje puede hacer en combate, en una baraja como la de conjuros, filtrada por la parte del
- * turno. Debajo, sus conjuros. Usar una acción solo marca la parte del turno y gasta su recurso.
+ * Acciones — lo que el personaje puede hacer en combate, en una baraja como la de conjuros (o en fichas, según la
+ * vista elegida en la cabecera, que vale también para los conjuros), filtrada por la parte del turno. Debajo, sus
+ * conjuros. Usar una acción solo marca la parte del turno y gasta su recurso.
  */
 export function ActionsScreen() {
   const { active: c, update } = useStore();
@@ -66,8 +68,12 @@ export function ActionsScreen() {
         })}
       </div>
 
-      <Deck items={list} label="Baraja de acciones" resetKey={`${c.id}:${kind}`}
-        renderCard={(a, active, position) => <ActionCard action={a} active={active} position={position} />} />
+      {view === "grid" ? (
+        <ActionGrid actions={list} />
+      ) : (
+        <Deck items={list} label="Baraja de acciones" resetKey={`${c.id}:${kind}`}
+          renderCard={(a, active, position) => <ActionCard action={a} active={active} position={position} />} />
+      )}
       {spells.length > 0 && (
         <p className="hint flush">
           Conjuros de {TURN_NAME[kind as Exclude<ActionKind, "other">]} preparados: {spells.map((s) => s.name).join(", ")}. Están abajo.
