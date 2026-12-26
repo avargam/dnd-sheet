@@ -25,6 +25,8 @@ const CLASSES = ["barbaro", "mago", "monje"];
 const nav = (label) => (p) => p.locator("nav.nav button", { hasText: label }).click();
 const tab = (label) => (p) => p.getByRole("tab", { name: label, exact: true }).click();
 const seq = (...steps) => async (p) => { for (const s of steps) await s(p); };
+/** Vista de fichas de Acciones (el selector de la cabecera). */
+const fichas = (p) => p.getByRole("button", { name: "Fichas", exact: true }).click();
 
 /**
  * Casos: pantalla y pasos para llegar. `tall`: la página entera (se agranda la ventana a su alto), para ver
@@ -36,6 +38,9 @@ const CASES = [
   { name: "hoja-rasgos", steps: tab("Rasgos"), phoneOnly: true, classes: true, tall: true },
   { name: "hoja-clase", steps: tab("Clase"), phoneOnly: true, classes: true, tall: true, langs: true },
   { name: "acciones", steps: nav("Acciones"), classes: true, tall: true },
+  { name: "acciones-fichas", steps: seq(nav("Acciones"), fichas), classes: true, tall: true },
+  { name: "fichas-conjuro", steps: seq(nav("Acciones"), fichas, (p) => p.locator('[aria-label="Fichas de conjuros"] .mini-card').nth(3).click()), only: "mago" },
+  { name: "fichas-accion", steps: seq(nav("Acciones"), fichas, (p) => p.locator('[aria-label="Fichas de acciones"] .mini-card').first().click()), only: "barbaro" },
   { name: "objetos", steps: nav("Objetos"), tall: true },
   { name: "reglas", steps: nav("Reglas"), langs: true },
   { name: "compendio-conjuros", steps: seq(nav("Reglas"), tab("Conjuros")), tall: true, langs: true },
