@@ -19,16 +19,49 @@ const STAT = {
   en: { save: "Save", attack: "Attack", heal: "Healing", damage: "Damage", area: "Area", range: "Range", duration: "Duration", conc: "Concentration, up to " },
 };
 
+/** Nombre del conjuro: el original si se ve en inglés. */
+export const spellName = (s: Spell, en?: SpellEn) => en?.name ?? s.name;
+
+/** Escuela, nivel y tiempo de lanzamiento, como en la cabecera de la tarjeta. */
+export const spellSubtitle = (s: Spell, en?: SpellEn) => en
+  ? [en.school, s.level === 0 ? "cantrip" : `level ${s.level}`, en.time].join(", ")
+  : [s.school, s.level === 0 ? "truco" : `nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(", ");
+
+/** Círculo del nivel: «T» en los trucos. */
+export function SpellLevel({ level, small }: { level: number; small?: boolean }) {
+  return <span className={`spell-level num ${small ? "small" : ""}`} aria-label={level === 0 ? "Truco" : `Nivel ${level}`}>{level === 0 ? "T" : level}</span>;
+}
+
 /**
  * Una tarjeta de la baraja: datos calculados con tus stats, texto plegable y botón de lanzar.
  * Con `en`, el conjuro (nombre, datos y texto) se ve como en el original en inglés; los controles siguen en español.
  */
 export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en?: SpellEn; active: boolean; position: string }) {
+  const name = spellName(s, en);
+  return (
+    <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${name}, ${position}`} lang={en ? "en" : undefined}>
+      <header className="spell-head">
+        <div className="grow">
+          <h2 className="spell-name">{name}</h2>
+          <div className="spell-sub">{spellSubtitle(s, en)}</div>
+        </div>
+        <SpellLevel level={s.level} />
+      </header>
+      <SpellCardBody spell={s} en={en} active={active} />
+    </article>
+  );
+}
+
+/**
+ * Todo lo de la tarjeta menos la cabecera: componentes, escena del área, datos, texto y botones. Lo usan la baraja y la
+ * ficha que se abre desde la cuadrícula (`open`: el texto empieza desplegado; `onCast`: tras lanzar, la ficha se cierra).
+ */
+export function SpellCardBody({ spell: s, en, active, open = false, onCast }: { spell: Spell; en?: SpellEn; active: boolean; open?: boolean; onCast?: () => void }) {
   const { active: c, update } = useStore();
   const options = castOptions(c, s);
   const firstAvailable = options.find((o) => o.current > 0) ?? options[0];
   const [slotKey, setSlotKey] = useState(firstAvailable?.key);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(open);
 
   const chosen = options.find((o) => o.key === slotKey) ?? firstAvailable;
   const slotLevel = chosen?.level ?? s.level;
@@ -40,10 +73,6 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   const noSlot = s.level > 0 && (!chosen || chosen.current <= 0);
   const breaksConcentration = s.concentration && c.concentration && c.concentration !== s.id ? lookupSpell(c, c.concentration)?.name : undefined;
 
-  const name = en?.name ?? s.name;
-  const subtitle = en
-    ? [en.school, s.level === 0 ? "cantrip" : `level ${s.level}`, en.time].join(", ")
-    : [s.school, s.level === 0 ? "truco" : `nivel ${s.level}`, s.castTime ?? TIME_LABEL[s.time]].join(", ");
   const range = en?.range ?? s.range;
   const area = s.area && (en ? areaWithAlt(s.area, s.areaAlt, "en") + (s.areaFrom === "self" ? " from you" : "") : areaWithAlt(s.area, s.areaAlt) + (s.areaFrom === "self" ? " desde ti" : ""));
   const material = en ? /\bM \((.+)\)$/.exec(en.components)?.[1] : typeof s.components.m === "string" ? s.components.m : undefined;
@@ -57,7 +86,10 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   if (s.area && s.areaFrom === "point") stats.push([L.range, range]);
   stats.push([L.duration, (s.concentration ? L.conc : "") + (en ? (s.concentration ? en.duration.toLowerCase() : en.duration) : s.duration)]);
 
-  const cast = (ritual = false) => update((x) => castSpell(x, s, chosen?.key, { ritual }));
+  const cast = (ritual = false) => {
+    update((x) => castSpell(x, s, chosen?.key, { ritual }));
+    onCast?.();
+  };
   // El botón dice «Lanzar» y, debajo, qué marca o gasta (o por qué no se puede).
   const castNote = turnUsed
     ? `ya usaste tu ${TURN_LABEL[s.time as keyof typeof TURN_LABEL]}`
@@ -75,15 +107,7 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
   const ritualButton = <button className="btn stacked" onClick={() => cast(true)}>Lanzar como ritual<small>10 min más, sin <i>slot</i></small></button>;
 
   return (
-    <article className={`spell-card ${active ? "active" : ""}`} aria-roledescription="tarjeta" aria-label={`${name}, ${position}`} lang={en ? "en" : undefined}>
-      <header className="spell-head">
-        <div className="grow">
-          <h2 className="spell-name">{name}</h2>
-          <div className="spell-sub">{subtitle}</div>
-        </div>
-        <span className="spell-level num" aria-label={s.level === 0 ? "Truco" : `Nivel ${s.level}`}>{s.level === 0 ? "T" : s.level}</span>
-      </header>
-
+    <>
       <div className="row wrap gap-3">
         {COMPONENTS.filter((k) => s.components[k.key]).map((k) => (
           <span key={k.key} className="comp-chip"><span className="comp-letter num" aria-hidden>{k.letter}</span>{en ? k.en : k.name}</span>
@@ -142,6 +166,6 @@ export function SpellCard({ spell: s, en, active, position }: { spell: Spell; en
           {s.level > 0 && <button className="text-btn flush center" onClick={() => update((x) => togglePrepared(x, s.id))}>Quitar de preparados</button>}
         </>
       )}
-    </article>
+    </>
   );
 }
