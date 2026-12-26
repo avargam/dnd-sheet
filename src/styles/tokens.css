@@ -93,6 +93,8 @@
   /* ——— Medidas ——— */
   --touch: 44px;   /* tamaño mínimo de toque */
   --row-lg: 52px;  /* filas de lista */
+  --mini-card-min: 168px; /* ancho mínimo de una ficha de Acciones en tablet (en teléfono van dos por fila) */
+  --mini-card-h: 112px;
   --nav-h: 60px;
   /* Zonas seguras (barras del sistema). En Android, Capacitor inyecta --safe-area-inset-*. */
   --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));

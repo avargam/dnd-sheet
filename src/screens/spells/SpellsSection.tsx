@@ -9,13 +9,16 @@ import { LangToggle } from "../../components/ui/LangToggle";
 import { useSpellLang } from "../../lib/useSpellLang";
 import { SpellCard } from "./SpellCard";
 import { SectionHeader } from "../../components/ui/SectionHeader";
+import { useCardView } from "../../lib/useCardView";
+import { SpellGrid } from "./SpellGrid";
 
 type Filter = "preparados" | "todos" | number;
 
 /**
  * Conjuros — baraja de tarjetas (aprobada), debajo de las acciones en la pestaña Acciones.
  * Refs: docs/design-refs/screens/ConjurosBaraja.dc.html, BarajaMagaTexto.dc.html
- * Arriba, DC/ataque y slots; filtros por nivel; tarjetas que se deslizan en horizontal.
+ * Arriba, DC/ataque y slots; filtros por nivel; tarjetas que se deslizan en horizontal o, con la vista de fichas
+ * elegida en la cabecera de Acciones, una cuadrícula de fichas que abren la tarjeta en una hoja.
  * Lanzar solo gasta el slot y marca la parte del turno: la app no tira dados ni usa datos de rivales.
  * Sin conjuros (ni de la clase ni del origen) no se muestra.
  */
@@ -26,6 +29,7 @@ export function SpellsSection() {
   const classCaster = !!spellAbility(c);
   const [filter, setFilter] = useState<Filter>("preparados");
   const [preparing, setPreparing] = useState(false);
+  const { view } = useCardView();
 
   // El mismo idioma que el compendio: en inglés, todas las tarjetas muestran el texto original.
   const { lang, setLang, en } = useSpellLang();
@@ -87,6 +91,8 @@ export function SpellsSection() {
 
       {list.length === 0 ? (
         <p className="hint empty">No hay conjuros con este filtro.</p>
+      ) : view === "grid" ? (
+        <SpellGrid spells={list} en={en} />
       ) : (
         <Deck items={list} label="Baraja de conjuros" resetKey={`${c.id}:${filter}`}
           renderCard={(s, active, position) => <SpellCard spell={s} en={en?.[s.id]} active={active} position={position} />} />

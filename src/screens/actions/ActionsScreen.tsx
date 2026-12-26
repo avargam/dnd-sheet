@@ -9,6 +9,8 @@ import { isPrepared, knownSpells } from "../../lib/spells";
 import { useStore } from "../../state/store";
 import { SpellsSection } from "../spells/SpellsSection";
 import { ActionCard } from "./ActionCard";
+import { ViewToggle } from "../../components/ui/ViewToggle";
+import { useCardView } from "../../lib/useCardView";
 
 const KINDS: ActionKind[] = ["action", "bonus", "reaction", "other"];
 const FILTER_LABEL: Record<ActionKind, string> = { action: "Acción", bonus: "Adicional", reaction: "Reacción", other: "Sin acción" };
@@ -20,6 +22,7 @@ const FILTER_LABEL: Record<ActionKind, string> = { action: "Acción", bonus: "Ad
 export function ActionsScreen() {
   const { active: c, update } = useStore();
   const [kind, setKind] = useState<ActionKind>("action");
+  const { view, setView } = useCardView();
   const all = useMemo(() => combatActions(c), [c]);
   const list = all.filter((a) => a.kind === kind);
   const resources = actionResources(all).filter((k) => c.resources[k]?.max);
@@ -29,9 +32,10 @@ export function ActionsScreen() {
 
   return (
     <div className="screen">
-      <SectionHeader title="Acciones" actions={
+      <SectionHeader title="Acciones" actions={<>
         <button className="text-btn" disabled={!anyUsed} onClick={() => update((x) => ({ ...x, turn: { action: false, bonus: false, reaction: false } }))}>Nuevo turno</button>
-      } />
+        <ViewToggle view={view} setView={setView} />
+      </>} />
 
       {resources.length > 0 && (
         <Tile className="spell-summary">
