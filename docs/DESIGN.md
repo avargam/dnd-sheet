@@ -52,7 +52,7 @@
 - Las florituras se pintan por mitades a lo sumo a 560 px de ancho (`--flourish-w`): el trazo no engorda y el centro de los bordes superior e inferior queda libre.
 - Hoja: PG junto a CA/VEL, paneles de clase lado a lado, atributos en fila con las salvaciones alineadas debajo y las 18 habilidades siempre visibles (tocar un atributo las resalta y muestra su prueba).
 - Reglas y Objetos: lista a la izquierda y el elemento elegido completo en un panel fijo a la derecha (sin modal).
-- Acciones y conjuros: dos tarjetas a la vista en cada baraja, ambas activas. Dados: bandeja más grande (solo visual) y la barra de lanzar justo tras las fichas. Editor: opciones, atributos y habilidades en más columnas.
+- Acciones y conjuros: dos tarjetas a la vista en cada baraja, ambas activas; en la vista de fichas, tantas columnas como quepan. Dados: bandeja más grande (solo visual) y la barra de lanzar justo tras las fichas. Editor: opciones, atributos y habilidades en más columnas.
 
 ## Navegación
 Barra inferior con 5 pestañas: **Hoja · Acciones · Objetos · Reglas · Dados**.
@@ -90,6 +90,13 @@ Definición de paneles por clase: `src/data/classes.ts`. Referencias: `docs/desi
 - Los usos propios de rasgos de subclase, especie y dote (dados de superioridad y psiónicos, «tu WIS por descanso largo», una vez por descanso…) son recursos del personaje: se recuperan al descansar y suben al subir de nivel (`src/data/featureUses.ts`).
 - Las invocaciones del brujo, las metamagias y las maniobras no se guardan por personaje: aparecen como tarjetas genéricas que gastan su recurso.
 - Datos: `src/data/actions.ts` (catálogo y resúmenes propios); uso: `src/lib/actions.ts`; pantalla: `src/screens/actions/`.
+
+### Vista de fichas (opcional)
+- Un segmentado con iconos en la cabecera de Acciones (junto a **Nuevo turno**) cambia entre **baraja** y **fichas**. Vale a la vez para acciones y conjuros, y se recuerda en el dispositivo, no en el personaje (`useCardView`, como el idioma). La baraja sigue siendo la vista por defecto.
+- Fichas: cuadrícula de mini tarjetas (`CardGrid` y `MiniCard` en `components/ui/CardGrid.tsx`), **dos por fila en teléfono** y, desde tablet, tantas como quepan con un ancho mínimo de `--mini-card-min` (4 en la Tab S6 Lite, más en pantallas anchas). Los filtros no cambian.
+- Cada ficha lleva el nombre y el círculo de la tarjeta, una línea de subtítulo, el dato principal y una línea de detalle. Conjuro: tiempo de lanzamiento, efecto (o la tirada, si no tiene efecto) y la tirada con el alcance o el área. Acción: de dónde sale, su dato principal (el primero que es una tirada del personaje) con el rótulo debajo, o la primera frase de su texto si no tiene datos. Una etiqueta dice **Conc.**, **Ritual**, **Usada**, **Sin slots**, **No preparado** o **Agotada**; lo que ahora no se puede usar va con borde punteado y en tinta apagada.
+- Tocar una ficha abre la tarjeta completa en una hoja, como en el compendio: el título y el círculo en la cabecera de la hoja, y debajo el cuerpo de la tarjeta (`SpellCardBody`, `ActionCardBody`), sin su marco (nunca recuadro dentro de recuadro) y con el texto desplegado. Lanzar o usar desde la hoja la cierra; Preparar no.
+- Ref: artboard «Opción C, fichas en cuadrícula» del lienzo *Layouts de conjuros en la hoja*.
 
 ## Conjuros (aprobado: baraja de tarjetas)
 - Tarjetas con el texto del hechizo, componentes **V/S/M** (solo se muestran los chips que el hechizo realmente tiene), alcance/duración, área de efecto.
